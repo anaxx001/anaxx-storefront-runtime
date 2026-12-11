@@ -45,11 +45,11 @@ function pairs(t: StoreTheme): Pair[] {
 
   if (t.family === 'neria') {
     rows.push(
-      { label: 'hero eyebrow (--accent-text) on hero bg', fg: t.accentText, bg: t.heroBg, need: 4.5 },
+      { label: 'hero eyebrow (ink) on hero bg', fg: t.ink, bg: t.heroBg, need: 4.5 },
       { label: 'hero title (ink) on hero bg', fg: t.ink, bg: t.heroBg, need: 4.5 },
       { label: 'hero title accent line (ink @ .82) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.82, need: 4.5 },
       { label: 'hero lede (ink @ .74) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.74, need: 4.5 },
-      { label: 'hero stat label (--accent-text) on hero bg', fg: t.accentText, bg: t.heroBg, need: 4.5 },
+      { label: 'hero stat label (ink) on hero bg', fg: t.ink, bg: t.heroBg, need: 4.5 },
       { label: 'growth chip (bg) on ink', fg: t.bg, bg: t.ink, need: 4.5 },
     );
   } else {

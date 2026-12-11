@@ -487,7 +487,7 @@ body.has-preview {
   max-width: 760px;
 }
 .hero__panel .eyebrow {
-  color: var(--accent-text, #111);
+  color: var(--ink, #111);
 }
 .hero__title--split {
   font-size: clamp(2.5rem, 6.6vw, 4.5rem);
@@ -544,7 +544,7 @@ body.has-preview {
   font-size: 0.66rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent-text, #111);
+  color: var(--ink, #111);
 }
 .hero__stats dd {
   margin: 2px 0 0;
