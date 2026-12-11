@@ -33,23 +33,23 @@ function pairs(t: StoreTheme): Pair[] {
     { label: 'body text (ink) on card surface', fg: t.ink, bg: t.surface, need: 4.5 },
     { label: 'secondary text (--ink-soft) on bg', fg: t.inkSoft, bg: t.bg, need: 4.5 },
     { label: 'secondary text (--ink-soft) on surface', fg: t.inkSoft, bg: t.surface, need: 4.5 },
-    { label: 'price (--accent-deep) on surface', fg: t.accentDeep, bg: t.surface, need: 4.5, note: 'card price / qv price' },
-    { label: 'price (--accent-deep) on bg', fg: t.accentDeep, bg: t.bg, need: 4.5, note: 'link + hover text' },
+    { label: 'price (--accent-text) on surface', fg: t.accentText, bg: t.surface, need: 4.5, note: 'card price / qv price' },
+    { label: 'price (--accent-text) on bg', fg: t.accentText, bg: t.bg, need: 4.5, note: 'link + hover text' },
     { label: 'nav / brand text (ink @ .82) on bg', fg: t.ink, bg: t.bg, alpha: 0.82, need: 4.5 },
     { label: 'sale badge (ink) on accent', fg: t.ink, bg: t.accent, need: 4.5 },
     { label: 'primary button label (bg) on ink', fg: t.bg, bg: t.ink, need: 4.5 },
-    { label: 'chip border (--line) on bg', fg: t.line, bg: t.bg, need: 3, note: 'non-text' },
+    { label: 'chip / control border (--line-strong) on bg', fg: t.lineStrong, bg: t.bg, need: 3, note: 'non-text' },
     { label: 'footer link (ink @ .78) on bg', fg: t.ink, bg: t.bg, alpha: 0.78, need: 4.5 },
-    { label: 'footer meta (ink-soft @ .8) on bg', fg: t.inkSoft, bg: t.bg, alpha: 0.8, need: 4.5 },
+    { label: 'footer meta (--accent-text) on bg', fg: t.accentText, bg: t.bg, need: 4.5 },
   ];
 
   if (t.family === 'neria') {
     rows.push(
-      { label: 'hero eyebrow (ink @ .68) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.68, need: 4.5 },
+      { label: 'hero eyebrow (--accent-text) on hero bg', fg: t.accentText, bg: t.heroBg, need: 4.5 },
       { label: 'hero title (ink) on hero bg', fg: t.ink, bg: t.heroBg, need: 4.5 },
       { label: 'hero title accent line (ink @ .82) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.82, need: 4.5 },
       { label: 'hero lede (ink @ .74) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.74, need: 4.5 },
-      { label: 'hero stat label (ink @ .68) on hero bg', fg: t.ink, bg: t.heroBg, alpha: 0.68, need: 4.5 },
+      { label: 'hero stat label (--accent-text) on hero bg', fg: t.accentText, bg: t.heroBg, need: 4.5 },
       { label: 'growth chip (bg) on ink', fg: t.bg, bg: t.ink, need: 4.5 },
     );
   } else {

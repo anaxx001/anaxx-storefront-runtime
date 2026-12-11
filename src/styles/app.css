@@ -487,7 +487,7 @@ body.has-preview {
   max-width: 760px;
 }
 .hero__panel .eyebrow {
-  color: color-mix(in srgb, var(--ink, #111) 68%, transparent);
+  color: var(--accent-text, #111);
 }
 .hero__title--split {
   font-size: clamp(2.5rem, 6.6vw, 4.5rem);
@@ -544,7 +544,7 @@ body.has-preview {
   font-size: 0.66rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink, #111) 68%, transparent);
+  color: var(--accent-text, #111);
 }
 .hero__stats dd {
   margin: 2px 0 0;
@@ -647,7 +647,7 @@ body.has-preview {
   gap: 0.45em;
   padding: 0.5em 0.95em;
   min-height: 36px;
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--line-strong, #ddd);
   border-radius: 999px;
   background: transparent;
   color: var(--ink, #111);
@@ -690,7 +690,7 @@ body.has-preview {
 .select {
   min-height: 36px;
   padding: 0.4em 0.7em;
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--line-strong, #ddd);
   border-radius: 999px;
   background: var(--bg, #fff);
   color: var(--ink, #111);
@@ -881,13 +881,13 @@ body.has-preview {
   transition: color var(--dur) linear, border-color var(--dur) linear;
 }
 .card__wa:hover {
-  color: var(--accent-deep, #111);
+  color: var(--accent-text, #111);
   border-bottom-color: currentColor;
 }
 [data-family='neria'] .card__wa {
   justify-content: center;
   width: 100%;
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--line-strong, #ddd);
   border-radius: 2px;
   padding: 0.55em 1em;
   text-transform: none;
@@ -945,7 +945,7 @@ body.has-preview {
 }
 .catlist__a:hover {
   padding-left: 0.6rem;
-  color: var(--accent-deep, #111);
+  color: var(--accent-text, #111);
 }
 .catlist__n {
   font-family: var(--font-display, serif);
@@ -1036,7 +1036,7 @@ body.has-preview {
 }
 .foot__meta {
   font-size: 0.72rem;
-  opacity: 0.8;
+  color: var(--accent-text, #111);
 }
 @media (min-width: 860px) {
   .foot__inner {
@@ -1122,7 +1122,7 @@ dialog.qv::backdrop {
   height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--line-strong, #ddd);
   border-radius: 50%;
   background: color-mix(in srgb, var(--bg, #fff) 88%, transparent);
   font-size: 1.3rem;
@@ -1172,7 +1172,7 @@ dialog.qv::backdrop {
   border-bottom: 1px solid var(--line, #e6e2da);
 }
 .qv__rel-list a:hover {
-  color: var(--accent-deep, #111);
+  color: var(--accent-text, #111);
 }
 @media (min-width: 800px) {
   .qv__panel {
