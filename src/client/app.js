@@ -64,8 +64,9 @@ function growth() {
 
   function apply() {
     const compare = (a, b) => {
-      const pa = Number(a.dataset.price || 0);
-      const pb = Number(b.dataset.price || 0);
+      // Unpriced items have an empty data-price: sort them last, never as 0.
+      const pa = a.dataset.price === '' ? Infinity : Number(a.dataset.price);
+      const pb = b.dataset.price === '' ? Infinity : Number(b.dataset.price);
       const na = (a.dataset.name || '').toLowerCase();
       const nb = (b.dataset.name || '').toLowerCase();
       switch (sortKey) {

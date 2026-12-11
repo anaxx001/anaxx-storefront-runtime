@@ -1,21 +1,30 @@
 /**
  * Runtime configuration.
  *
- * ── ABOUT THE SUPABASE KEY ────────────────────────────────────────────────
- * The value below is the project's *publishable / anon* key. It is designed to
- * be shipped to browsers: it grants nothing on its own, and every read is
- * filtered by Row Level Security (anon can only see published stores, only the
- * public column list, and only visible products of live stores).
+ * ── ABOUT THE SUPABASE KEYS ───────────────────────────────────────────────
+ * SUPABASE_ANON_KEY below is the project's *publishable / anon* key. It is
+ * designed to be shipped to browsers: it grants nothing on its own, and every
+ * read is filtered by Row Level Security (anon can only see published stores,
+ * only the public column list, and only visible products of live stores).
  *
- * It is NOT a secret and it is NOT a service key. No service_role key, no
- * management token, and no database password exists anywhere in this repo, in
- * the build output, or in the deployed preview. If that ever changes, the
- * runtime is broken.
+ * The service-role credential (SUPABASE_SERVICE_KEY) is DIFFERENT: it is a
+ * Cloudflare Pages *secret*, injected into the Worker at runtime via env. It
+ * must never be written into this file, the build output, or any response.
+ * It is read in exactly one place (src/server/worker.ts) and only when the
+ * request resolved with ?preview=1, because public.stores has a single anon
+ * read policy requiring status='live' and a draft row is therefore invisible
+ * to the publishable key.
  * ─────────────────────────────────────────────────────────────────────────
  */
 
 export const SUPABASE_URL = 'https://rartqeehwlaonuwibrzf.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_F5knW-qKqBUis1Rr1sh-Fw_ZMGiF0YS';
+
+/**
+ * Name of the Cloudflare Pages secret holding the service credential.
+ * Only the NAME lives in code; the value is env at runtime.
+ */
+export const SUPABASE_SERVICE_KEY_ENV = 'SUPABASE_SERVICE_KEY';
 
 /** Host the preview is deployed on. Tenant subdomains hang off this. */
 export const BASE_DOMAINS: readonly string[] = ['anaxx-storefront-preview.pages.dev'];

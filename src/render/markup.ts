@@ -183,7 +183,9 @@ export function productCard(p: ProductView, vm: ViewModel): string {
     .join('');
   return `<article class="card${p.outOfStock ? ' is-out' : ''}" data-card data-id="${esc(
     p.id
-  )}" data-cat="${esc(p.category)}" data-price="${p.price}" data-name="${esc(p.name.toLowerCase())}">
+  )}" data-cat="${esc(p.category)}" data-price="${p.priced ? p.price : ''}" data-priced="${
+    p.priced ? '1' : '0'
+  }" data-name="${esc(p.name.toLowerCase())}">
   <div class="card__media">
     ${
       p.image
@@ -207,7 +209,9 @@ export function productCard(p: ProductView, vm: ViewModel): string {
   <div class="card__body">
     <p class="card__cat">${esc(p.category)}</p>
     <h3 class="card__name">${esc(p.name)}</h3>
-    <p class="card__price"><span class="card__now">${esc(p.priceLabel)}</span>${
+    <p class="card__price"><span class="card__now"${
+      p.priced ? '' : ' data-ask="1"'
+    }>${esc(p.priceLabel)}</span>${
       p.priceWasLabel ? `<s class="card__was">${esc(p.priceWasLabel)}</s>` : ''
     }</p>
   </div>
@@ -216,7 +220,7 @@ export function productCard(p: ProductView, vm: ViewModel): string {
       p.orderUrl
         ? `<a class="card__wa" href="${esc(p.orderUrl)}" target="_blank" rel="noopener noreferrer">${waIcon(
             14
-          )}<span>Order on WhatsApp</span></a>`
+          )}<span>${p.priced ? 'Order on WhatsApp' : 'Ask the price'}</span></a>`
         : `<span class="card__wa is-disabled" aria-disabled="true">${
             p.outOfStock ? 'Sold out' : 'Ordering unavailable'
           }</span>`
@@ -345,6 +349,33 @@ export function contactBand(vm: ViewModel): string {
 </section>`;
 }
 
+export function bands(vm: ViewModel): string {
+  if (!vm.preview) return '';
+  const { consult, pickup, consultUrl } = vm.bands;
+  return `<section class="band" id="consult" aria-labelledby="consult-title">
+  <div class="wrap band__inner">
+    <p class="eyebrow">${esc(consult.eyebrow)}</p>
+    <h2 class="band__title" id="consult-title">${esc(consult.title)}</h2>
+    <p class="band__lede">${esc(consult.lede)}</p>
+    ${
+      consultUrl
+        ? `<a class="btn btn--ghost" href="${esc(consultUrl)}" target="_blank" rel="noopener noreferrer">${waIcon(
+            16
+          )}<span>${esc(consult.cta)}</span></a>`
+        : ''
+    }
+  </div>
+</section>
+<section class="band" id="pickup" aria-labelledby="pickup-title">
+  <div class="wrap band__inner">
+    <p class="eyebrow">${esc(pickup.eyebrow)}</p>
+    <h2 class="band__title" id="pickup-title">${esc(pickup.title)}</h2>
+    <p class="band__lede">${esc(pickup.lede)}</p>
+    <p class="band__note">${esc(pickup.note)}</p>
+  </div>
+</section>`;
+}
+
 export function footer(vm: ViewModel): string {
   const year = new Date().getFullYear();
   return `<footer class="foot">
@@ -424,7 +455,7 @@ export function clientData(vm: ViewModel): string {
 export function storeBody(vm: ViewModel): string {
   return `${header(vm)}<main id="main">${hero(vm)}${assurance(vm)}${collection(vm)}${contactBand(
     vm
-  )}</main>${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+  )}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
 }
 
 /** The catalogue alone, for `?partial=catalog`. */

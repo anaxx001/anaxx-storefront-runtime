@@ -1429,3 +1429,8 @@ html:not(.js) .toolbar {
     scroll-behavior: auto;
   }
 }
+/* The UA [hidden] rule loses to .card{display:flex}; without this, category
+   chips set hidden=true and nothing visually changes. */
+[hidden] {
+  display: none !important;
+}

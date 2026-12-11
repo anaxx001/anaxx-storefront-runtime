@@ -88,6 +88,39 @@ export function tryOrderUrl(input: OrderLinkInput): string | null {
   }
 }
 
+export interface EnquiryLinkInput {
+  number: unknown;
+  storeName: string;
+  productName: string;
+  url?: string | null;
+}
+
+/**
+ * Price enquiry. Used when a product has no price on the row: the customer asks
+ * for the price instead of being shown a made-up number.
+ */
+export function buildEnquiryMessage(input: EnquiryLinkInput): string {
+  const name = (input.productName || 'this item').trim();
+  const store = (input.storeName || 'your store').trim();
+  const lines = [`Hello ${store}, how much is ${name}?`, '', 'The price is not shown on your page yet.'];
+  if (input.url) lines.push('', input.url);
+  lines.push('', 'Please send the price and how I can order.');
+  return lines.join('\n');
+}
+
+export function buildEnquiryUrl(input: EnquiryLinkInput): string {
+  const number = normaliseWhatsAppNumber(input.number);
+  if (!number) throw new MissingWhatsAppNumber();
+  return `https://wa.me/${number}?text=${encodeURIComponent(buildEnquiryMessage(input))}`;
+}
+
+/** Any free-text link to the store's own number. Null when the row has no number. */
+export function buildTextUrl(number: unknown, text: string): string | null {
+  const n = normaliseWhatsAppNumber(number);
+  if (!n) return null;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
+
 /** Store-level contact link (footer / header CTA) with no product context. */
 export function buildStoreContactUrl(number: unknown, storeName: string): string | null {
   const n = normaliseWhatsAppNumber(number);

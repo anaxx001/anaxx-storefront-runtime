@@ -2,14 +2,26 @@ import { featuresForTier, resolveTier, buildTheme, type Features, type StoreThem
 import { formatMinor, discountPercent } from './format';
 import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store } from './types';
 import type { Resolution, Tier } from './resolve';
-import { buildOrderUrl, buildStoreContactUrl, normaliseWhatsAppNumber } from './whatsapp';
+import {
+  buildEnquiryUrl,
+  buildOrderUrl,
+  buildStoreContactUrl,
+  buildTextUrl,
+  normaliseWhatsAppNumber,
+} from './whatsapp';
+import { CONSULT_BAND, PICKUP_BAND } from '../config/bands';
+
+/** Shown instead of a price when the row's price is null. Never a zero. */
+export const CONTACT_FOR_PRICE = 'Contact for price';
 
 export interface ProductView {
   id: string;
   name: string;
   description: string | null;
   category: string;
-  price: number;
+  /** null when the row has no price. Never coerced to 0. */
+  price: number | null;
+  priced: boolean;
   priceWas: number | null;
   priceLabel: string;
   priceWasLabel: string | null;
@@ -19,6 +31,7 @@ export interface ProductView {
   outOfStock: boolean;
   lowStock: boolean;
   orderUrl: string | null;
+  enquiryUrl: string | null;
   alt: string;
 }
 
@@ -51,7 +64,12 @@ export interface ViewModel {
     lede: string;
   };
   seo: { title: string; description: string; canonical: string; ogImage: string | null };
-  counts: { products: number; categories: number; outOfStock: number };
+  counts: { products: number; categories: number; outOfStock: number; unpriced: number };
+  bands: {
+    consult: typeof CONSULT_BAND;
+    pickup: typeof PICKUP_BAND;
+    consultUrl: string | null;
+  };
 }
 
 export function slugifyCategory(name: string): string {
@@ -100,23 +118,32 @@ export function buildViewModel(
   const groups = groupByCategory(products);
 
   const views: ProductView[] = products.map((p) => {
-    const priceLabel = formatMinor(Number(p.price), p.currency || currency);
+    // A null price is NOT zero. It renders as "Contact for price" plus an
+    // enquiry link, so no customer is ever quoted a number the row does not hold.
+    const raw = p.price == null || p.price === undefined ? null : Number(p.price);
+    const priced = raw != null && Number.isFinite(raw) && raw > 0;
+    const price = priced ? (raw as number) : null;
+    const priceLabel = price == null ? CONTACT_FOR_PRICE : formatMinor(price, p.currency || currency);
     const priceWas = p.price_was == null ? null : Number(p.price_was);
+    const enquiryUrl = price == null ? enquiryLink(p, store) : null;
     return {
       id: p.id,
       name: p.name,
       description: p.description,
       category: (p.category || '').trim() || 'Collection',
-      price: Number(p.price),
+      price,
+      priced: price != null,
       priceWas,
       priceLabel,
-      priceWasLabel: priceWas && priceWas > Number(p.price) ? formatMinor(priceWas, p.currency || currency) : null,
-      discount: discountPercent(Number(p.price), priceWas),
+      priceWasLabel:
+        price != null && priceWas && priceWas > price ? formatMinor(priceWas, p.currency || currency) : null,
+      discount: price != null ? discountPercent(price, priceWas) : null,
       image: primaryImage(p),
       images: gallery(p),
       outOfStock: isOutOfStock(p),
       lowStock: isLowStock(p),
-      orderUrl: outOfStockSafeOrder(p, store, priceLabel),
+      orderUrl: price == null ? enquiryUrl : outOfStockSafeOrder(p, store, priceLabel),
+      enquiryUrl,
       alt: p.name,
     };
   });
@@ -171,8 +198,25 @@ export function buildViewModel(
       products: views.length,
       categories: categories.length,
       outOfStock: views.filter((v) => v.outOfStock).length,
+      unpriced: views.filter((v) => !v.priced).length,
+    },
+    bands: {
+      consult: CONSULT_BAND,
+      pickup: PICKUP_BAND,
+      consultUrl: buildTextUrl(
+        store.whatsapp_number,
+        CONSULT_BAND.message.replace('{store}', store.name.trim())
+      ),
     },
   };
+}
+
+function enquiryLink(p: Product, store: Store): string | null {
+  try {
+    return buildEnquiryUrl({ number: store.whatsapp_number, storeName: store.name, productName: p.name });
+  } catch {
+    return null;
+  }
 }
 
 function outOfStockSafeOrder(p: Product, store: Store, priceLabel: string): string | null {

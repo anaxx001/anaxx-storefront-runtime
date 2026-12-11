@@ -1,9 +1,18 @@
 /**
  * The whole runtime: one Worker, one build, every store.
  *
- * Every request is resolved to a tenant, the tenant is read from Postgres with
- * the publishable key, and the page is rendered on the server. There is no
- * per-store bundle and no per-store deploy: a new store is a row.
+ * Every request is resolved to a tenant, the tenant is read from Postgres, the
+ * publishing gate is applied, and only then is the catalogue read and rendered
+ * on the server. There is no per-store bundle and no per-store deploy: a new
+ * store is a row.
+ *
+ * Credentials: public traffic always uses the publishable (anon) key, which
+ * RLS limits to live stores. A request that resolved with ?preview=1 may use
+ * the service credential held in the Cloudflare Pages secret
+ * SUPABASE_SERVICE_KEY, because public.stores has one anon read policy
+ * requiring status='live' and a draft row is otherwise invisible. The secret
+ * is read from env in this file only; it never reaches the browser, and the
+ * gate below still decides whether anything is rendered.
  *
  * Cloudflare Pages "advanced mode": this file is bundled to dist/_worker.js and
  * static files are served through env.ASSETS.
@@ -31,6 +40,8 @@ import { storeGate } from '../lib/gate';
 
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
+  /** Cloudflare Pages secret. Present only when configured; never emitted. */
+  SUPABASE_SERVICE_KEY?: string;
 }
 
 const STATIC = [/^\/assets\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/favicon\.(svg|ico)$/, /^\/_headers$/];
@@ -41,6 +52,24 @@ const storeCache = new Map<string, { at: number; store: Store | null }>();
 
 function now(): number {
   return Date.now();
+}
+
+/**
+ * The one place the preview credential is selected.
+ *
+ * Returns the service key for a preview request when the deployment holds one,
+ * and undefined (publishable key) for everything else. A preview request on a
+ * deployment with no secret stays on the publishable key: drafts then simply
+ * remain invisible, so this fails closed rather than open.
+ */
+export function previewCredential(
+  preview: boolean,
+  env: Pick<Env, 'SUPABASE_SERVICE_KEY'>
+): string | undefined {
+  if (!preview) return undefined;
+  const key = typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
+  if (!key) return undefined;
+  return key;
 }
 
 /* ── small helpers ────────────────────────────────────────────────────── */
@@ -87,11 +116,21 @@ function storeCacheSet(slug: string, store: Store | null): void {
   storeCache.set(slug, { at: now(), store });
 }
 
-async function getStore(slug: string): Promise<{ store: Store | null; cached: boolean }> {
-  const cached = storeCacheGet(slug);
-  if (cached.hit) return { store: cached.store, cached: true };
-  const store = await fetchStoreBySlug(slug);
-  storeCacheSet(slug, store);
+/**
+ * Read the store row. Public reads are cached per isolate; a preview read is
+ * never cached, because it can see rows an anon read can never produce and we
+ * do not want a draft row to sit in a cache that public traffic also reads.
+ */
+async function getStore(
+  slug: string,
+  key?: string
+): Promise<{ store: Store | null; cached: boolean }> {
+  if (!key) {
+    const cached = storeCacheGet(slug);
+    if (cached.hit) return { store: cached.store, cached: true };
+  }
+  const store = await fetchStoreBySlug(slug, key ? { key } : undefined);
+  if (!key) storeCacheSet(slug, store);
   return { store, cached: false };
 }
 
@@ -146,29 +185,34 @@ async function renderStore(
   request: Request,
   res: Resolution,
   url: URL,
-  partial: boolean
+  partial: boolean,
+  key?: string
 ): Promise<Response> {
   const slug = res.slug as string;
   const started = now();
-  const { store, cached } = await getStore(slug);
+
+  /* 1. resolve the tenant (slug) */
+  const { store, cached } = await getStore(slug, key);
 
   if (!store) {
     if (partial) return htmlNoStore('', 404);
     return htmlNoStore(missingStorePage(slug, res.preview), 404);
   }
 
-  // Only a live store renders publicly. Draft, archived and missing-status rows
-  // are refused; ?preview=1 is the one explicit way through, and it fails closed
-  // when the row arrives without a usable status.
+  /* 2. gate on status, with the preview flag, BEFORE any product query */
   const gate = storeGate(store.status, res.preview);
   if (!gate.allow) {
-    if (partial) return htmlNoStore('', 403);
-    return htmlNoStore(unavailableStorePage(store.name, gate.status), 403, {
+    // No catalogue read has happened at this point, by construction. A draft
+    // store without ?preview=1 never reaches fetchStoreProducts.
+    if (partial) return htmlNoStore('', 404, { 'x-anaxx-products': 'skipped' });
+    return htmlNoStore(unavailableStorePage(store.name, gate.status), 404, {
       'x-anaxx-status': gate.status,
+      'x-anaxx-products': 'skipped',
     });
   }
 
-  const products = await fetchStoreProducts(store.id);
+  /* 3. only now read the catalogue */
+  const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
   const vm = buildViewModel(store, products, { resolution: res });
   const base = `https://${BASE_DOMAINS[0]}`;
   const seo = seoFor(store, vm, base);
@@ -177,7 +221,7 @@ async function renderStore(
     // The client retry path: the page body only, no chrome.
     return new Response(storeBody(vm), {
       status: 200,
-      headers: { 'content-type': HTML, 'cache-control': 'no-store' },
+      headers: { 'content-type': HTML, 'cache-control': 'no-store', 'x-anaxx-products': 'fetched' },
     });
   }
 
@@ -200,12 +244,16 @@ async function renderStore(
   });
 
   const ms = now() - started;
-  return html(body, 200, {
+  // A preview response is per-request: never let an edge cache hand it to
+  // anyone else or serve a stale copy over a fresh deploy.
+  return (res.preview ? htmlNoStore : html)(body, 200, {
     'x-anaxx-store': store.slug,
     'x-anaxx-tier': vm.tier,
     'x-anaxx-tier-source': vm.tierSource,
     'x-anaxx-source': res.source,
     'x-anaxx-cache': cached ? 'hit' : 'miss',
+    'x-anaxx-products': 'fetched',
+    'x-anaxx-credential': key ? 'preview-service' : 'publishable',
     'server-timing': `render;dur=${ms};desc="tenant+db+render"`,
   });
 }
@@ -286,7 +334,11 @@ export default {
         });
       }
 
-      if (res.slug) return await renderStore(request, res, url, partial);
+      if (res.slug) {
+        // The credential decision is made here, once, from the resolved request.
+        const key = previewCredential(res.preview, env);
+        return await renderStore(request, res, url, partial, key);
+      }
 
       // No tenant: the index, or anything else is a 404.
       if (pathname === '/' || pathname === '') {
