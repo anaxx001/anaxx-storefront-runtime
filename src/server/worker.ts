@@ -27,6 +27,7 @@ import {
 import { collection, storeBody } from '../render/markup';
 import { errorMarkup, skeletonMarkup } from '../render/skeleton';
 import type { Store } from '../lib/types';
+import { storeGate } from '../lib/gate';
 
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -156,11 +157,14 @@ async function renderStore(
     return htmlNoStore(missingStorePage(slug, res.preview), 404);
   }
 
-  // Draft or archived stores are only reachable in preview mode.
-  if (store.status && store.status !== 'live' && !res.preview) {
+  // Only a live store renders publicly. Draft, archived and missing-status rows
+  // are refused; ?preview=1 is the one explicit way through, and it fails closed
+  // when the row arrives without a usable status.
+  const gate = storeGate(store.status, res.preview);
+  if (!gate.allow) {
     if (partial) return htmlNoStore('', 403);
-    return htmlNoStore(unavailableStorePage(store.name, store.status), 403, {
-      'x-anaxx-status': store.status,
+    return htmlNoStore(unavailableStorePage(store.name, gate.status), 403, {
+      'x-anaxx-status': gate.status,
     });
   }
 
