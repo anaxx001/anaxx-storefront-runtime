@@ -1,0 +1,26 @@
+{
+  "name": "anaxx-storefront-runtime",
+  "private": true,
+  "version": "1.0.0-phase1",
+  "type": "module",
+  "description": "Phase 1 shared storefront runtime: one app, one build, serves every Anaxx store from the database.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && wrangler pages dev dist --port 8788",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name anaxx-storefront-preview --branch main",
+    "perf": "node scripts/perf.mjs",
+    "shots": "node scripts/shots.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "playwright": "^1.49.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8",
+    "wrangler": "^3.114.17"
+  }
+}

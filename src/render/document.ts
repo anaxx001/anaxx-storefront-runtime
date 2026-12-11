@@ -1,0 +1,205 @@
+import { esc, attrUrl, waIcon } from './markup';
+import { themeStyleAttr, type StoreTheme } from '../lib/theme';
+import type { ViewModel } from '../lib/view-model';
+import { BASE_DOMAINS } from '../config/runtime';
+import { CRITICAL_CSS } from './critical-css.generated';
+
+/* Injected at build time (scripts/build.mjs) so the first paint needs no CSS
+   request. The full sheet then loads async and takes over. */
+export { CRITICAL_CSS };
+
+export interface Seo {
+  title: string;
+  description: string;
+  canonical: string;
+  image: string | null;
+  robots: string;
+}
+
+export interface DocumentOptions {
+  seo: Seo;
+  theme: StoreTheme | null;
+  body: string;
+  /** Non-null only on store pages; enables the retry path templates. */
+  templates?: { skeleton: string; error: string } | null;
+  /** Preview banner markup, only when preview=1. */
+  banner?: string;
+  status?: 'ok' | 'error' | 'missing' | 'unavailable' | 'empty';
+  preview?: boolean;
+}
+
+export function documentShell(o: DocumentOptions): string {
+  const t = o.theme;
+  const style = t ? themeStyleAttr(t) : '';
+  const bodyClass = [o.preview ? 'has-preview' : '', o.status && o.status !== 'ok' ? `is-${o.status}` : '']
+    .filter(Boolean)
+    .join(' ');
+  const og = o.seo.image
+    ? `<meta property="og:image" content="${esc(o.seo.image)}">
+<meta name="twitter:image" content="${esc(o.seo.image)}">`
+    : '';
+  return `<!doctype html>
+<html lang="en"${style}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(o.seo.title)}</title>
+<meta name="description" content="${esc(o.seo.description)}">
+<meta name="robots" content="${esc(o.seo.robots)}">
+<link rel="canonical" href="${attrUrl(o.seo.canonical)}">
+<meta name="theme-color" content="${esc(t?.bg ?? '#ffffff')}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(o.seo.title.split(' · ')[0])}">
+<meta property="og:title" content="${esc(o.seo.title)}">
+<meta property="og:description" content="${esc(o.seo.description)}">
+<meta property="og:url" content="${attrUrl(o.seo.canonical)}">
+${og}
+<meta name="twitter:card" content="${o.seo.image ? 'summary_large_image' : 'summary'}">
+<meta name="twitter:title" content="${esc(o.seo.title)}">
+<meta name="twitter:description" content="${esc(o.seo.description)}">
+<link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
+<style>${CRITICAL_CSS}</style>
+<script defer src="/assets/app.js"></script>
+</head>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
+<a class="skip" href="#main">Skip to content</a>
+${o.banner ?? ''}
+<div id="app">${o.body}</div>
+${
+  o.templates
+    ? `<template id="tpl-skeleton">${o.templates.skeleton}</template>
+<template id="tpl-error">${o.templates.error}</template>`
+    : ''
+}
+</body>
+</html>`;
+}
+
+/* ── non-store pages ──────────────────────────────────────────────────── */
+
+const FALLBACK_THEME_ATTR =
+  'style="--bg:#FBF9F4;--surface:#F2EEE6;--ink:#1E1B16;--ink-soft:#5C564C;--line:#E0DACE;--accent:#B98A44;--hero-bg:#F2EEE6;--radius:6px;--font-display:\'Anaxx Serif\',Georgia,serif;--font-body:\'Anaxx Sans\',system-ui,sans-serif;--section-y:clamp(44px,6vw,84px)"';
+
+export interface IndexRow {
+  slug: string;
+  name: string;
+  tagline: string | null;
+  tier: string;
+  products: number;
+}
+
+function shellPage(opts: {
+  title: string;
+  description: string;
+  robots: string;
+  inner: string;
+  status: string;
+  banner?: string;
+}): string {
+  return `<!doctype html>
+<html lang="en" ${FALLBACK_THEME_ATTR}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(opts.title)}</title>
+<meta name="description" content="${esc(opts.description)}">
+<meta name="robots" content="${opts.robots}">
+<meta name="theme-color" content="#FBF9F4">
+<style>${CRITICAL_CSS}</style>
+</head>
+<body class="is-${opts.status}">
+<a class="skip" href="#main">Skip to content</a>
+${opts.banner ?? ''}
+<main id="main">${opts.inner}</main>
+</body>
+</html>`;
+}
+
+export function missingStorePage(slug: string | null, preview: boolean): string {
+  const label = slug ? `No store at <code>${esc(slug)}</code>` : 'No store in this address';
+  return shellPage({
+    title: 'Store not found · Anaxx Commerce',
+    description: 'This address does not point at a published Anaxx store.',
+    robots: 'noindex, nofollow',
+    status: 'missing',
+    inner: `<section class="page"><div class="wrap page__inner">
+      <p class="eyebrow">Storefront</p>
+      <h1 class="page__title">${label}</h1>
+      <p class="page__lede">Either the store was renamed, or the address is mistyped. Nothing is broken on your side.</p>
+      <div class="page__actions">
+        <a class="btn btn--solid" href="/">See the stores hosted here</a>
+      </div>
+      ${preview ? `<p class="page__meta">Preview request for <code>${esc(slug ?? '(none)')}</code> did not match a row in the database.</p>` : ''}
+    </div></section>`,
+  });
+}
+
+export function unavailableStorePage(name: string, status: string): string {
+  return shellPage({
+    title: `${name} is not published · Anaxx Commerce`,
+    description: `${name} is not accepting visitors yet.`,
+    robots: 'noindex, nofollow',
+    status: 'unavailable',
+    inner: `<section class="page"><div class="wrap page__inner">
+      <p class="eyebrow">${esc(name)}</p>
+      <h1 class="page__title">This store is ${esc(status)}</h1>
+      <p class="page__lede">The storefront is set up but not open to the public. Its owner still has to publish it.</p>
+      <p class="page__meta">Status: <code>${esc(status)}</code></p>
+    </div></section>`,
+  });
+}
+
+export function errorPage(message: string, storeSlug: string | null): string {
+  return shellPage({
+    title: 'Storefront unavailable · Anaxx Commerce',
+    description: 'The store could not be loaded.',
+    robots: 'noindex, nofollow',
+    status: 'error',
+    inner: `<section class="page"><div class="wrap page__inner">
+      <p class="eyebrow">Storefront</p>
+      <h1 class="page__title">The store did not load</h1>
+      <p class="page__lede">${esc(message)}</p>
+      <div class="page__actions">
+        <button class="btn btn--solid" type="button" id="retry">Try again</button>
+        ${storeSlug ? `<a class="btn btn--ghost" href="/s/${esc(storeSlug)}">Reload the store</a>` : ''}
+      </div>
+      ${storeSlug ? `<p class="page__meta">Store: <code>${esc(storeSlug)}</code></p>` : ''}
+    </div></section>`,
+  });
+}
+
+export function indexPage(rows: IndexRow[], opts: { preview: boolean; banner?: string }): string {
+  const list = rows
+    .map(
+      (r) => `<li class="idx__row">
+        <p class="idx__meta"><span class="tag">${esc(r.tier)}</span><span class="idx__tag">${r.products} ${r.products === 1 ? 'piece' : 'pieces'}</span></p>
+        <a class="idx__name" href="${opts.preview ? `/?store=${esc(r.slug)}&amp;preview=1` : `/s/${esc(r.slug)}`}">${esc(r.name)}<span class="idx__slug">/s/${esc(r.slug)}</span></a>
+        ${r.tagline ? `<p class="idx__tag">${esc(r.tagline)}</p>` : ''}
+      </li>`
+    )
+    .join('');
+  return shellPage({
+    title: 'Anaxx storefront runtime · Phase 1 preview',
+    description: 'One runtime, every store. These storefronts are rendered from the database by a single deployment.',
+    robots: opts.preview ? 'noindex, nofollow' : 'noindex, follow',
+    status: 'ok',
+    banner: opts.banner,
+    inner: `<section class="page page--wide"><div class="wrap page__inner">
+      <p class="eyebrow">Anaxx Commerce</p>
+      <h1 class="page__title">One runtime, every store</h1>
+      <p class="page__lede">This deployment serves ${rows.length} ${
+        rows.length === 1 ? 'store' : 'stores'
+      } from the database: no per-store build, no per-store deploy. Open one to see it rendered with its own identity.</p>
+      <ul class="idx">${list}</ul>
+      <p class="page__meta">Resolution: subdomain <code>&lt;slug&gt;.${esc(
+        BASE_DOMAINS[0]
+      )}</code>, path <code>/s/&lt;slug&gt;</code>, or preview <code>?store=&lt;slug&gt;&amp;preview=1</code>.</p>
+    </div></section>`,
+  });
+}
+
+export function previewBanner(text: string): string {
+  return `<div class="previewbar" role="status"><span class="previewbar__dot" aria-hidden="true"></span><span>Preview · ${text}</span></div>`;
+}
+
+export { waIcon };

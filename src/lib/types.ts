@@ -1,0 +1,90 @@
+import type { Tier } from './resolve';
+
+export interface Store {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  logo_url: string | null;
+  theme: unknown;
+  currency: string | null;
+  whatsapp_number: string | null;
+  status: string | null;
+  /** Present only when the anon grant allows it (Phase 2 proposal). */
+  tier?: string | null;
+}
+
+export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock' | string;
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  price_was: number | null;
+  currency: string | null;
+  category: string | null;
+  image_url: string | null;
+  /** Two shapes exist in production: ["url", …] and [{src, alt}, …]. */
+  images: Array<string | { src?: string; alt?: string }> | null;
+  stock_status: StockStatus;
+  is_visible?: boolean;
+  sort_order: number | null;
+}
+
+export interface StoreData {
+  store: Store;
+  products: Product[];
+  tier: Tier;
+  tierSource: 'override' | 'database' | 'map' | 'default';
+}
+
+export interface CategoryGroup {
+  category: string;
+  products: Product[];
+}
+
+export function categoryOf(p: Product): string {
+  const c = (p.category || '').trim();
+  return c || 'Collection';
+}
+
+/** Bucket in the order the products arrive (already sort_order, then name). */
+export function groupByCategory(products: Product[]): CategoryGroup[] {
+  const map = new Map<string, Product[]>();
+  for (const p of products) {
+    const key = categoryOf(p);
+    const bucket = map.get(key);
+    if (bucket) bucket.push(p);
+    else map.set(key, [p]);
+  }
+  return [...map.entries()].map(([category, list]) => ({ category, products: list }));
+}
+
+export function isOutOfStock(p: Product): boolean {
+  return (p.stock_status || '').toLowerCase() === 'out_of_stock';
+}
+
+export function isLowStock(p: Product): boolean {
+  return (p.stock_status || '').toLowerCase() === 'low_stock';
+}
+
+/** Primary image: images[] first, then image_url. Handles both stored shapes. */
+export function primaryImage(p: Product): string | null {
+  const out = gallery(p);
+  return out[0] ?? null;
+}
+
+export function gallery(p: Product): string[] {
+  const out: string[] = [];
+  const add = (u: unknown) => {
+    if (typeof u === 'string' && u.trim() && !out.includes(u.trim())) out.push(u.trim());
+    else if (u && typeof u === 'object') {
+      const src = (u as { src?: unknown }).src;
+      if (typeof src === 'string' && src.trim() && !out.includes(src.trim())) out.push(src.trim());
+    }
+  };
+  if (Array.isArray(p.images)) p.images.forEach(add);
+  add(p.image_url);
+  return out;
+}

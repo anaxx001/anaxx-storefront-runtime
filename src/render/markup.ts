@@ -1,0 +1,433 @@
+import { initials } from '../lib/format';
+import type { ViewModel, ProductView } from '../lib/view-model';
+
+/* ── escaping ─────────────────────────────────────────────────────────── */
+export function esc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function attrUrl(url: string): string {
+  return esc(url).replace(/\s/g, '%20');
+}
+
+/**
+ * JSON island for the client. `<` is escaped so a product name containing
+ * "</script>" cannot break out of the tag.
+ */
+export function jsonIsland(value: unknown): string {
+  const json = JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  return `<script type="application/json" id="anaxx-products">${json}</script>`;
+}
+
+export const WA_PATH =
+  'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.9-6.1c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1a8.2 8.2 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.4.1-.6l.6-.7c.1-.2.1-.4 0-.5-.1-.2-.7-1.6-.9-2.1-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.2.2 2 3.1 4.9 4.3 1.7.7 2.4.7 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.3-.6-.4Z';
+
+export function waIcon(size = 16): string {
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${WA_PATH}"/></svg>`;
+}
+
+/* ── chrome ───────────────────────────────────────────────────────────── */
+function logoMark(vm: ViewModel): string {
+  if (vm.logoUrl) {
+    return `<img class="brand__logo" src="${attrUrl(vm.logoUrl)}" alt="" width="30" height="30" decoding="async">`;
+  }
+  const letter = (vm.name.match(/[a-z0-9]/i)?.[0] ?? 'A').toUpperCase();
+  return `<span class="brand__mark" aria-hidden="true">${esc(letter)}</span>`;
+}
+
+export function header(vm: ViewModel): string {
+  const contact = vm.whatsapp.contactUrl;
+  return `<header class="head">
+  <div class="wrap head__inner">
+    <a class="brand" href="#main" aria-label="${esc(vm.name)} — top of page">
+      ${logoMark(vm)}
+      <span class="brand__word">${esc(vm.name)}</span>
+    </a>
+    <nav class="head__nav" aria-label="Primary">
+      <a href="#collection">Shop</a>
+      ${vm.categories.length ? `<a href="#categories">Categories</a>` : ''}
+      <a href="#contact">Contact</a>
+    </nav>
+    ${
+      contact
+        ? `<a class="btn btn--wa head__cta" href="${esc(contact)}" target="_blank" rel="noopener noreferrer">${waIcon(15)}<span>WhatsApp</span></a>`
+        : ''
+    }
+  </div>
+</header>`;
+}
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+function heroFullbleed(vm: ViewModel): string {
+  const cta = vm.whatsapp.contactUrl;
+  return `<section class="hero hero--bleed"${vm.hero.image ? '' : ' data-plain="1"'} aria-labelledby="hero-title">
+  ${
+    vm.hero.image
+      ? `<div class="hero__media"><img src="${attrUrl(vm.hero.image)}" alt="${esc(
+          vm.hero.imageAlt
+        )}" width="1600" height="1200" fetchpriority="high" decoding="async"></div>`
+      : ''
+  }
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="wrap hero__body">
+    <p class="eyebrow hero__eyebrow">${esc(vm.hero.eyebrow)}</p>
+    <h1 class="hero__title" id="hero-title">${vm.hero.lines
+      .map((l, i) => `<span${i ? ' class="hero__line-2"' : ''}>${esc(l)}</span>`)
+      .join(' ')}</h1>
+    <p class="hero__lede">${esc(vm.hero.lede)}</p>
+    <div class="hero__actions">
+      <a class="btn btn--solid btn--lg" href="#collection">Shop the collection</a>
+      ${
+        cta
+          ? `<a class="btn btn--ghost" href="${esc(cta)}" target="_blank" rel="noopener noreferrer">${waIcon(
+              15
+            )}<span>Chat on WhatsApp</span></a>`
+          : ''
+      }
+    </div>
+  </div>
+</section>`;
+}
+
+function heroSplit(vm: ViewModel): string {
+  const cta = vm.whatsapp.contactUrl;
+  const [first, second] = vm.hero.lines;
+  return `<section class="hero hero--split" aria-labelledby="hero-title">
+  <div class="hero__panel">
+    <p class="eyebrow">${esc(vm.hero.eyebrow)}</p>
+    <h1 class="hero__title hero__title--split" id="hero-title">
+      <span>${esc(first ?? vm.name)}</span>
+      ${second ? `<em>${esc(second)}</em>` : ''}
+    </h1>
+    <p class="hero__lede">${esc(vm.hero.lede)}</p>
+    <div class="hero__actions">
+      <a class="btn btn--solid" href="#collection">Shop the collection</a>
+      ${
+        cta
+          ? `<a class="btn btn--ghost" href="${esc(cta)}" target="_blank" rel="noopener noreferrer">${waIcon(
+              15
+            )}<span>WhatsApp</span></a>`
+          : ''
+      }
+    </div>
+    <dl class="hero__stats">
+      <div><dt>Pieces</dt><dd>${vm.counts.products}</dd></div>
+      <div><dt>Categories</dt><dd>${vm.counts.categories}</dd></div>
+      <div><dt>Priced in</dt><dd>${esc(vm.currency)}</dd></div>
+    </dl>
+  </div>
+  <div class="hero__figure"${vm.hero.image ? '' : ' data-empty="1"'}>
+    ${
+      vm.hero.image
+        ? `<img src="${attrUrl(vm.hero.image)}" alt="${esc(
+            vm.hero.imageAlt
+          )}" width="1200" height="1500" fetchpriority="high" decoding="async">`
+        : ''
+    }
+  </div>
+</section>`;
+}
+
+export function hero(vm: ViewModel): string {
+  if (!vm.products.length) return '';
+  if (vm.theme.layout === 'split' || vm.theme.layout === 'plain') return heroSplit(vm);
+  return heroFullbleed(vm);
+}
+
+/* ── assurance strip ──────────────────────────────────────────────────── */
+export function assurance(vm: ViewModel): string {
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  const items: Array<[string, string]> = [
+    ['Order on WhatsApp', `${n(vm.counts.products, 'Piece', 'Pieces')} ordered in a single message to ${vm.name}.`],
+    ['Clear pricing', `Every price is shown in ${vm.currency}, at the store's published rate.`],
+    [
+      'Direct from the store',
+      vm.whatsapp.number
+        ? 'Your message reaches the store on WhatsApp. Delivery and payment are agreed there.'
+        : 'This store has not published a WhatsApp number yet.',
+    ],
+  ];
+  return `<section class="assure" aria-label="Store notes">
+  <div class="wrap assure__inner">
+    ${items
+      .map(
+        ([t, d]) =>
+          `<div class="assure__item"><p class="assure__t">${esc(t)}</p><p class="assure__d">${esc(d)}</p></div>`
+      )
+      .join('')}
+  </div>
+</section>`;
+}
+
+/* ── catalogue ────────────────────────────────────────────────────────── */
+export function productCard(p: ProductView, vm: ViewModel): string {
+  const { features } = vm;
+  const badges = [
+    p.discount ? `<span class="badge">−${p.discount}%</span>` : '',
+    p.outOfStock
+      ? '<span class="badge badge--out">Sold out</span>'
+      : p.lowStock
+        ? '<span class="badge badge--low">Low stock</span>'
+        : '',
+  ]
+    .filter(Boolean)
+    .join('');
+  return `<article class="card${p.outOfStock ? ' is-out' : ''}" data-card data-id="${esc(
+    p.id
+  )}" data-cat="${esc(p.category)}" data-price="${p.price}" data-name="${esc(p.name.toLowerCase())}">
+  <div class="card__media">
+    ${
+      p.image
+        ? `<img class="card__img" src="${attrUrl(p.image)}" alt="${esc(
+            p.alt
+          )}" width="900" height="1200" loading="lazy" decoding="async">`
+        : ''
+    }
+    <div class="card__fallback"${p.image ? ' hidden' : ''} aria-hidden="true"><span>${esc(
+      initials(p.name)
+    )}</span></div>
+    ${badges}
+    ${
+      features.quickView
+        ? `<button class="card__qv" type="button" data-qv="${esc(
+            p.id
+          )}" aria-haspopup="dialog" aria-label="Quick view of ${esc(p.name)}">Quick view</button>`
+        : ''
+    }
+  </div>
+  <div class="card__body">
+    <p class="card__cat">${esc(p.category)}</p>
+    <h3 class="card__name">${esc(p.name)}</h3>
+    <p class="card__price"><span class="card__now">${esc(p.priceLabel)}</span>${
+      p.priceWasLabel ? `<s class="card__was">${esc(p.priceWasLabel)}</s>` : ''
+    }</p>
+  </div>
+  <div class="card__actions">
+    ${
+      p.orderUrl
+        ? `<a class="card__wa" href="${esc(p.orderUrl)}" target="_blank" rel="noopener noreferrer">${waIcon(
+            14
+          )}<span>Order on WhatsApp</span></a>`
+        : `<span class="card__wa is-disabled" aria-disabled="true">${
+            p.outOfStock ? 'Sold out' : 'Ordering unavailable'
+          }</span>`
+    }
+  </div>
+</article>`;
+}
+
+export function toolbar(vm: ViewModel): string {
+  if (!vm.features.filters && !vm.features.sort) return '';
+  const chips = [
+    `<button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All <span class="chip__n">${vm.counts.products}</span></button>`,
+    ...vm.categories.map(
+      (c) =>
+        `<button type="button" class="chip" data-filter="${esc(
+          c.category
+        )}" aria-pressed="false">${esc(c.category)} <span class="chip__n">${c.count}</span></button>`
+    ),
+  ].join('');
+  return `<div class="toolbar">
+    <div class="toolbar__row">
+      ${
+        vm.features.filters
+          ? `<div class="chips" role="group" aria-label="Filter by category">${chips}</div>`
+          : ''
+      }
+      ${
+        vm.features.sort
+          ? `<div class="toolbar__sort">
+        <label class="toolbar__label" for="sort">Sort</label>
+        <select id="sort" class="select">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A to Z</option>
+        </select>
+      </div>`
+          : ''
+      }
+    </div>
+    <p class="toolbar__status" id="grid-status" role="status" aria-live="polite">Showing all ${
+      vm.counts.products
+    } pieces</p>
+  </div>`;
+}
+
+export function emptyCatalogue(vm: ViewModel): string {
+  return `<div class="empty">
+    <p class="empty__t">Nothing published yet</p>
+    <p class="empty__d">This store has no visible products right now. New pieces appear here the moment they are published.</p>
+    ${
+      vm.whatsapp.contactUrl
+        ? `<a class="btn btn--solid" href="${esc(
+            vm.whatsapp.contactUrl
+          )}" target="_blank" rel="noopener noreferrer">${waIcon(15)}<span>Ask on WhatsApp</span></a>`
+        : ''
+    }
+  </div>`;
+}
+
+/** The catalogue section. Also served alone for client-side retry (`?partial=catalog`). */
+export function collection(vm: ViewModel): string {
+  const products = vm.products;
+  return `<section class="section" id="collection" aria-labelledby="collection-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The collection</p>
+      <h2 class="sec-title" id="collection-title">${esc(vm.name)}</h2>
+      ${vm.tagline ? `<p class="sec-note">${esc(vm.tagline)}</p>` : ''}
+    </div>
+    ${
+      products.length
+        ? `${toolbar(vm)}<div class="grid" id="product-grid">${products
+            .map((p) => productCard(p, vm))
+            .join('')}<p class="nores" id="no-results" hidden>No pieces in this category.</p></div>`
+        : emptyCatalogue(vm)
+    }
+  </div>
+</section>${
+    vm.categories.length && products.length
+      ? `<section class="section section--cats" id="categories" aria-labelledby="cats-title">
+    <div class="wrap">
+      <p class="eyebrow">Browse</p>
+      <h2 class="sec-title sec-title--sm" id="cats-title">Categories</h2>
+      <ul class="catlist">
+        ${vm.categories
+          .map(
+            (c) =>
+              `<li><a class="catlist__a" href="#collection" data-scroll-cat="${esc(
+                c.category
+              )}"><span class="catlist__n">${esc(c.category)}</span><span class="catlist__c">${
+                c.count
+              } ${c.count === 1 ? 'piece' : 'pieces'}</span></a></li>`
+          )
+          .join('')}
+      </ul>
+    </div>
+  </section>`
+      : ''
+  }`;
+}
+
+export function contactBand(vm: ViewModel): string {
+  const url = vm.whatsapp.contactUrl;
+  return `<section class="band" id="contact" aria-labelledby="contact-title">
+  <div class="wrap band__inner">
+    <p class="eyebrow">${esc(vm.name)}</p>
+    <h2 class="band__title" id="contact-title">${
+      url ? 'One message, then it is on its way' : 'This store has no WhatsApp number yet'
+    }</h2>
+    <p class="band__lede">${
+      url
+        ? 'Tap a piece, send the message, and the store replies with delivery and payment details.'
+        : 'Ordering stays off until the store adds a WhatsApp number to its profile.'
+    }</p>
+    ${
+      url
+        ? `<a class="btn btn--solid btn--lg" href="${esc(
+            url
+          )}" target="_blank" rel="noopener noreferrer">${waIcon(18)}<span>Message ${esc(
+            vm.name
+          )}</span></a>`
+        : ''
+    }
+  </div>
+</section>`;
+}
+
+export function footer(vm: ViewModel): string {
+  const year = new Date().getFullYear();
+  return `<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <p class="foot__name">${esc(vm.name)}</p>
+      ${vm.tagline ? `<p class="foot__tag">${esc(vm.tagline)}</p>` : ''}
+    </div>
+    <nav class="foot__nav" aria-label="Footer">
+      <a href="#collection">Collection</a>
+      <a href="#contact">Contact</a>
+      ${
+        vm.whatsapp.contactUrl
+          ? `<a href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
+          : ''
+      }
+    </nav>
+    <p class="foot__meta">© ${year} ${esc(vm.name)} · Prices in ${esc(
+      vm.currency
+    )} · Storefront by Anaxx Commerce</p>
+  </div>
+</footer>`;
+}
+
+export function previewBar(vm: ViewModel): string {
+  if (!vm.preview) return '';
+  return `<div class="previewbar" role="status">
+  <span class="previewbar__dot" aria-hidden="true"></span>
+  <span>Preview · <strong>${esc(vm.slug)}</strong> · ${esc(vm.tier)} · ${
+    vm.whatsapp.number ? 'live data' : 'no WhatsApp number'
+  }${vm.status !== 'live' ? ` · store is ${esc(vm.status)}` : ''}</span>
+</div>`;
+}
+
+/** Quick view shell. Filled by the client; empty for no-JS, where it never opens. */
+export function quickViewShell(): string {
+  return `<dialog class="qv" id="quick-view" aria-labelledby="qv-title">
+  <div class="qv__panel">
+    <button class="qv__close" type="button" id="qv-close" aria-label="Close quick view">&times;</button>
+    <div class="qv__media" id="qv-media"></div>
+    <div class="qv__body">
+      <p class="card__cat" id="qv-cat"></p>
+      <h2 class="qv__title" id="qv-title"></h2>
+      <p class="qv__price" id="qv-price"></p>
+      <p class="qv__desc" id="qv-desc"></p>
+      <a class="btn btn--solid btn--lg qv__cta" id="qv-cta" href="#" target="_blank" rel="noopener noreferrer">${waIcon(
+        16
+      )}<span>Order on WhatsApp</span></a>
+      <p class="qv__oos" id="qv-oos" hidden></p>
+      <div class="qv__related" id="qv-related" hidden>
+        <p class="eyebrow">Also in this category</p>
+        <ul class="qv__rel-list" id="qv-rel-list"></ul>
+      </div>
+    </div>
+  </div>
+</dialog>`;
+}
+
+/** What the client needs for quick view / related products. No private data. */
+export function clientData(vm: ViewModel): string {
+  if (!vm.features.quickView) return '';
+  const rows = vm.products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    price: p.price,
+    priceLabel: p.priceLabel,
+    priceWasLabel: p.priceWasLabel,
+    description: p.description ? p.description.slice(0, 480) : '',
+    image: p.image,
+    order: p.orderUrl,
+    outOfStock: p.outOfStock,
+  }));
+  return jsonIsland(rows);
+}
+
+export function storeBody(vm: ViewModel): string {
+  return `${header(vm)}<main id="main">${hero(vm)}${assurance(vm)}${collection(vm)}${contactBand(
+    vm
+  )}</main>${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+}
+
+/** The catalogue alone, for `?partial=catalog`. */
+export function catalogPartial(vm: ViewModel): string {
+  return collection(vm);
+}
