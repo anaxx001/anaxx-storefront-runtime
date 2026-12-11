@@ -301,11 +301,33 @@ export interface Features {
   sort: boolean;
   quickView: boolean;
   related: boolean;
+  /** Search box over name + category. Growth only. */
+  search: boolean;
+  /** Cart shell, add-to-cart buttons and the WhatsApp cart checkout. */
+  cart: boolean;
+  /** /s/<slug>/p/<id> product pages. */
+  productPage: boolean;
 }
 
 export const FEATURE_MAP: Readonly<Record<Tier, Features>> = Object.freeze({
-  starter: Object.freeze({ filters: false, sort: false, quickView: false, related: false }),
-  growth: Object.freeze({ filters: true, sort: true, quickView: true, related: true }),
+  starter: Object.freeze({
+    filters: false,
+    sort: false,
+    quickView: false,
+    related: false,
+    search: false,
+    cart: true,
+    productPage: true,
+  }),
+  growth: Object.freeze({
+    filters: true,
+    sort: true,
+    quickView: true,
+    related: true,
+    search: true,
+    cart: true,
+    productPage: true,
+  }),
 });
 
 export function featuresForTier(tier: Tier): Features {

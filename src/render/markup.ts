@@ -1,5 +1,6 @@
 import { initials } from '../lib/format';
-import type { ViewModel, ProductView } from '../lib/view-model';
+import { productHref, storeHref, storePath } from '../lib/paths';
+import { CONTACT_FOR_PRICE, type ViewModel, type ProductView } from '../lib/view-model';
 
 /* ── escaping ─────────────────────────────────────────────────────────── */
 export function esc(value: unknown): string {
@@ -57,6 +58,11 @@ export function header(vm: ViewModel): string {
       ${vm.categories.length ? `<a href="#categories">Categories</a>` : ''}
       <a href="#contact">Contact</a>
     </nav>
+    ${
+      vm.features.cart
+        ? `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart"><span>Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
+        : ''
+    }
     ${
       contact
         ? `<a class="btn btn--wa head__cta" href="${esc(contact)}" target="_blank" rel="noopener noreferrer">${waIcon(15)}<span>WhatsApp</span></a>`
@@ -181,11 +187,14 @@ export function productCard(p: ProductView, vm: ViewModel): string {
   ]
     .filter(Boolean)
     .join('');
+  const canAdd = features.cart && !p.outOfStock;
   return `<article class="card${p.outOfStock ? ' is-out' : ''}" data-card data-id="${esc(
     p.id
   )}" data-cat="${esc(p.category)}" data-price="${p.priced ? p.price : ''}" data-priced="${
     p.priced ? '1' : '0'
-  }" data-name="${esc(p.name.toLowerCase())}">
+  }" data-name="${esc(p.name.toLowerCase())}" data-price-label="${esc(p.priceLabel)}" data-stock="${
+    p.outOfStock ? 'out' : 'in'
+  }">
   <div class="card__media">
     ${
       p.image
@@ -208,7 +217,7 @@ export function productCard(p: ProductView, vm: ViewModel): string {
   </div>
   <div class="card__body">
     <p class="card__cat">${esc(p.category)}</p>
-    <h3 class="card__name">${esc(p.name)}</h3>
+    <h3 class="card__name"><a class="card__link" href="${attrUrl(p.href)}">${esc(p.name)}</a></h3>
     <p class="card__price"><span class="card__now"${
       p.priced ? '' : ' data-ask="1"'
     }>${esc(p.priceLabel)}</span>${
@@ -216,6 +225,15 @@ export function productCard(p: ProductView, vm: ViewModel): string {
     }</p>
   </div>
   <div class="card__actions">
+    ${
+      canAdd
+        ? `<button class="card__add" type="button" data-add="${esc(p.id)}" data-name="${esc(
+            p.name
+          )}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-price-label="${esc(
+            p.priceLabel
+          )}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button>`
+        : ''
+    }
     ${
       p.orderUrl
         ? `<a class="card__wa" href="${esc(p.orderUrl)}" target="_blank" rel="noopener noreferrer">${waIcon(
@@ -230,7 +248,8 @@ export function productCard(p: ProductView, vm: ViewModel): string {
 }
 
 export function toolbar(vm: ViewModel): string {
-  if (!vm.features.filters && !vm.features.sort) return '';
+  const { filters, sort, search } = vm.features;
+  if (!filters && !sort && !search) return '';
   const chips = [
     `<button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All <span class="chip__n">${vm.counts.products}</span></button>`,
     ...vm.categories.map(
@@ -241,14 +260,23 @@ export function toolbar(vm: ViewModel): string {
     ),
   ].join('');
   return `<div class="toolbar">
+    ${
+      search
+        ? `<div class="toolbar__search">
+      <label class="sr-only" for="search">Search this store</label>
+      <input class="search" id="search" type="search" name="q" placeholder="Search pieces or categories" autocomplete="off" spellcheck="false" data-search>
+      <button class="search__clear" type="button" data-search-clear aria-label="Clear search" hidden>&times;</button>
+    </div>`
+        : ''
+    }
     <div class="toolbar__row">
       ${
-        vm.features.filters
+        filters
           ? `<div class="chips" role="group" aria-label="Filter by category">${chips}</div>`
           : ''
       }
       ${
-        vm.features.sort
+        sort
           ? `<div class="toolbar__sort">
         <label class="toolbar__label" for="sort">Sort</label>
         <select id="sort" class="select">
@@ -295,7 +323,7 @@ export function collection(vm: ViewModel): string {
       products.length
         ? `${toolbar(vm)}<div class="grid" id="product-grid">${products
             .map((p) => productCard(p, vm))
-            .join('')}<p class="nores" id="no-results" hidden>No pieces in this category.</p></div>`
+            .join('')}<p class="nores" id="no-results" hidden>No pieces match this filter.</p></div>`
         : emptyCatalogue(vm)
     }
   </div>
@@ -453,12 +481,153 @@ export function clientData(vm: ViewModel): string {
 }
 
 export function storeBody(vm: ViewModel): string {
-  return `${header(vm)}<main id="main">${hero(vm)}${assurance(vm)}${collection(vm)}${contactBand(
+  return `${header(vm)}<main id="main">${hero(vm)}${assurance(vm)}${collection(vm)}${cartSection(
     vm
-  )}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+  )}${contactBand(vm)}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
 }
 
 /** The catalogue alone, for `?partial=catalog`. */
 export function catalogPartial(vm: ViewModel): string {
   return collection(vm);
+}
+
+/* ── cart ─────────────────────────────────────────────────────────────── */
+
+/**
+ * Cart shell. Empty and inert on the server: the list, the total and the
+ * checkout href are all filled by app.js from localStorage. A no-JS visitor
+ * sees the empty state and the WhatsApp buttons on each card instead, which
+ * still work.
+ */
+export function cartSection(vm: ViewModel): string {
+  if (!vm.features.cart) return '';
+  return `<section class="section cart" id="cart" hidden aria-labelledby="cart-title" data-slug="${esc(
+    vm.slug
+  )}" data-store="${esc(vm.name)}" data-number="${esc(vm.whatsapp.number || '')}" data-currency="${esc(
+    vm.currency
+  )}" data-base="${esc(storePath(vm.slug))}" data-preview="${vm.preview ? '1' : ''}">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Your basket</p>
+      <h2 class="sec-title sec-title--sm" id="cart-title">Cart</h2>
+      <p class="sec-note">Kept on this device, for ${esc(vm.name)} only.</p>
+    </div>
+    <div class="cart__empty" data-cart-empty>
+      <p class="cart__empty-t">Your cart is empty</p>
+      <p class="cart__empty-d">Add pieces from the collection and they gather here. Nothing is charged online: the order goes to ${esc(
+        vm.name
+      )} as one WhatsApp message.</p>
+      <a class="btn btn--ghost" href="#collection">Browse the collection</a>
+    </div>
+    <div class="cart__panel" data-cart-panel hidden>
+      <ul class="cart__list" data-cart-list></ul>
+      <div class="cart__foot">
+        <p class="cart__sum" data-cart-sum><span>Total</span> <strong data-cart-total></strong></p>
+        <p class="cart__note" data-cart-note hidden></p>
+        <a class="btn btn--solid btn--lg cart__checkout" data-cart-checkout href="#" target="_blank" rel="noopener noreferrer">${waIcon(
+          16
+        )}<span>Order on WhatsApp</span></a>
+        <button class="btn btn--ghost cart__clear" type="button" data-cart-clear>Empty cart</button>
+        <p class="cart__warn" data-cart-warn hidden></p>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ── product detail ───────────────────────────────────────────────────── */
+
+function detailPrice(p: ProductView, vm: ViewModel): string {
+  if (p.priced) {
+    return `<p class="pd__price"><span class="pd__now">${esc(p.priceLabel)}</span>${
+      p.priceWasLabel ? `<s class="pd__was">${esc(p.priceWasLabel)}</s>` : ''
+    }${p.discount ? `<span class="badge">−${p.discount}%</span>` : ''}</p>`;
+  }
+  // No price on the row: never render a zero. Offer the enquiry instead.
+  return `<div class="pd__ask">
+      <p class="pd__ask-price">${esc(CONTACT_FOR_PRICE)}</p>
+      <p class="pd__ask-note">This piece has no published price. Send a message and ${esc(
+        vm.name
+      )} will quote you.</p>
+    </div>`;
+}
+
+export function productBody(vm: ViewModel, p: ProductView): string {
+  const back = `${vm.href}#collection`;
+  return `${header(vm)}
+<main id="main">
+<section class="section pd" aria-labelledby="pd-title">
+  <div class="wrap">
+    <nav class="pd__crumbs" aria-label="Breadcrumb">
+      <a class="pd__back" href="${attrUrl(back)}">&larr; Back to ${esc(vm.name)}</a>
+    </nav>
+    <div class="pd__grid">
+      <figure class="pd__media">
+        ${
+          p.image
+            ? `<img class="pd__img" src="${attrUrl(p.image)}" alt="${esc(
+                p.alt
+              )}" width="900" height="1200" fetchpriority="high" decoding="async">`
+            : `<div class="pd__fallback" role="img" aria-label="${esc(
+                p.name
+              )}, no photo yet"><span>${esc(initials(p.name))}</span></div>`
+        }
+        ${
+          p.outOfStock
+            ? '<p class="pd__flag">Sold out</p>'
+            : p.lowStock
+              ? '<p class="pd__flag pd__flag--low">Low stock</p>'
+              : ''
+        }
+      </figure>
+      <div class="pd__body">
+        <p class="eyebrow pd__cat">${esc(p.category)}</p>
+        <h1 class="pd__title" id="pd-title">${esc(p.name)}</h1>
+        ${detailPrice(p, vm)}
+        <p class="pd__stock${p.outOfStock ? ' is-out' : ''}" data-stock="${p.outOfStock ? 'out' : 'in'}">${esc(
+          p.stockLabel
+        )}</p>
+        ${
+          p.description && p.description.trim()
+            ? `<div class="pd__desc">${p.description
+                .trim()
+                .split(/\n{2,}/)
+                .map((para) => `<p>${esc(para.trim())}</p>`)
+                .join('')}</div>`
+            : `<p class="pd__desc pd__desc--empty">No description for this piece yet. Ask ${esc(
+                vm.name
+              )} on WhatsApp if you want details, sizes or measurements.</p>`
+        }
+        <div class="pd__actions">
+          ${
+            vm.features.cart && !p.outOfStock
+              ? `<button class="btn btn--solid btn--lg pd__add" type="button" data-add="${esc(
+                  p.id
+                )}" data-name="${esc(p.name)}" data-price="${p.priced ? p.price : ''}" data-priced="${
+                  p.priced ? '1' : '0'
+                }" data-price-label="${esc(p.priceLabel)}">Add to cart</button>`
+              : ''
+          }
+          ${
+            p.orderUrl
+              ? `<a class="btn btn--wa btn--lg pd__wa" href="${esc(
+                  p.orderUrl
+                )}" target="_blank" rel="noopener noreferrer">${waIcon(16)}<span>${
+                  p.priced ? 'Order on WhatsApp' : 'Ask for the price'
+                }</span></a>`
+              : `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true">${
+                  p.outOfStock ? 'Sold out' : 'Ordering unavailable'
+                }</span>`
+          }
+        </div>
+        <p class="pd__meta">Category: <a href="${attrUrl(
+          back
+        )}" data-scroll-cat="${esc(p.category)}">${esc(p.category)}</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+${cartSection(vm)}${contactBand(vm)}
+</main>
+${bands(vm)}${footer(vm)}${clientData(vm)}${''}`;
 }

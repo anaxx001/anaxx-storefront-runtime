@@ -10,6 +10,7 @@ import {
   normaliseWhatsAppNumber,
 } from './whatsapp';
 import { CONSULT_BAND, PICKUP_BAND } from '../config/bands';
+import { productHref, storeHref } from './paths';
 
 /** Shown instead of a price when the row's price is null. Never a zero. */
 export const CONTACT_FOR_PRICE = 'Contact for price';
@@ -33,6 +34,10 @@ export interface ProductView {
   orderUrl: string | null;
   enquiryUrl: string | null;
   alt: string;
+  /** This product's own page: /s/<slug>/p/<id>, preview flag preserved. */
+  href: string;
+  /** One honest word on stock, read from the row's stock_status. */
+  stockLabel: string;
 }
 
 export interface CategoryView {
@@ -47,6 +52,8 @@ export interface ViewModel {
   tagline: string | null;
   logoUrl: string | null;
   status: string;
+  /** The store's own home path, preview flag preserved. */
+  href: string;
   currency: string;
   preview: boolean;
   tier: Tier;
@@ -145,6 +152,8 @@ export function buildViewModel(
       orderUrl: price == null ? enquiryUrl : outOfStockSafeOrder(p, store, priceLabel),
       enquiryUrl,
       alt: p.name,
+      href: productHref(store.slug, p.id, opts.resolution.preview),
+      stockLabel: isOutOfStock(p) ? 'Out of stock' : isLowStock(p) ? 'Low stock' : 'In stock',
     };
   });
 
@@ -174,6 +183,7 @@ export function buildViewModel(
     tagline: store.tagline,
     logoUrl: store.logo_url,
     status: store.status || 'live',
+    href: storeHref(store.slug, opts.resolution.preview),
     currency,
     preview: opts.resolution.preview,
     tier,
@@ -231,4 +241,17 @@ function outOfStockSafeOrder(p: Product, store: Store, priceLabel: string): stri
   } catch {
     return null;
   }
+}
+
+/**
+ * Product-page lookup. Strictly a filter on the store's own catalogue: an id
+ * that belongs to another store simply is not here, which is what makes a
+ * cross-store product URL a 404 instead of a peek at someone else's stock.
+ */
+export function locateProduct(
+  vm: Pick<ViewModel, 'products'>,
+  id: string | null | undefined
+): ProductView | null {
+  if (!id) return null;
+  return vm.products.find((p) => p.id === id) ?? null;
 }

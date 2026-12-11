@@ -134,6 +134,23 @@ export function missingStorePage(slug: string | null, preview: boolean): string 
   });
 }
 
+export function productNotFoundPage(storeName: string, storeHref: string): string {
+  return shellPage({
+    title: `Piece not found · ${storeName}`,
+    description: `That piece is not part of ${storeName}.`,
+    robots: 'noindex, nofollow',
+    status: 'missing',
+    inner: `<section class="page"><div class="wrap page__inner">
+      <p class="eyebrow">${esc(storeName)}</p>
+      <h1 class="page__title">That piece is not in this store</h1>
+      <p class="page__lede">The link points at a product that does not belong to this storefront, or it was removed. The rest of the collection is one tap away.</p>
+      <div class="page__actions">
+        <a class="btn btn--solid" href="${attrUrl(storeHref)}">Back to ${esc(storeName)}</a>
+      </div>
+    </div></section>`,
+  });
+}
+
 export function unavailableStorePage(name: string, status: string): string {
   return shellPage({
     title: `${name} is not published · Anaxx Commerce`,

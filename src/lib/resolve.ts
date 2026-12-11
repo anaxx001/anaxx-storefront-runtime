@@ -32,6 +32,12 @@ export interface Resolution {
   reason: 'no-tenant' | 'malformed-slug' | 'unknown-store' | null;
   /** Slug that was rejected by validation, for diagnostics. */
   rejectedSlug?: string;
+  /**
+   * Product id from /s/<slug>/p/<productId>, or null on a store page.
+   * It is a *filter* on the store's own catalogue, never a global lookup:
+   * a product that is not in this store's rows is a 404.
+   */
+  productId?: string | null;
 }
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -124,6 +130,29 @@ function pathSlug(pathname: string): { slug: string | null; tried: boolean; reje
   return { slug, tried: true, rejected: slug ? undefined : decoded };
 }
 
+const PRODUCT_SEGMENT = 'p';
+export const PRODUCT_ID_MAX = 120;
+
+/**
+ * Product id from the tail of /s/<slug>/p/<id>. Anything else in the tail
+ * (a stray path, an empty id, an overlong id) is not a product page and is
+ * ignored here; the worker falls through to the store page or a 404.
+ */
+export function productIdFromPath(pathname: string): string | null {
+  if (!pathname.startsWith(PATH_PREFIX)) return null;
+  const parts = pathname.slice(PATH_PREFIX.length).split('/').filter(Boolean);
+  if (parts.length < 3 || parts[1] !== PRODUCT_SEGMENT) return null;
+  let id = parts[2];
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    return null;
+  }
+  id = id.trim();
+  if (!id || id.length > PRODUCT_ID_MAX || /[\s/]/.test(id)) return null;
+  return id;
+}
+
 /**
  * Resolution precedence (documented, deterministic):
  *   1. explicit path  /s/<slug>
@@ -151,6 +180,7 @@ export function resolveTenant(input: TenantInput): Resolution {
     host,
     malformed: false,
     reason: 'no-tenant',
+    productId: productIdFromPath(pathname),
   };
 
   if (!isValidHostname(host)) {

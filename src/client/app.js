@@ -1,13 +1,29 @@
+import { matchesFilter } from '../lib/filter';
+import {
+  addLine,
+  cartTotals,
+  clampQty,
+  decrement,
+  increment,
+  readCart,
+  removeLine,
+  toLine,
+  tryCartUrl,
+  writeCart,
+} from '../lib/cart';
+import { formatMinor } from '../lib/format';
+
 /**
  * Runtime client. No framework: the page is already meaningful HTML when this
  * loads, so this file only upgrades what the tier allows and repairs failures.
  *
  *   1. failed-image fallback (also catches images that failed before JS ran)
- *   2. Growth: category filter, sort, quick view, related products
- *   3. retry: skeleton -> partial fetch -> swap (used by the error state)
+ *   2. Growth: category filter + search, sort, quick view, related products
+ *   3. cart: add from card or detail, persisted per store slug
+ *   4. retry: skeleton -> partial fetch -> swap (used by the error state)
  *
  * Everything reads from server-rendered DOM + one JSON island. No product
- * markup is rebuilt here.
+ * markup is rebuilt here except the cart lines, which only exist client-side.
  */
 
 const doc = document;
@@ -15,7 +31,7 @@ doc.documentElement.classList.add('js');
 
 /* ── 1. failed images ─────────────────────────────────────────────────── */
 function markBroken(img) {
-  const media = img.closest('.card__media, .qv__media, .hero__media, .hero__figure');
+  const media = img.closest('.card__media, .qv__media, .hero__media, .hero__figure, .pd__media');
   if (media) media.setAttribute('data-broken', '1');
   img.setAttribute('data-src', img.getAttribute('src') || '');
   img.removeAttribute('src');
@@ -35,16 +51,18 @@ const watchImages = () => doc.querySelectorAll('img[loading], img[decoding], img
 /* ── 2. Growth controls ───────────────────────────────────────────────── */
 function growth() {
   const grid = doc.getElementById('product-grid');
+  if (!grid) return;
   const dataEl = doc.getElementById('anaxx-products');
-  if (!grid || !dataEl) return;
 
-  let data = null;
-  try {
-    data = JSON.parse(dataEl.textContent || '[]');
-  } catch {
-    return;
+  let data = [];
+  if (dataEl) {
+    try {
+      const parsed = JSON.parse(dataEl.textContent || '[]');
+      if (Array.isArray(parsed)) data = parsed;
+    } catch {
+      data = [];
+    }
   }
-  if (!Array.isArray(data)) return;
 
   const cards = Array.from(grid.querySelectorAll('[data-card]'));
   const order = new Map(cards.map((c, i) => [c, i]));
@@ -52,14 +70,23 @@ function growth() {
   const sort = doc.getElementById('sort');
   const status = doc.getElementById('grid-status');
   const nores = doc.getElementById('no-results');
+  const search = doc.querySelector('[data-search]');
+  const searchClear = doc.querySelector('[data-search-clear]');
 
   let category = 'all';
   let sortKey = 'featured';
+  let query = '';
 
   const announce = (shown) => {
     if (!status) return;
+    const total = cards.length;
+    if (query) {
+      const label = category === 'all' ? 'all categories' : category;
+      status.textContent = `${shown} of ${total} ${shown === 1 ? 'piece' : 'pieces'} matching "${query}" · ${label}`;
+      return;
+    }
     const label = category === 'all' ? 'all categories' : category;
-    status.textContent = `${shown} ${shown === 1 ? 'product' : 'products'} · ${label}`;
+    status.textContent = `${shown} ${shown === 1 ? 'piece' : 'pieces'} · ${label}`;
   };
 
   function apply() {
@@ -86,12 +113,17 @@ function growth() {
 
     let shown = 0;
     for (const card of cards) {
-      const match = category === 'all' || card.dataset.cat === category;
+      // One shared predicate with the unit tests: chip AND search box.
+      const match = matchesFilter(
+        { name: card.dataset.name || '', category: card.dataset.cat || '' },
+        { query, category }
+      );
       card.hidden = !match;
       if (match) shown += 1;
     }
     if (nores) nores.hidden = shown > 0;
     announce(shown);
+    return shown;
   }
 
   chips.forEach((chip) => {
@@ -113,9 +145,54 @@ function growth() {
     });
   }
 
+  if (search) {
+    const syncClear = () => {
+      if (searchClear) searchClear.hidden = !search.value;
+    };
+    search.addEventListener('input', () => {
+      query = search.value;
+      syncClear();
+      apply();
+    });
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        search.value = '';
+        query = '';
+        syncClear();
+        apply();
+      }
+    });
+    if (searchClear) {
+      searchClear.addEventListener('click', () => {
+        search.value = '';
+        query = '';
+        syncClear();
+        search.focus();
+        apply();
+      });
+    }
+    syncClear();
+  }
+
+  /* category links elsewhere on the page (the category list, the detail page) */
+  doc.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-scroll-cat]');
+    if (!link) return;
+    const wanted = link.getAttribute('data-scroll-cat') || 'all';
+    const chip = chips.find((c) => c.dataset.filter === wanted);
+    if (!chip) return;
+    category = wanted;
+    chips.forEach((c) => {
+      const on = c === chip;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply();
+  });
+
   /* quick view — dialog content is built with textContent only */
   const dialog = doc.getElementById('quick-view');
-  if (dialog && typeof dialog.showModal === 'function') {
+  if (dialog && typeof dialog.showModal === 'function' && data.length) {
     const $ = (id) => doc.getElementById(id);
     let opener = null;
 
@@ -123,11 +200,11 @@ function growth() {
       $('qv-title').textContent = product.name;
       const media = $('qv-media');
       media.textContent = '';
-      const img = doc.createElement('img');
-      img.alt = product.name;
-      img.decoding = 'async';
-      img.src = product.image || '';
       if (product.image) {
+        const img = doc.createElement('img');
+        img.alt = product.name;
+        img.decoding = 'async';
+        img.src = product.image;
         img.addEventListener('error', () => markBroken(img), { once: true });
         media.appendChild(img);
       }
@@ -147,7 +224,9 @@ function growth() {
       if (product.outOfStock || !product.order) {
         cta.hidden = true;
         oos.hidden = false;
-        oos.textContent = product.outOfStock ? 'Out of stock right now' : 'This store has no WhatsApp number on file';
+        oos.textContent = product.outOfStock
+          ? 'Out of stock right now'
+          : 'This store has no WhatsApp number on file';
       } else {
         cta.hidden = false;
         oos.hidden = true;
@@ -211,7 +290,233 @@ function growth() {
   }
 }
 
-/* ── 3. retry (error state) ───────────────────────────────────────────── */
+/* ── 3. cart ──────────────────────────────────────────────────────────── */
+
+/**
+ * The cart shell is server-rendered but empty; every line below is built from
+ * localStorage for THIS slug only. Storage key = anaxx:cart:v1:<slug>, so a
+ * cart filled on one store can never surface on another.
+ */
+function cart() {
+  const root = doc.getElementById('cart');
+  if (!root) return;
+  const slug = root.dataset.slug || '';
+  if (!slug) return;
+
+  const storeName = root.dataset.store || 'this store';
+  const number = root.dataset.number || '';
+  const currency = root.dataset.currency || 'NGN';
+
+  const list = root.querySelector('[data-cart-list]');
+  const panel = root.querySelector('[data-cart-panel]');
+  const empty = root.querySelector('[data-cart-empty]');
+  const totalEl = root.querySelector('[data-cart-total]');
+  const sumEl = root.querySelector('[data-cart-sum]');
+  const noteEl = root.querySelector('[data-cart-note]');
+  const warnEl = root.querySelector('[data-cart-warn]');
+  const checkout = root.querySelector('[data-cart-checkout]');
+  const clearBtn = root.querySelector('[data-cart-clear]');
+  const badges = Array.from(doc.querySelectorAll('[data-cart-count]'));
+  const openers = Array.from(doc.querySelectorAll('[data-cart-open]'));
+
+  const money = (minor) => formatMinor(minor, currency);
+
+  let storage = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+  const safeStorage = storage || { getItem: () => null, setItem() {}, removeItem() {} };
+  let lines = readCart(safeStorage, slug);
+
+  const persist = () => writeCart(safeStorage, slug, lines);
+
+  function setBadge(count) {
+    for (const badge of badges) {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+      badge.setAttribute('aria-label', `${count} ${count === 1 ? 'item' : 'items'} in cart`);
+      const host = badge.closest('[data-cart-open]');
+      if (host) host.setAttribute('aria-label', `Cart, ${count} ${count === 1 ? 'item' : 'items'}`);
+    }
+  }
+
+  function row(line) {
+    const li = doc.createElement('li');
+    li.className = 'cart__item';
+    li.dataset.id = line.id;
+
+    const name = doc.createElement('p');
+    name.className = 'cart__name';
+    const link = doc.createElement('a');
+    link.href = `${root.dataset.base || ''}/p/${encodeURIComponent(line.id)}${
+      root.dataset.preview === '1' ? '?preview=1' : ''
+    }`;
+    link.textContent = line.name || 'Item';
+    name.appendChild(link);
+
+    const unit = doc.createElement('p');
+    unit.className = 'cart__unit';
+    unit.textContent = line.price == null ? 'Price on request' : `each ${line.priceLabel || money(line.price)}`;
+
+    const qty = doc.createElement('div');
+    qty.className = 'cart__qty';
+    const minus = doc.createElement('button');
+    minus.type = 'button';
+    minus.className = 'cart__step';
+    minus.dataset.cartDec = line.id;
+    minus.setAttribute('aria-label', `Reduce ${line.name}`);
+    minus.textContent = '−';
+    const count = doc.createElement('span');
+    count.className = 'cart__n';
+    count.textContent = String(clampQty(line.qty));
+    const plus = doc.createElement('button');
+    plus.type = 'button';
+    plus.className = 'cart__step';
+    plus.dataset.cartInc = line.id;
+    plus.setAttribute('aria-label', `Add another ${line.name}`);
+    plus.textContent = '+';
+    qty.append(minus, count, plus);
+
+    const lineTotal = doc.createElement('p');
+    lineTotal.className = 'cart__line-total';
+    lineTotal.textContent = line.price == null ? 'At enquiry' : money(line.price * clampQty(line.qty));
+
+    const remove = doc.createElement('button');
+    remove.type = 'button';
+    remove.className = 'cart__remove';
+    remove.dataset.cartRemove = line.id;
+    remove.setAttribute('aria-label', `Remove ${line.name}`);
+    remove.textContent = 'Remove';
+
+    li.append(name, unit, qty, lineTotal, remove);
+    return li;
+  }
+
+  function render() {
+    const totals = cartTotals(lines);
+    if (list) {
+      list.textContent = '';
+      for (const line of lines) list.appendChild(row(line));
+    }
+    if (panel) panel.hidden = lines.length === 0;
+    if (empty) empty.hidden = lines.length > 0;
+    setBadge(totals.count);
+
+    // Never a naira zero: no priced line means no total, not "₦0".
+    if (totalEl) totalEl.textContent = totals.pricedCount ? money(totals.total) : '';
+    if (sumEl) sumEl.hidden = totals.pricedCount === 0;
+
+    if (noteEl) {
+      if (totals.hasUnpriced && totals.pricedCount > 0) {
+        noteEl.hidden = false;
+        noteEl.textContent = `${totals.unpricedCount} ${totals.unpricedCount === 1 ? 'piece has' : 'pieces have'} no published price: the total above covers priced items only. The rest goes to ${storeName} as an enquiry in the same message.`;
+      } else if (totals.hasUnpriced && totals.pricedCount === 0) {
+        noteEl.hidden = false;
+        noteEl.textContent = 'Nothing in this cart has a published price yet, so there is no total to show. Send the list and the store answers with a quote.';
+      } else {
+        noteEl.hidden = true;
+        noteEl.textContent = '';
+      }
+    }
+
+    if (checkout) {
+      const url = lines.length ? tryCartUrl({ storeName, lines, currency, number }) : null;
+      if (url) {
+        checkout.href = url;
+        checkout.classList.remove('is-disabled');
+        checkout.removeAttribute('aria-disabled');
+      } else {
+        checkout.removeAttribute('href');
+        checkout.classList.add('is-disabled');
+        checkout.setAttribute('aria-disabled', 'true');
+      }
+      const label = checkout.querySelector('span');
+      if (label) label.textContent = totals.pricedCount ? 'Order on WhatsApp' : 'Ask for a price';
+    }
+
+    if (warnEl) {
+      if (!number) {
+        warnEl.hidden = false;
+        warnEl.textContent = 'This store has no WhatsApp number on file, so the order cannot be sent from here.';
+      } else {
+        warnEl.hidden = true;
+        warnEl.textContent = '';
+      }
+    }
+  }
+
+  function update(next) {
+    lines = next;
+    persist();
+    render();
+  }
+
+  /* add from a card, a detail page, anywhere: the button carries the data */
+  doc.addEventListener('click', (event) => {
+    const add = event.target.closest('[data-add]');
+    if (!add) return;
+    event.preventDefault();
+    const priced = add.dataset.priced === '1';
+    const price = priced ? Number(add.dataset.price) : null;
+    const line = toLine({
+      id: add.dataset.add,
+      name: add.dataset.name || 'Item',
+      price: Number.isFinite(price) ? price : null,
+      priceLabel: add.dataset.priceLabel || '',
+    });
+    update(addLine(lines, { ...line, qty: 1 }));
+    const original = add.textContent;
+    add.textContent = 'Added';
+    add.classList.add('is-added');
+    window.setTimeout(() => {
+      add.textContent = original;
+      add.classList.remove('is-added');
+    }, 1200);
+  });
+
+  root.addEventListener('click', (event) => {
+    const target = event.target;
+    const inc = target.closest('[data-cart-inc]');
+    if (inc) return update(increment(lines, inc.dataset.cartInc));
+    const dec = target.closest('[data-cart-dec]');
+    if (dec) {
+      const id = dec.dataset.cartDec;
+      const line = lines.find((l) => l.id === id);
+      if (line && line.qty <= 1) return update(removeLine(lines, id));
+      return update(decrement(lines, id));
+    }
+    const rm = target.closest('[data-cart-remove]');
+    if (rm) return update(removeLine(lines, rm.dataset.cartRemove));
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => update([]));
+  }
+
+  for (const opener of openers) {
+    opener.addEventListener('click', (event) => {
+      event.preventDefault();
+      root.hidden = false;
+      render();
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const first = root.querySelector('[data-cart-inc], [data-cart-checkout]');
+      if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
+    });
+  }
+
+  /* another tab of the same store changed the cart */
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key.indexOf('anaxx:cart:v1:') !== 0) return;
+    lines = readCart(safeStorage, slug);
+    render();
+  });
+
+  render();
+}
+
+/* ── 4. retry (error state) ───────────────────────────────────────────── */
 function retry() {
   const button = doc.getElementById('retry');
   const mount = doc.getElementById('app');
@@ -240,6 +545,7 @@ function retry() {
       mount.insertAdjacentHTML('afterbegin', html);
       watchImages();
       growth();
+      cart();
       doc.getElementById('shop')?.scrollIntoView({ block: 'start' });
     } catch {
       const wrap = doc.getElementById('tpl-error');
@@ -260,7 +566,8 @@ function retry() {
 /* ── boot ─────────────────────────────────────────────────────────────── */
 function boot() {
   watchImages();
-  if (doc.getElementById('product-grid')) growth();
+  growth();
+  cart();
   retry();
 }
 
