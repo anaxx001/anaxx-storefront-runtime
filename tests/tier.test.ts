@@ -1,6 +1,7 @@
 
 import { describe, expect, it } from 'vitest';
-import { FEATURE_MAP, featuresForTier, resolveTier, tierFromMap } from '../src/lib/theme';
+import { buildTheme, FEATURE_MAP, featuresForTier, resolveTier, tierFromMap } from '../src/lib/theme';
+import { documentShell } from '../src/render/document';
 import { buildViewModel } from '../src/lib/view-model';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
@@ -99,6 +100,41 @@ describe('rendered surface per tier', () => {
     expect(out?.outOfStock).toBe(true);
     expect(out?.priceWasLabel).not.toBeNull();
     expect(out?.discount).toBeGreaterThan(0);
+  });
+
+  /* Regression: the shell used to emit `<html lang="en"--bg:…>` (declarations
+     with no style attribute), so the browser discarded every token, both
+     stores fell back to system fonts and the merchant palette never applied.
+     A fake browser does not catch that, a string assertion does. */
+  it('emits the store tokens as a real style attribute on <html>', () => {
+    const theme = buildTheme({
+      family: 'velora',
+      palette: { bg: '#FAF6F0', surface: '#E9DFD3', ink: '#291C1B', accent: '#C5A16B', accentDeep: '#A8854F' },
+    });
+    const html = documentShell({
+      seo: { title: 'T', description: 'D', canonical: 'https://x/s/velora-hair', image: null, robots: 'index' },
+      theme,
+      body: '<main>x</main>',
+    });
+    expect(html).toContain('<html lang="en" style="--bg:');
+    expect(html).not.toMatch(/<html lang="en"--/);
+    const attr = html.match(/<html lang="en" (style="[^"]*")>/);
+    expect(attr, 'html carries a complete style attribute').not.toBeNull();
+    const style = attr![1];
+    for (const token of ['--bg:', '--surface:', '--ink:', '--line:', '--accent:', '--font-display:']) {
+      expect(style, token).toContain(token);
+    }
+    // no unescaped double quote may appear inside the attribute value
+    expect(style.slice(7, -1)).not.toContain('"');
+    expect(style).toContain('--font-display:\'Anaxx Serif\'');
+
+    // and with no theme the attribute is omitted entirely, not left dangling
+    const bare = documentShell({
+      seo: { title: 'T', description: 'D', canonical: 'https://x/', image: null, robots: 'noindex' },
+      theme: null,
+      body: '<main>x</main>',
+    });
+    expect(bare).toContain('<html lang="en">');
   });
 
   it('builds the WhatsApp order link from the store row, not a constant', () => {

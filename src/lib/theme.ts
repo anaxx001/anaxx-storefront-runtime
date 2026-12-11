@@ -279,10 +279,19 @@ export function themeVars(t: StoreTheme): Record<string, string> {
   };
 }
 
+/**
+ * The full `style="…"` attribute for <html>, not just its declarations.
+ * document.ts interpolates the return value straight after `<html lang="en"`,
+ * so the wrapper is part of the contract: without it the browser sees
+ * `<html lang="en"--bg:…>` and drops every token (no palette, no fonts).
+ * Values are theme-generated (hex colours, numeric radii, quoted family
+ * names), never user HTML, so only the attribute quotes need care.
+ */
 export function themeStyleAttr(t: StoreTheme): string {
-  return Object.entries(themeVars(t))
-    .map(([k, v]) => `${k}:${v}`)
+  const decls = Object.entries(themeVars(t))
+    .map(([k, v]) => `${k}:${v.replace(/"/g, "'")}`)
     .join(';');
+  return ` style="${decls}"`;
 }
 
 /* ── Tier / feature gating ─────────────────────────────────────────────── */
