@@ -1,3 +1,5 @@
+import type { PriceUnit } from '../config/price-units';
+
 const SYMBOLS: Record<string, string> = {
   NGN: '₦',
   USD: '$',
@@ -15,17 +17,33 @@ export function currencySymbol(currency: string | null | undefined): string {
   return SYMBOLS[code] ?? code + ' ';
 }
 
-export function formatMinor(minor: number, currency: string | null | undefined): string {
-  if (!Number.isFinite(minor)) return '';
+/**
+ * Render money. `unit` says what the stored number means:
+ *   'minor' -> the number is kobo/cents, divide by 100 (PriscoFresh)
+ *   'major' -> the number is already the amount in naira (Velora, Neria)
+ * The default stays 'minor' so anything still calling with raw minor units
+ * keeps working; every storefront path passes the store's real unit.
+ */
+export function formatMoney(
+  value: number,
+  currency: string | null | undefined,
+  unit: PriceUnit = 'minor'
+): string {
+  if (!Number.isFinite(value)) return '';
   const symbol = currencySymbol(currency);
-  const value = minor / 100;
+  const amount = unit === 'minor' ? value / 100 : value;
   // Prices are whole naira in practice; drop ".00" but keep real decimals.
-  const rounded = Math.round(value * 100) / 100;
+  const rounded = Math.round(amount * 100) / 100;
   const text =
     Number.isInteger(rounded) || Math.abs(rounded - Math.round(rounded)) < 0.005
       ? Math.round(rounded).toLocaleString('en-NG')
       : rounded.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `${symbol}${text}`;
+}
+
+/** Money in minor units (kobo). Kept for existing call sites. */
+export function formatMinor(minor: number, currency: string | null | undefined): string {
+  return formatMoney(minor, currency, 'minor');
 }
 
 /** Discount percentage for a sale badge, or null. */

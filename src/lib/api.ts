@@ -86,6 +86,25 @@ export async function fetchStoreBySlug(slug: string, init?: AuthOptions): Promis
   }
 }
 
+/**
+ * Just the tier, read server-side. Public (publishable) reads cannot see
+ * stores.tier, which is why a Growth client's runtime page was falling back to
+ * the slug map and losing search, chips and sort. When the deployment holds a
+ * service credential we read this one column with it and nothing else, so no
+ * draft row, no private field and no wider grant is involved.
+ */
+export async function fetchStoreTier(slug: string, init?: AuthOptions): Promise<string | null> {
+  try {
+    const { data } = await restGet<Array<{ tier: string | null }>>(
+      `stores?select=tier&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      init
+    );
+    return (data[0] && data[0].tier) || null;
+  } catch {
+    return null;
+  }
+}
+
 export interface ProductQueryOptions {
   /** ignored for anon reads (RLS forces it) but kept for parity with owner reads */
   includeHidden?: boolean;

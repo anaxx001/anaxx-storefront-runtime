@@ -12,6 +12,11 @@ export interface Store {
   status: string | null;
   /** Present only when the anon grant allows it (Phase 2 proposal). */
   tier?: string | null;
+  /**
+   * 'major' (whole naira) or 'minor' (kobo). Read server-side alongside tier;
+   * absent for the anon grant, in which case price-units.ts decides.
+   */
+  price_unit?: string | null;
 }
 
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock' | string;

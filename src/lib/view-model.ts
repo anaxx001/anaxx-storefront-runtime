@@ -1,5 +1,6 @@
 import { featuresForTier, resolveTier, buildTheme, type Features, type StoreTheme } from './theme';
-import { formatMinor, discountPercent } from './format';
+import { formatMoney, discountPercent } from './format';
+import { resolvePriceUnit, type PriceUnit } from '../config/price-units';
 import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store } from './types';
 import type { Resolution, Tier } from './resolve';
 import {
@@ -58,6 +59,9 @@ export interface ViewModel {
   preview: boolean;
   tier: Tier;
   tierSource: string;
+  /** What the stored price numbers mean: 'major' naira, 'minor' kobo. */
+  priceUnit: PriceUnit;
+  priceUnitSource: string;
   features: Features;
   theme: StoreTheme;
   whatsapp: { number: string | null; contactUrl: string | null };
@@ -122,6 +126,12 @@ export function buildViewModel(
   });
   const features = featuresForTier(tier);
   const currency = store.currency || 'NGN';
+  // What the stored price numbers mean for THIS store: naira or kobo.
+  const { unit: priceUnit, source: priceUnitSource } = resolvePriceUnit({
+    slug: store.slug,
+    dbUnit: store.price_unit,
+    prices: products.flatMap((p) => [p.price, p.price_was] as Array<number | null | undefined>),
+  });
   const groups = groupByCategory(products);
 
   const views: ProductView[] = products.map((p) => {
@@ -130,7 +140,8 @@ export function buildViewModel(
     const raw = p.price == null || p.price === undefined ? null : Number(p.price);
     const priced = raw != null && Number.isFinite(raw) && raw > 0;
     const price = priced ? (raw as number) : null;
-    const priceLabel = price == null ? CONTACT_FOR_PRICE : formatMinor(price, p.currency || currency);
+    const priceLabel =
+      price == null ? CONTACT_FOR_PRICE : formatMoney(price, p.currency || currency, priceUnit);
     const priceWas = p.price_was == null ? null : Number(p.price_was);
     const enquiryUrl = price == null ? enquiryLink(p, store) : null;
     return {
@@ -143,7 +154,9 @@ export function buildViewModel(
       priceWas,
       priceLabel,
       priceWasLabel:
-        price != null && priceWas && priceWas > price ? formatMinor(priceWas, p.currency || currency) : null,
+        price != null && priceWas && priceWas > price
+          ? formatMoney(priceWas, p.currency || currency, priceUnit)
+          : null,
       discount: price != null ? discountPercent(price, priceWas) : null,
       image: primaryImage(p),
       images: gallery(p),
@@ -188,6 +201,8 @@ export function buildViewModel(
     preview: opts.resolution.preview,
     tier,
     tierSource: source,
+    priceUnit,
+    priceUnitSource,
     features,
     theme,
     whatsapp: {

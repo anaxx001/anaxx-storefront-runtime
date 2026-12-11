@@ -58,6 +58,9 @@ export function header(vm: ViewModel): string {
       ${vm.categories.length ? `<a href="#categories">Categories</a>` : ''}
       <a href="#contact">Contact</a>
     </nav>
+    <button class="navbtn" type="button" data-nav-open aria-controls="navpanel" aria-expanded="false" aria-label="Open menu">
+      <span class="navbtn__bars" aria-hidden="true"></span>
+    </button>
     ${
       vm.features.cart
         ? `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart"><span>Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
@@ -69,7 +72,31 @@ export function header(vm: ViewModel): string {
         : ''
     }
   </div>
-</header>`;
+</header>
+${
+  /* Mobile menu. Server-rendered so it exists before JS runs; the CSS keeps it
+     display:none until 860px and app.js only adds the behaviour. */
+  `<div class="navpanel" id="navpanel" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="navpanel__head">
+    <span class="navpanel__brand">${esc(vm.name)}</span>
+    <button class="navpanel__close" type="button" data-nav-close aria-label="Close menu">
+      <span aria-hidden="true">&#10005;</span>
+    </button>
+  </div>
+  <nav class="navpanel__nav" aria-label="Store">
+    <a href="#collection">Shop<span aria-hidden="true">&#8594;</span></a>
+    ${vm.categories.length ? `<a href="#categories">Categories<span aria-hidden="true">&#8594;</span></a>` : ''}
+    <a href="#contact">Contact<span aria-hidden="true">&#8594;</span></a>
+  </nav>
+  ${
+    contact
+      ? `<a class="btn btn--wa navpanel__cta" href="${esc(contact)}" target="_blank" rel="noopener noreferrer">${waIcon(
+          16
+        )}<span>Chat on WhatsApp</span></a>`
+      : ''
+  }
+</div>`
+}`;
 }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */
@@ -505,7 +532,7 @@ export function cartSection(vm: ViewModel): string {
     vm.slug
   )}" data-store="${esc(vm.name)}" data-number="${esc(vm.whatsapp.number || '')}" data-currency="${esc(
     vm.currency
-  )}" data-base="${esc(storePath(vm.slug))}" data-preview="${vm.preview ? '1' : ''}">
+  )}" data-price-unit="${esc(vm.priceUnit)}" data-base="${esc(storePath(vm.slug))}" data-preview="${vm.preview ? '1' : ''}">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Your basket</p>

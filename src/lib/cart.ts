@@ -13,7 +13,8 @@
  * can never contribute to a money total, because there is no number to add.
  */
 
-import { formatMinor } from './format';
+import { formatMoney } from './format';
+import type { PriceUnit } from '../config/price-units';
 import { MissingWhatsAppNumber, normaliseWhatsAppNumber } from './whatsapp';
 
 export const CART_KEY_PREFIX = 'anaxx:cart:v1:';
@@ -68,16 +69,28 @@ export interface CartLineInput {
   price: number | null;
   priceLabel?: string;
   qty?: number;
+  /** What the number means for this store; see src/config/price-units.ts. */
+  priceUnit?: PriceUnit;
+  currency?: string;
 }
 
-/** Normalise anything coming from storage or the page into a clean line. */
+/**
+ * Normalise anything coming from storage or the page into a clean line.
+ *
+ * `priceLabel` is the label the server already rendered, so it is trusted when
+ * present. The `formatMoney` fallback only exists for legacy storage rows and
+ * follows the same per-store unit as the page, never a bare /100.
+ */
 export function toLine(input: CartLineInput): CartLine {
   const price = isPriced(input.price) ? input.price : null;
   return {
     id: String(input.id),
     name: String(input.name || '').trim(),
     price,
-    priceLabel: price == null ? '' : String(input.priceLabel || formatMinor(price, 'NGN')),
+    priceLabel:
+      price == null
+        ? ''
+        : String(input.priceLabel || formatMoney(price, input.currency || 'NGN', input.priceUnit || 'minor')),
     qty: clampQty(input.qty ?? 1),
   };
 }
@@ -211,13 +224,15 @@ export interface CartMessageInput {
   storeName: string;
   lines: CartLine[];
   currency?: string;
+  /** What the line prices mean: 'major' naira, 'minor' kobo. Defaults to minor. */
+  priceUnit?: PriceUnit;
 }
 
 /** One line of the message: "Name x2 - ₦114,000" or "Name x2 - price to confirm". */
-export function cartLineText(line: CartLine, currency = 'NGN'): string {
+export function cartLineText(line: CartLine, currency = 'NGN', priceUnit: PriceUnit = 'minor'): string {
   const qty = clampQty(line.qty);
   const total = lineTotal(line);
-  const money = total == null ? 'price to confirm' : formatMinor(total, currency);
+  const money = total == null ? 'price to confirm' : formatMoney(total, currency, priceUnit);
   return `${line.name.trim() || 'Item'} x${qty} - ${money}`;
 }
 
@@ -228,10 +243,11 @@ export function cartLineText(line: CartLine, currency = 'NGN'): string {
 export function buildCartMessage(input: CartMessageInput): string {
   const store = (input.storeName || 'your store').trim();
   const currency = input.currency || 'NGN';
+  const priceUnit: PriceUnit = input.priceUnit || 'minor';
   const totals = cartTotals(input.lines);
-  const body = input.lines.map((l) => cartLineText(l, currency));
+  const body = input.lines.map((l) => cartLineText(l, currency, priceUnit));
   const out = [`Hello ${store}, I'd like to order:`, '', ...body];
-  if (totals.pricedCount > 0) out.push('', `Total: ${formatMinor(totals.total, currency)}`);
+  if (totals.pricedCount > 0) out.push('', `Total: ${formatMoney(totals.total, currency, priceUnit)}`);
   if (totals.hasUnpriced) {
     out.push(
       '',

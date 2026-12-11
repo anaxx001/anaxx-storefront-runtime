@@ -11,7 +11,7 @@ import {
   tryCartUrl,
   writeCart,
 } from '../lib/cart';
-import { formatMinor } from '../lib/format';
+import { formatMoney } from '../lib/format';
 
 /**
  * Runtime client. No framework: the page is already meaningful HTML when this
@@ -306,6 +306,8 @@ function cart() {
   const storeName = root.dataset.store || 'this store';
   const number = root.dataset.number || '';
   const currency = root.dataset.currency || 'NGN';
+  // What the stored line prices mean: naira ('major') or kobo ('minor').
+  const priceUnit = root.dataset.priceUnit === 'major' ? 'major' : 'minor';
 
   const list = root.querySelector('[data-cart-list]');
   const panel = root.querySelector('[data-cart-panel]');
@@ -319,7 +321,7 @@ function cart() {
   const badges = Array.from(doc.querySelectorAll('[data-cart-count]'));
   const openers = Array.from(doc.querySelectorAll('[data-cart-open]'));
 
-  const money = (minor) => formatMinor(minor, currency);
+  const money = (value) => formatMoney(value, currency, priceUnit);
 
   let storage = null;
   try {
@@ -422,7 +424,7 @@ function cart() {
     }
 
     if (checkout) {
-      const url = lines.length ? tryCartUrl({ storeName, lines, currency, number }) : null;
+      const url = lines.length ? tryCartUrl({ storeName, lines, currency, priceUnit, number }) : null;
       if (url) {
         checkout.href = url;
         checkout.classList.remove('is-disabled');
@@ -563,11 +565,91 @@ function retry() {
   });
 }
 
+/* ── mobile menu ──────────────────────────────────────────────────────── */
+
+/**
+ * The header nav collapses under 860px. This is the button + panel that
+ * replaces it: opens on tap, traps Tab while open, closes on Escape, on the
+ * close button, on any link tap and when the viewport grows back to desktop.
+ * Without JS the panel stays hidden and every link it carries is reachable
+ * from the page body and the footer.
+ */
+function menu() {
+  const panel = doc.getElementById('navpanel');
+  const opener = doc.querySelector('[data-nav-open]');
+  if (!panel || !opener) return;
+
+  const closeBtn = panel.querySelector('[data-nav-close]');
+  const focusables = () =>
+    Array.from(panel.querySelectorAll('a[href], button:not([disabled])')).filter(
+      (el) => el.offsetParent !== null
+    );
+
+  let open = false;
+
+  function setOpen(next) {
+    if (next === open) return;
+    open = next;
+    panel.hidden = !open;
+    opener.setAttribute('aria-expanded', String(open));
+    doc.body.classList.toggle('nav-open', open);
+    if (open) {
+      const first = focusables()[0];
+      if (first) first.focus();
+    } else {
+      opener.focus();
+    }
+  }
+
+  opener.addEventListener('click', () => setOpen(true));
+  if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
+
+  // Any navigation inside the panel closes it, before the jump happens.
+  panel.addEventListener('click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (link) setOpen(false);
+  });
+
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = focusables();
+    if (items.length < 2) return;
+    const firstItem = items[0];
+    const lastItem = items[items.length - 1];
+    if (e.shiftKey && doc.activeElement === firstItem) {
+      e.preventDefault();
+      lastItem.focus();
+    } else if (!e.shiftKey && doc.activeElement === lastItem) {
+      e.preventDefault();
+      firstItem.focus();
+    }
+  });
+
+  // Escape also works if focus wandered out of the panel.
+  doc.addEventListener('keydown', (e) => {
+    if (open && e.key === 'Escape') setOpen(false);
+  });
+
+  // Growing past 860px hides the button: don't leave a stuck panel behind.
+  const wide = window.matchMedia('(min-width: 860px)');
+  const onWide = (e) => {
+    if (e.matches && open) setOpen(false);
+  };
+  if (typeof wide.addEventListener === 'function') wide.addEventListener('change', onWide);
+  else if (typeof wide.addListener === 'function') wide.addListener(onWide);
+}
+
 /* ── boot ─────────────────────────────────────────────────────────────── */
 function boot() {
   watchImages();
   growth();
   cart();
+  menu();
   retry();
 }
 
