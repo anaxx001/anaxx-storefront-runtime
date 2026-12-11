@@ -20,6 +20,11 @@ export interface StoreTheme {
   radius: string;
   displayFont: string;
   bodyFont: string;
+  /** Derived, contrast-safe variants. Brand hue kept, lightness corrected. */
+  accentText: string;
+  heroBtnBg: string;
+  heroBtnFg: string;
+  lineStrong: string;
 }
 
 const SERIF = "'Anaxx Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
@@ -103,6 +108,28 @@ export function contrast(a: string, b: string): number {
  * Family decides layout variant + typographic treatment, never the colours:
  * every colour used comes from the store's own tokens.
  */
+/**
+ * Darken (or lighten) `fg` toward `toward` until it clears `min` against every
+ * background it can sit on. Used to derive text-safe variants of brand colours
+ * without throwing the palette away: the hue survives, only the lightness moves.
+ */
+export function readable(fg: string, against: string[], min = 4.5, toward = '#000000'): string {
+  const start = contrast(fg, against[0]);
+  if (against.every((b) => contrast(fg, b) >= min)) return fg;
+  let best = fg;
+  for (let t = 0.02; t <= 1.0001; t += 0.02) {
+    const cand = mix(fg, toward, t);
+    if (against.every((b) => contrast(cand, b) >= min)) return cand;
+    best = cand;
+  }
+  return best;
+}
+
+/** Whichever of the candidates reads best on `bg`. */
+export function pickOn(bg: string, candidates: string[]): string {
+  return candidates.reduce((a, b) => (contrast(b, bg) > contrast(a, bg) ? b : a));
+}
+
 export function familyFor(palette: Record<string, string>): ThemeFamily {
   if (palette.preset === 'navy-amber' || 'navy' in palette) return 'anaxx';
   if ('forest' in palette) return 'neria';
@@ -111,7 +138,9 @@ export function familyFor(palette: Record<string, string>): ThemeFamily {
   return 'neutral';
 }
 
-export function buildTheme(themeRaw: unknown): StoreTheme {
+type BaseTheme = Omit<StoreTheme, 'accentText' | 'heroBtnBg' | 'heroBtnFg' | 'lineStrong'>;
+
+function buildBase(themeRaw: unknown): BaseTheme {
   const palette = parsePalette(themeRaw);
   const family = familyFor(palette);
   const get = (k: string, fallback: string) => (isHex(palette[k]) ? palette[k] : fallback);
@@ -206,6 +235,28 @@ export function buildTheme(themeRaw: unknown): StoreTheme {
   };
 }
 
+/**
+ * Correct derived colours for WCAG AA *after* the palette is built, so every
+ * family gets the same guarantee: secondary text, price/accent text, hero
+ * button label and control borders are all readable on the surface they sit on.
+ * The palette itself is never altered, only these derived tokens.
+ */
+function harden(base: BaseTheme): StoreTheme {
+  const t: StoreTheme = { ...base, accentText: base.accentDeep, heroBtnBg: base.heroInk, heroBtnFg: base.ink, lineStrong: base.line };
+  const on: string[] = [t.bg, t.surface];
+  t.heroInk = readable(t.heroInk, [t.heroBg], 4.6, contrast(t.heroBg, '#000000') > contrast(t.heroBg, '#ffffff') ? '#000000' : '#ffffff');
+  t.inkSoft = readable(t.inkSoft, on, 4.6);
+  t.accentText = readable(t.accentDeep, on, 4.6);
+  t.heroBtnBg = t.heroInk;
+  t.heroBtnFg = readable(pickOn(t.heroInk, [t.bg, t.heroBg, t.ink]), [t.heroInk], 4.6);
+  t.lineStrong = readable(t.line, [t.bg, t.surface], 3.0);
+  return t;
+}
+
+export function buildTheme(themeRaw: unknown): StoreTheme {
+  return harden(buildBase(themeRaw));
+}
+
 /** CSS custom properties for the <html> element (server-rendered, no FOUC). */
 export function themeVars(t: StoreTheme): Record<string, string> {
   return {
@@ -218,6 +269,10 @@ export function themeVars(t: StoreTheme): Record<string, string> {
     '--accent-deep': t.accentDeep,
     '--hero-bg': t.heroBg,
     '--hero-ink': t.heroInk,
+    '--accent-text': t.accentText,
+    '--hero-btn-bg': t.heroBtnBg,
+    '--hero-btn-fg': t.heroBtnFg,
+    '--line-strong': t.lineStrong,
     '--radius': t.radius,
     '--font-display': t.displayFont,
     '--font-body': t.bodyFont,

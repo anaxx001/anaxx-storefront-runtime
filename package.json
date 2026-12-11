@@ -17,6 +17,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "esbuild": "^0.24.2",
+    "lighthouse": "^12.2.1",
     "playwright": "^1.49.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
