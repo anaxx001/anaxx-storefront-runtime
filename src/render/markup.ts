@@ -59,12 +59,28 @@ export function ico(name: string, size = 18): string {
 }
 
 /* ── chrome ───────────────────────────────────────────────────────────── */
+/**
+ * A store with no logo gets its OWN initials in a themed tile. It used to
+ * render one bare letter with no surface, and before that the runtime mark,
+ * which is wrong on a client's shop: the header is their brand, not Anaxx's.
+ * Two initials at most, matching the footer mark.
+ */
+function storeInitials(name: string): string {
+  const words = name
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const first = words[0]?.[0] ?? 'A';
+  const second = words.length > 1 ? words[1][0] ?? '' : '';
+  return (first + second).toUpperCase() || 'A';
+}
+
 function logoMark(vm: ViewModel): string {
   if (vm.logoUrl) {
     return `<img class="brand__logo" src="${attrUrl(vm.logoUrl)}" alt="" width="30" height="30" decoding="async">`;
   }
-  const letter = (vm.name.match(/[a-z0-9]/i)?.[0] ?? 'A').toUpperCase();
-  return `<span class="brand__mark" aria-hidden="true">${esc(letter)}</span>`;
+  return `<span class="brand__mark" aria-hidden="true">${esc(storeInitials(vm.name))}</span>`;
 }
 
 export function header(vm: ViewModel): string {
@@ -73,7 +89,7 @@ export function header(vm: ViewModel): string {
   <div class="wrap head__inner">
     <a class="brand" href="#main" aria-label="${esc(vm.name)} — top of page">
       ${logoMark(vm)}
-      <span class="brand__word">${esc(vm.name)}</span>
+      <span class="brand__word" data-long="${vm.name.length > 14 ? '1' : '0'}" title="${esc(vm.name)}">${esc(vm.name)}</span>
     </a>
     <nav class="head__nav" aria-label="Primary">
       <a href="#collection">Shop</a>
@@ -100,7 +116,7 @@ ${
      display:none until 860px and app.js only adds the behaviour. */
   `<div class="navpanel" id="navpanel" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="navpanel__head">
-    <span class="navpanel__brand">${esc(vm.name)}</span>
+    <span class="navpanel__brand" title="${esc(vm.name)}">${esc(vm.name)}</span>
     <button class="navpanel__close" type="button" data-nav-close aria-label="Close menu">
       <span aria-hidden="true">&#10005;</span>
     </button>
