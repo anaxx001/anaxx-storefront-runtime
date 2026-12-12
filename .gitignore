@@ -15,3 +15,5 @@ report-assets/
 .tmp/
 proof-price-units.mjs
 .pw-browsers/
+.npm/
+.pki/

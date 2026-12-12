@@ -2231,7 +2231,11 @@ body.has-pdbuy .toast {
   .search__clear,
   .toolbar__sort select,
   .cart__step,
-  .pd__qty button {
+  .pd__qty button,
+  .card__add,
+  .cartbtn,
+  .pd__back,
+  .btn--sm {
     min-height: 44px;
   }
   .search__clear {
