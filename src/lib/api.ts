@@ -2,6 +2,7 @@ import {
   PRODUCT_COLUMNS,
   PRODUCT_LIMIT,
   STORE_COLUMNS,
+  STORE_COLUMNS_OPTIONAL,
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from '../config/runtime';
@@ -71,19 +72,40 @@ export async function restGet<T>(path: string, init?: AuthOptions): Promise<Fetc
  * tier column, which is what makes a draft store previewable at all.
  */
 export async function fetchStoreBySlug(slug: string, init?: AuthOptions): Promise<Store | null> {
-  const base = `stores?select=${[...STORE_COLUMNS].join(',')}`;
+  const guaranteed = [...STORE_COLUMNS].join(',');
+  const optional = STORE_COLUMNS_OPTIONAL.join(',');
   const filter = `&slug=eq.${encodeURIComponent(slug)}&limit=1`;
 
-  try {
-    const { data } = await restGet<Store[]>(`${base},tier${filter}`, init);
-    return (data[0] as Store) ?? null;
-  } catch (err) {
-    if (err instanceof HttpError && (err.status === 401 || err.status === 403 || err.status === 400)) {
-      const { data } = await restGet<Store[]>(`${base}${filter}`, init);
+  /*
+   * Ladder, widest first. Two things can be missing and both are optional:
+   *   - `tier`      (anon role not granted it → 42501)
+   *   - migration_010 columns (not applied yet → 42703)
+   * PostgREST reports both as 400, so a failed attempt drops one tier and
+   * retries rather than taking the store page down. A live store therefore
+   * still renders today, and picks up socials/pickup copy the moment the
+   * migration lands.
+   */
+  const attempts = [
+    `${guaranteed},${optional},tier`,
+    `${guaranteed},${optional}`,
+    `${guaranteed},tier`,
+    guaranteed,
+  ];
+  let lastErr: unknown = null;
+  for (const cols of attempts) {
+    try {
+      const { data } = await restGet<Store[]>(`stores?select=${cols}${filter}`, init);
       return (data[0] as Store) ?? null;
+    } catch (err) {
+      lastErr = err;
+      if (!(err instanceof HttpError && (err.status === 400 || err.status === 401 || err.status === 403))) {
+        throw err;
+      }
     }
-    throw err;
   }
+  // Every shape failed: surface the narrowest attempt's error so the caller's
+  // 500/404 path is honest rather than inventing a store.
+  throw lastErr;
 }
 
 /**

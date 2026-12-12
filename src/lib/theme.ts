@@ -20,8 +20,14 @@ export interface StoreTheme {
   radius: string;
   displayFont: string;
   bodyFont: string;
+  /** Display character. Read by --display-* in app.css; not a colour. */
+  displayTracking: string;
+  displayTransform: 'none' | 'uppercase';
+  displayWeight: number;
   /** Derived, contrast-safe variants. Brand hue kept, lightness corrected. */
   accentText: string;
+  /** Text that sits on top of --accent (badges, cart count). Contrast-safe. */
+  accentInk: string;
   heroBtnBg: string;
   heroBtnFg: string;
   lineStrong: string;
@@ -71,6 +77,165 @@ function hexToRgb(hex: string): [number, number, number] | null {
 
 function rgbToHex([r, g, b]: [number, number, number]): string {
   return '#' + [r, g, b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+}
+
+/* ── Design presets ─────────────────────────────────────────────────────
+ * A preset is the single source of truth for a storefront's look: the colour
+ * tokens the family renderer reads, the display face, the type character and
+ * the corner radius. Admin lists exactly these, in this order, and stores one
+ * id in stores.theme. Adding a preset here is the only change needed for it to
+ * appear in both editors and render on the runtime.
+ *
+ * Coverage notes (checked against this file, which is what actually renders):
+ *   velora family reads  ink, cream, accent, accentDeep, sand
+ *   neria  family reads  forest, ivory, sage, champagne, white
+ *   anaxx  family reads  navy, bg, amber, surface
+ * Every preset below supplies the keys its own family reads, so no preset can
+ * fall back to the neutral grey palette. Contrast is asserted in
+ * tests/presets.test.ts (body 4.5:1, badge/large 3:1) and each preset must
+ * differ from the others on bg, ink or accent.
+ */
+export interface DesignPreset {
+  id: string;
+  /** Descriptive, never a brand or client name. */
+  label: string;
+  /** One plain-words line for the admin picker. */
+  note: string;
+  family: ThemeFamily;
+  tokens: Record<string, string>;
+  displayFont: 'serif' | 'sans';
+  radius: string;
+  /** letter-spacing on display type */
+  tracking: string;
+  transform: 'none' | 'uppercase';
+  weight: 400 | 500 | 600;
+}
+
+export const DESIGN_PRESETS: readonly DesignPreset[] = Object.freeze<DesignPreset[]>([
+  {
+    id: 'ivory-bronze',
+    label: 'Ivory + bronze',
+    note: 'Warm editorial cream, bronze accents, tight corners.',
+    family: 'velora',
+    tokens: {
+      ink: '#2A211C',
+      cream: '#FBF6EC',
+      accent: '#A9753C',
+      accentDeep: '#77481B',
+      sand: '#EDE2D2',
+    },
+    displayFont: 'serif',
+    radius: '3px',
+    tracking: '0.004em',
+    transform: 'none',
+    weight: 400,
+  },
+  {
+    id: 'navy-amber',
+    label: 'Navy + amber',
+    note: 'The house look: deep navy hero, amber cues, quiet serif.',
+    family: 'anaxx',
+    tokens: { navy: '#0E1B2B', bg: '#FFFFFF', amber: '#C0873C', surface: '#F6F4EF' },
+    displayFont: 'serif',
+    radius: '8px',
+    tracking: '-0.02em',
+    transform: 'none',
+    weight: 400,
+  },
+  {
+    id: 'forest-cream',
+    label: 'Forest + cream',
+    note: 'Bottle-green ink on ivory, centred heads, no rounding.',
+    family: 'neria',
+    tokens: {
+      forest: '#1B3B2F',
+      ivory: '#F7F4EB',
+      sage: '#BFCDBC',
+      champagne: '#A98B4F',
+      white: '#FFFFFF',
+    },
+    displayFont: 'serif',
+    radius: '2px',
+    tracking: '0.01em',
+    transform: 'none',
+    weight: 400,
+  },
+  {
+    id: 'plum-rose',
+    label: 'Plum + rose',
+    note: 'Soft plum ink, rose accents, generously rounded cards.',
+    family: 'velora',
+    tokens: {
+      ink: '#3B1B33',
+      cream: '#FCF4F8',
+      accent: '#A04C79',
+      accentDeep: '#76264F',
+      sand: '#F2E2EA',
+    },
+    displayFont: 'serif',
+    radius: '16px',
+    tracking: '-0.015em',
+    transform: 'none',
+    weight: 400,
+  },
+  {
+    id: 'charcoal-gold',
+    label: 'Charcoal + gold',
+    note: 'Monochrome fashion-house: near-black ink, gold cues, spaced caps.',
+    family: 'anaxx',
+    tokens: { navy: '#1D1D1B', bg: '#FBF9F4', amber: '#A87F33', surface: '#F2EFE7' },
+    displayFont: 'sans',
+    radius: '0',
+    tracking: '0.16em',
+    transform: 'uppercase',
+    weight: 500,
+  },
+  {
+    id: 'sand-espresso',
+    label: 'Sand + espresso',
+    note: 'Desert neutrals, espresso ink, spaced sans caps, square edges.',
+    family: 'neria',
+    tokens: {
+      forest: '#3A2A1C',
+      ivory: '#F2E8D6',
+      sage: '#D9C4A2',
+      champagne: '#86592C',
+      white: '#FBF5EA',
+    },
+    displayFont: 'sans',
+    radius: '0',
+    tracking: '0.12em',
+    transform: 'uppercase',
+    weight: 500,
+  },
+  {
+    id: 'slate-mist',
+    label: 'Slate + mist',
+    note: 'Cool blue-grey, light surfaces, medium sans display, soft corners.',
+    family: 'velora',
+    tokens: {
+      ink: '#152B3A',
+      cream: '#F2F7FA',
+      accent: '#3F7186',
+      accentDeep: '#265468',
+      sand: '#E1EAF0',
+    },
+    displayFont: 'sans',
+    radius: '12px',
+    tracking: '-0.01em',
+    transform: 'none',
+    weight: 500,
+  },
+]);
+
+const PRESET_BY_ID: ReadonlyMap<string, DesignPreset> = new Map(
+  DESIGN_PRESETS.map((p) => [p.id, p])
+);
+
+/** Preset for a stored palette, when the palette names one we still ship. */
+export function presetFor(palette: Record<string, string>): DesignPreset | undefined {
+  const id = (palette.preset || '').trim().toLowerCase();
+  return id ? PRESET_BY_ID.get(id) : undefined;
 }
 
 /** Mix `b` into `a` by amount (0..1). Used to tint hero panels from tokens. */
@@ -138,9 +303,19 @@ export function familyFor(palette: Record<string, string>): ThemeFamily {
   return 'neutral';
 }
 
-type BaseTheme = Omit<StoreTheme, 'accentText' | 'heroBtnBg' | 'heroBtnFg' | 'lineStrong'>;
+type BaseTheme = Omit<
+  StoreTheme,
+  | 'accentText'
+  | 'accentInk'
+  | 'heroBtnBg'
+  | 'heroBtnFg'
+  | 'lineStrong'
+  | 'displayTracking'
+  | 'displayTransform'
+  | 'displayWeight'
+>;
 
-function buildBase(themeRaw: unknown): BaseTheme {
+function familyBase(themeRaw: unknown): BaseTheme {
   const palette = parsePalette(themeRaw);
   const family = familyFor(palette);
   const get = (k: string, fallback: string) => (isHex(palette[k]) ? palette[k] : fallback);
@@ -201,7 +376,7 @@ function buildBase(themeRaw: unknown): BaseTheme {
       layout: 'fullbleed',
       palette,
       bg,
-      surface: '#F6F4EF',
+      surface: get('surface', '#F6F4EF'),
       ink,
       inkSoft: mix(ink, bg, 0.38),
       line: mix(ink, bg, 0.86),
@@ -236,19 +411,59 @@ function buildBase(themeRaw: unknown): BaseTheme {
 }
 
 /**
+ * Palette + preset → the base tokens. A named preset contributes its colour
+ * tokens (so a store that only stored the id still gets real colours), then
+ * its radius and display character. A stored custom palette keeps whatever it
+ * set and only falls back to the family defaults.
+ */
+type Skin = {
+  displayTracking: string;
+  displayTransform: 'none' | 'uppercase';
+  displayWeight: number;
+};
+
+function buildBase(themeRaw: unknown): BaseTheme & Skin {
+  const stored = parsePalette(themeRaw);
+  const preset = presetFor(stored);
+  // Preset tokens first; anything the store itself stored still wins.
+  const resolved = preset ? { ...preset.tokens, ...stored } : stored;
+  const base = familyBase(preset ? resolved : themeRaw);
+
+  return {
+    ...base,
+    radius: preset ? preset.radius : base.radius,
+    displayFont: preset && preset.displayFont === 'sans' ? SANS : base.displayFont,
+    displayTracking: preset ? preset.tracking : '-0.012em',
+    displayTransform: preset ? preset.transform : 'none',
+    displayWeight: preset ? preset.weight : 400,
+  };
+}
+
+/**
  * Correct derived colours for WCAG AA *after* the palette is built, so every
  * family gets the same guarantee: secondary text, price/accent text, hero
  * button label and control borders are all readable on the surface they sit on.
  * The palette itself is never altered, only these derived tokens.
  */
-function harden(base: BaseTheme): StoreTheme {
-  const t: StoreTheme = { ...base, accentText: base.accentDeep, heroBtnBg: base.heroInk, heroBtnFg: base.ink, lineStrong: base.line };
+function harden(base: BaseTheme & Skin): StoreTheme {
+  const t: StoreTheme = {
+    ...base,
+    accentText: base.accentDeep,
+    accentInk: base.ink,
+    heroBtnBg: base.heroInk,
+    heroBtnFg: base.ink,
+    lineStrong: base.line,
+  };
   const on: string[] = [t.bg, t.surface];
   t.heroInk = readable(t.heroInk, [t.heroBg], 4.6, contrast(t.heroBg, '#000000') > contrast(t.heroBg, '#ffffff') ? '#000000' : '#ffffff');
   t.inkSoft = readable(t.inkSoft, on, 4.6);
   t.accentText = readable(t.accentDeep, on, 4.6);
   t.heroBtnBg = t.heroInk;
   t.heroBtnFg = readable(pickOn(t.heroInk, [t.bg, t.heroBg, t.ink]), [t.heroInk], 4.6);
+  // Badge and cart-count text sits on the accent, which can be pale (rose,
+  // sand, mist). Pick whichever of ink / bg / black / white reads best there
+  // and lift it to 4.5:1 so small uppercase caps stay legible.
+  t.accentInk = readable(pickOn(t.accent, [t.ink, t.bg, '#111111', '#FFFFFF']), [t.accent], 4.5);
   t.lineStrong = readable(t.line, [t.bg, t.surface], 3.0);
   return t;
 }
@@ -270,12 +485,16 @@ export function themeVars(t: StoreTheme): Record<string, string> {
     '--hero-bg': t.heroBg,
     '--hero-ink': t.heroInk,
     '--accent-text': t.accentText,
+    '--accent-ink': t.accentInk,
     '--hero-btn-bg': t.heroBtnBg,
     '--hero-btn-fg': t.heroBtnFg,
     '--line-strong': t.lineStrong,
     '--radius': t.radius,
     '--font-display': t.displayFont,
     '--font-body': t.bodyFont,
+    '--display-tracking': t.displayTracking,
+    '--display-transform': t.displayTransform,
+    '--display-weight': String(t.displayWeight),
   };
 }
 

@@ -1,5 +1,6 @@
 import { initials } from '../lib/format';
 import { productHref, storeHref, storePath } from '../lib/paths';
+import { socialIcon } from '../lib/socials';
 import { CONTACT_FOR_PRICE, type ViewModel, type ProductView } from '../lib/view-model';
 
 /* ── escaping ─────────────────────────────────────────────────────────── */
@@ -405,7 +406,12 @@ export function contactBand(vm: ViewModel): string {
 }
 
 export function bands(vm: ViewModel): string {
-  if (!vm.preview) return '';
+  /*
+   * Placeholder copy is a preview-only thing: a live identity must not sprout
+   * demo copy it never had. The owner's OWN pickup text (migration_010) is not
+   * placeholder, so it is allowed on the live page.
+   */
+  if (!vm.preview && vm.bands.pickupSource !== 'store') return '';
   const { consult, pickup, consultUrl } = vm.bands;
   return `<section class="band" id="consult" aria-labelledby="consult-title">
   <div class="wrap band__inner">
@@ -425,8 +431,8 @@ export function bands(vm: ViewModel): string {
   <div class="wrap band__inner">
     <p class="eyebrow">${esc(pickup.eyebrow)}</p>
     <h2 class="band__title" id="pickup-title">${esc(pickup.title)}</h2>
-    <p class="band__lede">${esc(pickup.lede)}</p>
-    <p class="band__note">${esc(pickup.note)}</p>
+    ${pickup.lede ? `<p class="band__lede">${esc(pickup.lede)}</p>` : ''}
+    ${pickup.note ? `<p class="band__note">${esc(pickup.note)}</p>` : ''}
   </div>
 </section>`;
 }
@@ -439,6 +445,19 @@ export function footer(vm: ViewModel): string {
       <p class="foot__name">${esc(vm.name)}</p>
       ${vm.tagline ? `<p class="foot__tag">${esc(vm.tagline)}</p>` : ''}
     </div>
+    <div class="foot__links">
+    ${
+      vm.socials.length
+        ? `<nav class="foot__social" aria-label="Social">${vm.socials
+            .map(
+              (s) =>
+                `<a class="foot__social-link" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(
+                  s.label
+                )}" title="${esc(s.label)}">${socialIcon(s.key)}</a>`
+            )
+            .join('')}</nav>`
+        : ''
+    }
     <nav class="foot__nav" aria-label="Footer">
       <a href="#collection">Collection</a>
       <a href="#contact">Contact</a>
@@ -448,6 +467,7 @@ export function footer(vm: ViewModel): string {
           : ''
       }
     </nav>
+    </div>
     <p class="foot__meta">© ${year} ${esc(vm.name)} · Prices in ${esc(
       vm.currency
     )} · Storefront by Anaxx Commerce</p>

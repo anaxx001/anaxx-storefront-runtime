@@ -54,6 +54,23 @@ export const STORE_COLUMNS = [
   'status',
 ] as const;
 
+/**
+ * Columns that only exist once database/migration_010 (PROPOSED, awaiting the
+ * owner's approval) has been applied. They are requested as an optional tier of
+ * the store query: PostgREST answers 400 for a column it cannot see, so the
+ * fetch ladder in lib/api.ts drops this tier and re-reads the guaranteed
+ * columns. That keeps live stores rendering before the migration lands and
+ * gives them socials + editable copy the moment it does, with no deploy.
+ */
+export const STORE_COLUMNS_OPTIONAL = [
+  'instagram_url',
+  'tiktok_url',
+  'facebook_url',
+  'x_url',
+  'pickup_line',
+  'pickup_note',
+] as const;
+
 export const PRODUCT_COLUMNS = [
   'store_id',
   'id',

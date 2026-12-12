@@ -90,9 +90,10 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display, Georgia, serif);
-  font-weight: 400;
+  font-weight: var(--display-weight, 400);
   margin: 0;
-  letter-spacing: -0.012em;
+  letter-spacing: var(--display-tracking, -0.012em);
+  text-transform: var(--display-transform, none);
   line-height: 1.05;
 }
 p {
@@ -108,7 +109,7 @@ s {
 }
 ::selection {
   background: var(--accent, #ccc);
-  color: var(--ink, #111);
+  color: var(--accent-ink, #111);
 }
 
 :root {
@@ -623,7 +624,7 @@ body.nav-open {
 .hero__title {
   font-size: clamp(2.6rem, 9.2vw, 5.4rem);
   line-height: 0.98;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--display-tracking, -0.02em);
   max-width: 20ch;
   text-wrap: balance;
 }
@@ -669,7 +670,7 @@ body.nav-open {
 .hero__title--split {
   font-size: clamp(2.5rem, 6.6vw, 4.5rem);
   line-height: 1.02;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--display-tracking, -0.01em);
   text-wrap: pretty;
 }
 .hero__title--split em {
@@ -954,7 +955,9 @@ body.nav-open {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   background: var(--accent, #ccc);
-  color: var(--ink, #111);
+  /* --accent-ink is the accent-safe text colour: small caps on a pale accent
+     (rose, sand, mist) used to fail contrast at ink-on-accent. */
+  color: var(--accent-ink, #111);
 }
 .badge--out {
   background: var(--ink, #111);
@@ -1198,6 +1201,42 @@ body.nav-open {
 .foot__tag {
   margin-top: 4px;
   max-width: 40ch;
+}
+.foot__links {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+/*
+ * Icon-only social links (owner rule: never text). 44px hit box around an 18px
+ * glyph so it is comfortably tappable on a phone; the surrounding gap is
+ * negative-margined away so the row still reads as a tight footer cluster.
+ */
+.foot__social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-inline: -10px;
+}
+.foot__social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--ink, #111);
+  opacity: 0.72;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.foot__social-link:hover,
+.foot__social-link:focus-visible {
+  opacity: 1;
+  background: var(--surface, rgba(0, 0, 0, 0.05));
+}
+.foot__social-ico {
+  display: block;
 }
 .foot__nav {
   display: flex;
@@ -2050,7 +2089,7 @@ html:not(.js) .toolbar__search {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--accent, #ccc);
-  color: var(--ink, #111);
+  color: var(--accent-ink, #111);
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
 }

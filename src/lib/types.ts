@@ -6,6 +6,20 @@ export interface Store {
   slug: string;
   tagline: string | null;
   logo_url: string | null;
+  /**
+   * Social links. All four columns arrive with database/migration_010, so they
+   * are absent (undefined) on a store read before that migration is applied.
+   */
+  instagram_url?: string | null;
+  tiktok_url?: string | null;
+  facebook_url?: string | null;
+  x_url?: string | null;
+  /**
+   * Owner-typed customer-facing copy. Also from migration_010. When present the
+   * runtime renders it; when empty it falls back to config/bands.ts defaults.
+   */
+  pickup_line?: string | null;
+  pickup_note?: string | null;
   theme: unknown;
   currency: string | null;
   whatsapp_number: string | null;

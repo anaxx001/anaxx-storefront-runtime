@@ -11,6 +11,7 @@ import {
   normaliseWhatsAppNumber,
 } from './whatsapp';
 import { CONSULT_BAND, PICKUP_BAND } from '../config/bands';
+import { socialLinks, type SocialLink } from './socials';
 import { productHref, storeHref } from './paths';
 
 /** Shown instead of a price when the row's price is null. Never a zero. */
@@ -76,11 +77,25 @@ export interface ViewModel {
   };
   seo: { title: string; description: string; canonical: string; ogImage: string | null };
   counts: { products: number; categories: number; outOfStock: number; unpriced: number };
+  /**
+   * Customer-facing pickup copy. The owner's own words when the store row has
+   * them (migration_010 pickup_line / pickup_note), otherwise today's defaults
+   * from config/bands.ts. `source` says which, so the page can decide whether
+   * placeholder copy is allowed to show on a live store.
+   */
   bands: {
     consult: typeof CONSULT_BAND;
-    pickup: typeof PICKUP_BAND;
+    pickup: {
+      eyebrow: string;
+      title: string;
+      lede: string;
+      note: string;
+    };
+    pickupSource: 'store' | 'default';
     consultUrl: string | null;
   };
+  /** Icon-only footer links the store actually has (may be empty). */
+  socials: SocialLink[];
 }
 
 export function slugifyCategory(name: string): string {
@@ -225,14 +240,41 @@ export function buildViewModel(
       outOfStock: views.filter((v) => v.outOfStock).length,
       unpriced: views.filter((v) => !v.priced).length,
     },
+    socials: socialLinks(store as unknown as Record<string, unknown>),
     bands: {
       consult: CONSULT_BAND,
-      pickup: PICKUP_BAND,
+      ...pickupCopy(store),
       consultUrl: buildTextUrl(
         store.whatsapp_number,
         CONSULT_BAND.message.replace('{store}', store.name.trim())
       ),
     },
+  };
+}
+
+/**
+ * Pickup band copy. A store's own pickup_line / pickup_note win; anything blank
+ * falls back to PICKUP_BAND, one field at a time, so half-filled copy never
+ * renders as an empty heading. When the owner typed a note it replaces the
+ * lede-and-note pair with that single sentence rather than printing it thrice.
+ */
+function pickupCopy(store: Store): {
+  pickup: { eyebrow: string; title: string; lede: string; note: string };
+  pickupSource: 'store' | 'default';
+} {
+  const line = typeof store.pickup_line === 'string' ? store.pickup_line.trim() : '';
+  const note = typeof store.pickup_note === 'string' ? store.pickup_note.trim() : '';
+  if (!line && !note) {
+    return { pickup: { ...PICKUP_BAND }, pickupSource: 'default' };
+  }
+  return {
+    pickup: {
+      eyebrow: PICKUP_BAND.eyebrow,
+      title: line || PICKUP_BAND.title,
+      lede: note || PICKUP_BAND.lede,
+      note: note ? '' : PICKUP_BAND.note,
+    },
+    pickupSource: 'store',
   };
 }
 

@@ -154,6 +154,30 @@ describe('consult and pickup bands', () => {
     const v = vm(store({ status: 'live' }), [product()], false);
     expect(bands(v)).toBe('');
   });
+
+  it('an owner-typed pickup line does render live, with no placeholder copy around it', () => {
+    const v = vm(
+      store({
+        status: 'live',
+        pickup_line: 'Pickup: 12 Aba Road, Port Harcourt',
+        pickup_note: 'Weekdays 10am to 6pm, call before you come.',
+      }),
+      [product()],
+      false
+    );
+    const html = bands(v);
+    expect(html).toContain('Pickup: 12 Aba Road, Port Harcourt');
+    expect(html).toContain('Weekdays 10am to 6pm');
+    // the default consult band is still there; the default pickup placeholder
+    // address and delivery sentence are not.
+    expect(html).not.toContain('Rukpokwu-Eneka Road, Port Harcourt');
+    expect(html).not.toContain('Delivery fee and coverage are confirmed per order');
+  });
+
+  it('falls back to the default pickup copy on a draft when the store has none', () => {
+    const v = vm(store({ status: 'draft', pickup_line: null, pickup_note: null }), [product()], true);
+    expect(bands(v)).toContain('Rukpokwu-Eneka Road, Port Harcourt');
+  });
 });
 
 describe('tier-gated catalogue controls', () => {
