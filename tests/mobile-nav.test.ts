@@ -207,12 +207,14 @@ describe('the client bundle reaches the device', () => {
   });
 
   it('only the content-addressed name may be cached immutably', async () => {
-    const { HEADERS } = await import('../src/render/headers.mjs');
-    const text = String(HEADERS);
-    const alias = text.slice(text.indexOf('/assets/app.js'), text.indexOf('/assets/*'));
+    const { headersFor } = await import('../src/render/headers.mjs');
+    const text = String(headersFor({ clientFile: 'app.deadbeef1234.js' }));
+    const alias = text.slice(text.indexOf('/assets/app.js'), text.indexOf('/assets/app.deadbeef1234.js'));
     expect(alias).toContain('must-revalidate');
     expect(alias).not.toContain('immutable');
-    const wildcard = text.slice(text.indexOf('/assets/*'), text.indexOf('/robots.txt'));
-    expect(wildcard).toContain('immutable');
+    expect(text.slice(text.indexOf('/assets/app.deadbeef1234.js'))).toContain('immutable');
+    // Pages concatenates Cache-Control across matching rules, so a wildcard over
+    // the bundle folder would re-apply immutable to the alias.
+    expect(text).not.toContain('/assets/' + '*');
   });
 });

@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HEADERS } from '../src/render/headers.mjs';
+import { headersFor } from '../src/render/headers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -142,7 +142,7 @@ try {
 sitemap += '</urlset>\n';
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap);
 
-await writeFile(path.join(dist, '_headers'), HEADERS);
+await writeFile(path.join(dist, '_headers'), headersFor({ clientFile }));
 
 // Pages needs a file at the project root. The worker answers every real
 // request first; this is only a courtesy if the worker is ever bypassed.
