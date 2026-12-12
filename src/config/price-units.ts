@@ -12,11 +12,14 @@
  *   2. DECLARED, the per-store table below, keyed by slug prefix.
  *   3. DEFAULT_UNIT.
  *
- * DEFAULT_UNIT is 'minor' on purpose: it is the behaviour every existing
- * PriscoFresh-style row already relies on, so an unknown store keeps rendering
- * exactly what it renders today instead of silently jumping 100x. Every
- * unresolved store is reported through the x-anaxx-price-unit-source response
- * header, so a wrong guess is visible instead of silent.
+ * DEFAULT_UNIT is 'major' because that is what the Anaxx admin writes: the
+ * owner types a naira amount in the price field and that number is stored as
+ * typed (a product priced 50,000 is stored as 50000). Resolving an unknown
+ * store as kobo divided those rows by 100 and shipped the wrong amount to the
+ * page and to the WhatsApp order text. Real kobo stores are named explicitly
+ * in DECLARED (or carry stores.price_unit), so a kobo row still renders kobo.
+ * Every unresolved store is reported through the x-anaxx-price-unit-source
+ * response header, so the remaining default is visible instead of silent.
  *
  * Nothing here writes to the database.
  */
@@ -51,7 +54,7 @@ const DECLARED: Array<{ prefix: string; unit: PriceUnit }> = [
   { prefix: 'prisco', unit: 'minor' },
 ];
 
-const DEFAULT_UNIT: PriceUnit = 'minor';
+const DEFAULT_UNIT: PriceUnit = 'major';
 
 function normalise(value: string | null | undefined): PriceUnit | null {
   if (!value) return null;
@@ -76,7 +79,13 @@ export function resolvePriceUnit(input: PriceUnitInput): PriceUnitResolution {
   if (fromDb) return { unit: fromDb, source: 'database' };
 
   const slug = (input.slug || '').trim().toLowerCase();
-  const hit = DECLARED.find((row) => slug === row.prefix || slug.startsWith(`${row.prefix}-`));
+  // Prefix match, so 'priscofresh-test-2026-12' (the real legacy slug shape),
+  // 'velora-hair-growth' and any future '-starter'/'-growth' variant of the
+  // same client inherit the declared unit. The dash form is kept alongside so
+  // both readings of "prefix" resolve the same way.
+  const hit = DECLARED.find(
+    (row) => slug === row.prefix || slug.startsWith(row.prefix) || slug.startsWith(`${row.prefix}-`),
+  );
   if (hit) return { unit: hit.unit, source: 'declared' };
 
   return { unit: DEFAULT_UNIT, source: 'default' };
