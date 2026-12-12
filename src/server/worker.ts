@@ -19,7 +19,7 @@
  */
 
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
-import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel } from '../lib/view-model';
@@ -261,7 +261,11 @@ async function renderStore(
 
   /* 3. only now read the catalogue */
   const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
-  const vm = buildViewModel(store, products, { resolution: res });
+  /* The store's own category list (migration_011). Optional: when the table is
+     absent this comes back empty and the view model derives categories from the
+     products, which is what the storefront did before the migration. */
+  const categories = await fetchStoreCategories(store.id, key ? { key } : undefined);
+  const vm = buildViewModel(store, products, { resolution: res, categories });
   const base = `https://${BASE_DOMAINS[0]}`;
   const seo = seoFor(store, vm, base);
 

@@ -1,4 +1,6 @@
 import {
+  CATEGORY_COLUMNS,
+  CATEGORY_LIMIT,
   PRODUCT_COLUMNS,
   PRODUCT_LIMIT,
   STORE_COLUMNS,
@@ -6,7 +8,7 @@ import {
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from '../config/runtime';
-import type { Product, Store } from './types';
+import type { Product, Store, StoreCategory } from './types';
 
 export class HttpError extends Error {
   status: number;
@@ -162,4 +164,34 @@ export async function fetchStoreProducts(
 /** Raw probe used by the tenant-isolation tests. */
 export function probePath(path: string, init?: AuthOptions): Promise<FetchResult<unknown>> {
   return restGet(path, init);
+}
+
+/**
+ * A store's own category list (migration 011), already in the owner's order.
+ *
+ * This table is optional infrastructure: a deployment that has not run
+ * migration_011 answers 400/404 for it, and the storefront must keep working
+ * exactly as before. So any failure here returns [] rather than throwing, and
+ * buildViewModel reads that as "no rows yet" and derives the list from the
+ * products, which is the pre-011 behaviour.
+ */
+export async function fetchStoreCategories(
+  storeId: string,
+  opts: ProductQueryOptions = {}
+): Promise<StoreCategory[]> {
+  const cols = CATEGORY_COLUMNS.join(',');
+  const q =
+    `store_categories?select=${cols}` +
+    `&store_id=eq.${encodeURIComponent(storeId)}` +
+    `&order=display_order.asc.nullsfirst,name.asc&limit=${CATEGORY_LIMIT}`;
+  try {
+    const { data } = await restGet<Array<StoreCategory & { store_id?: string }>>(q, {
+      signal: opts.signal,
+      key: opts.key,
+    });
+    return data.filter((c) => c && typeof c.name === 'string' && c.name.trim() !== '');
+  } catch (err) {
+    if (err instanceof HttpError) return [];
+    return [];
+  }
 }

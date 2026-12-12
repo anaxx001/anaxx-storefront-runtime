@@ -63,6 +63,17 @@ export interface CategoryGroup {
   products: Product[];
 }
 
+/**
+ * One row of a store's own category list (public.store_categories, migration
+ * 011). `display_order` is the owner's order; name matching against
+ * store_products.category is case-insensitive and trimmed.
+ */
+export interface StoreCategory {
+  id: string;
+  name: string;
+  display_order: number | null;
+}
+
 export function categoryOf(p: Product): string {
   const c = (p.category || '').trim();
   return c || 'Collection';

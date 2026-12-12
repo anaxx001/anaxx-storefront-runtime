@@ -48,7 +48,7 @@ describe('tenant isolation: private store columns', () => {
 
 describe('tenant isolation: products belong to one store', () => {
   it('a store query returns only that store rows', async () => {
-    const slug = 'velora-hair';
+    const slug = 'velora-hair-growth';
     const store = JSON.parse((await get(`stores?select=id,slug&slug=eq.${slug}&limit=1`)).body)[0];
     const rows = JSON.parse(
       (await get(`store_products?select=store_id,name&store_id=eq.${store.id}&limit=100`)).body
@@ -59,7 +59,7 @@ describe('tenant isolation: products belong to one store', () => {
 
   it('two stores never share a product row id', async () => {
     const all = JSON.parse(
-      (await get(`stores?select=id,slug&slug=in.(velora-hair,neria-skin)&limit=2`)).body
+      (await get(`stores?select=id,slug&slug=in.(velora-hair-growth,neria-skin)&limit=2`)).body
     );
     expect(all.length).toBe(2);
     const ids = await Promise.all(

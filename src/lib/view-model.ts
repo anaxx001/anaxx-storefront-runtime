@@ -1,7 +1,7 @@
 import { featuresForTier, resolveTier, buildTheme, type Features, type StoreTheme } from './theme';
 import { formatMoney, discountPercent } from './format';
 import { resolvePriceUnit, type PriceUnit } from '../config/price-units';
-import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store } from './types';
+import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store, type StoreCategory } from './types';
 import type { Resolution, Tier } from './resolve';
 import {
   buildEnquiryUrl,
@@ -128,10 +128,76 @@ function ordinalText(n: number, singular: string, plural: string): string {
   return `${n} ${n === 1 ? singular : plural}`;
 }
 
+/** Case-insensitive, trimmed key used to match a row's name to a product's text. */
+export function categoryKey(name: string | null | undefined): string {
+  return (name || '').trim().toLowerCase();
+}
+
+/**
+ * Give every product the canonical spelling from the store's category list.
+ *
+ * A store may rename "wigs" to "Wigs" and leave the product rows alone; the
+ * storefront should still show one heading with that row's exact wording, and
+ * the chip's data attribute has to agree with the card's label or filtering
+ * silently breaks. Products whose text matches no row keep their own text, so
+ * nothing becomes unreachable in the catalogue and no product is modified.
+ */
+export function applyCategoryRows(products: Product[], rows: StoreCategory[]): Product[] {
+  if (!rows.length) return products;
+  const canonical = new Map<string, string>();
+  for (const row of rows) {
+    const key = categoryKey(row.name);
+    if (key && !canonical.has(key)) canonical.set(key, row.name.trim());
+  }
+  if (!canonical.size) return products;
+  return products.map((p) => {
+    const name = canonical.get(categoryKey(p.category));
+    return name && name !== p.category ? { ...p, category: name } : p;
+  });
+}
+
+/**
+ * The chip list / category headings for a store.
+ *
+ * With rows: the owner's order, each row counted by matching products
+ * (case-insensitive). A row with no products is left out of the shopper-facing
+ * list because an empty chip filters the catalogue down to nothing.
+ *
+ * Without rows: the pre-migration behaviour, categories in product arrival
+ * order. That is the fallback that keeps old stores and un-migrated
+ * deployments rendering exactly as they did.
+ */
+export function buildCategoryList(products: Product[], rows: StoreCategory[]): CategoryView[] {
+  if (!rows.length) {
+    return groupByCategory(products).map((g) => ({
+      category: g.category,
+      slug: slugifyCategory(g.category),
+      count: g.products.length,
+    }));
+  }
+  const counts = new Map<string, number>();
+  for (const p of products) {
+    const key = categoryKey(p.category);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const seen = new Set<string>();
+  const out: CategoryView[] = [];
+  for (const row of rows) {
+    const key = categoryKey(row.name);
+    const name = row.name.trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const count = counts.get(key) ?? 0;
+    if (!count) continue;
+    out.push({ category: name, slug: slugifyCategory(name), count });
+  }
+  return out;
+}
+
 export function buildViewModel(
   store: Store,
   products: Product[],
-  opts: { resolution: Resolution; tierOverride?: Tier | null }
+  opts: { resolution: Resolution; tierOverride?: Tier | null; categories?: StoreCategory[] }
 ): ViewModel {
   const theme = buildTheme(store.theme);
   const { tier, source } = resolveTier({
@@ -147,9 +213,12 @@ export function buildViewModel(
     dbUnit: store.price_unit,
     prices: products.flatMap((p) => [p.price, p.price_was] as Array<number | null | undefined>),
   });
-  const groups = groupByCategory(products);
+  // The store's own category list wins; with no rows the products decide, which
+  // is exactly the pre-011 behaviour.
+  const categoryRows = opts.categories ?? [];
+  const listed = applyCategoryRows(products, categoryRows);
 
-  const views: ProductView[] = products.map((p) => {
+  const views: ProductView[] = listed.map((p) => {
     // A null price is NOT zero. It renders as "Contact for price" plus an
     // enquiry link, so no customer is ever quoted a number the row does not hold.
     const raw = p.price == null || p.price === undefined ? null : Number(p.price);
@@ -185,11 +254,7 @@ export function buildViewModel(
     };
   });
 
-  const categories: CategoryView[] = groups.map((g) => ({
-    category: g.category,
-    slug: slugifyCategory(g.category),
-    count: g.products.length,
-  }));
+  const categories: CategoryView[] = buildCategoryList(listed, categoryRows);
 
   const heroImage = views.find((v) => v.image)?.image ?? null;
   const lines = splitTagline(store.tagline || store.name);

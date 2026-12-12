@@ -64,9 +64,9 @@ describe('anon cannot reach a draft store or its products', () => {
 
   it('the live demo stores are still readable', async () => {
     const { data } = await restGet<Array<{ slug: string }>>(
-      'stores?select=slug&slug=in.(velora-hair,neria-skin,glow-beauty)'
+      'stores?select=slug&slug=in.(me-big-men,neria-skin,velora-hair-growth)'
     );
-    expect(data.map((r) => r.slug).sort()).toEqual(['glow-beauty', 'neria-skin', 'velora-hair']);
+    expect(data.map((r) => r.slug).sort()).toEqual(['me-big-men', 'neria-skin', 'velora-hair-growth']);
   });
 });
 
@@ -96,7 +96,7 @@ describe('deployed runtime refuses the draft on every public path', () => {
   }
 
   it('a live store still renders 200', async () => {
-    const res = await fetch(`${DEPLOYED}/s/velora-hair`);
+    const res = await fetch(`${DEPLOYED}/s/velora-hair-growth`);
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('card__now');
   });
