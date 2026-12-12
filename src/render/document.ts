@@ -65,6 +65,7 @@ ${og}
 <a class="skip" href="#main">Skip to content</a>
 ${o.banner ?? ''}
 <div id="app">${o.body}</div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" data-toast hidden></div>
 ${
   o.templates
     ? `<template id="tpl-skeleton">${o.templates.skeleton}</template>

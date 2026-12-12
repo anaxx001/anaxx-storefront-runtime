@@ -14,7 +14,8 @@ const CARD = `<div class="sk-card">
     </div>`;
 
 export function skeletonMarkup(cards = 4): string {
-  return `<div class="skeleton" aria-hidden="true">
+  return `<p class="skeleton__note" role="status">Loading the collection…</p>
+<div class="skeleton" aria-hidden="true">
   <div class="sk-hero">
     <div class="sk-hero__text">
       <div class="sk sk--line sk--w45"></div>

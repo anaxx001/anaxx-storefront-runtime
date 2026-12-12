@@ -49,6 +49,34 @@ function wireImage(img) {
 const watchImages = () => doc.querySelectorAll('img[loading], img[decoding], img').forEach(wireImage);
 
 /* ── 2. Growth controls ───────────────────────────────────────────────── */
+/* ── toast ────────────────────────────────────────────────────────────────
+ * One line of feedback that names the piece and the quantity, replacing the
+ * silent counter bump. It is position:fixed so it can never shift layout, and
+ * it lives in a role="status" aria-live="polite" region so a screen reader
+ * announces it without stealing focus.
+ */
+let toastHide = 0;
+let toastFade = 0;
+function toast(message) {
+  const el = doc.getElementById('toast');
+  if (!el) return;
+  window.clearTimeout(toastHide);
+  window.clearTimeout(toastFade);
+  el.textContent = message;
+  el.hidden = false;
+  // restart the pop so a second add looks like a second add
+  el.classList.remove('is-on');
+  void el.offsetWidth;
+  el.classList.add('is-on');
+  toastHide = window.setTimeout(() => {
+    el.classList.remove('is-on');
+    toastFade = window.setTimeout(() => {
+      el.hidden = true;
+      el.textContent = '';
+    }, 240);
+  }, 2600);
+}
+
 function growth() {
   const grid = doc.getElementById('product-grid');
   if (!grid) return;
@@ -172,6 +200,26 @@ function growth() {
       });
     }
     syncClear();
+  }
+
+  /* the no-results card offers a way out instead of a dead end */
+  const clearFilters = doc.querySelector('[data-clear-filters]');
+  if (clearFilters) {
+    clearFilters.addEventListener('click', () => {
+      query = '';
+      category = 'all';
+      if (search) {
+        search.value = '';
+        if (searchClear) searchClear.hidden = true;
+      }
+      chips.forEach((c) => {
+        const on = (c.dataset.filter || 'all') === 'all';
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+      if (search && typeof search.focus === 'function') search.focus();
+    });
   }
 
   /* category links elsewhere on the page (the category list, the detail page) */
@@ -468,7 +516,11 @@ function cart() {
       price: Number.isFinite(price) ? price : null,
       priceLabel: add.dataset.priceLabel || '',
     });
-    update(addLine(lines, { ...line, qty: 1 }));
+    const next = addLine(lines, { ...line, qty: 1 });
+    update(next);
+    const stored = Array.isArray(next) ? next.find((l) => l && l.id === line.id) : null;
+    const qty = stored && Number.isFinite(Number(stored.qty)) ? Number(stored.qty) : 1;
+    toast(`Added ${line.name} to cart \u00b7 ${qty} in cart`);
     const original = add.textContent;
     add.textContent = 'Added';
     add.classList.add('is-added');
@@ -518,6 +570,59 @@ function cart() {
   render();
 }
 
+/* ── 3b. mobile sticky buy bar (product detail) ──────────────────────────
+ * The bar is server-rendered but hidden, so a no-JS visitor never sees a dead
+ * control: the inline "Add to cart" button is the only add path without JS.
+ * It appears the moment the real button scrolls off the top of the viewport,
+ * and hides again when it comes back.
+ */
+function pdbuy() {
+  const bar = doc.getElementById('pdbuy');
+  if (!bar) return;
+  const main = doc.querySelector('.pd__add');
+  if (!main) return;
+
+  let shown = false;
+  const apply = (next) => {
+    if (next === shown) return;
+    shown = next;
+    bar.hidden = !next;
+    if (next) {
+      // unhide first, then slide in on the next frame so the transition runs
+      window.requestAnimationFrame(() => bar.classList.add('is-on'));
+    } else {
+      bar.classList.remove('is-on');
+    }
+    if (doc.body) doc.body.classList.toggle('has-pdbuy', next);
+    // keep the focus ring honest if the bar is dismissed under a focused button
+    if (!next && bar.contains(doc.activeElement) && typeof main.focus === 'function') {
+      main.focus({ preventScroll: true });
+    }
+  };
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const io = new window.IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // out of view AND above the fold: the buyer has scrolled past it
+          apply(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(main);
+    return;
+  }
+
+  const onScroll = () => {
+    const box = main.getBoundingClientRect();
+    apply(box.bottom < 0);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+}
+
 /* ── 4. retry (error state) ───────────────────────────────────────────── */
 function retry() {
   const button = doc.getElementById('retry');
@@ -548,6 +653,7 @@ function retry() {
       watchImages();
       growth();
       cart();
+      pdbuy();
       doc.getElementById('shop')?.scrollIntoView({ block: 'start' });
     } catch {
       const wrap = doc.getElementById('tpl-error');
@@ -649,6 +755,7 @@ function boot() {
   watchImages();
   growth();
   cart();
+  pdbuy();
   menu();
   retry();
 }

@@ -14,3 +14,4 @@ report-assets/
 .preview-key.local
 .tmp/
 proof-price-units.mjs
+.pw-browsers/

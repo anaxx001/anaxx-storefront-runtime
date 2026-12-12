@@ -351,7 +351,11 @@ export function collection(vm: ViewModel): string {
       products.length
         ? `${toolbar(vm)}<div class="grid" id="product-grid">${products
             .map((p) => productCard(p, vm))
-            .join('')}<p class="nores" id="no-results" hidden>No pieces match this filter.</p></div>`
+            .join('')}<div class="nores" id="no-results" hidden>
+        <p class="nores__t">No pieces match this filter.</p>
+        <p class="nores__d">Try a different word, or clear the filters to see everything in the collection.</p>
+        <button class="btn btn--ghost btn--sm" type="button" data-clear-filters>Clear filters</button>
+      </div></div>`
         : emptyCatalogue(vm)
     }
   </div>
@@ -674,6 +678,20 @@ export function productBody(vm: ViewModel, p: ProductView): string {
     </div>
   </div>
 </section>
+${
+  vm.features.cart && !p.outOfStock
+    ? `<div class="pdbuy" id="pdbuy" data-pdbuy hidden>
+  <div class="pdbuy__in">
+    <p class="pdbuy__price">${esc(p.priceLabel)}</p>
+    <button class="btn btn--solid pdbuy__add" type="button" data-add="${esc(p.id)}" data-name="${esc(
+        p.name
+      )}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-price-label="${esc(
+        p.priceLabel
+      )}" data-pdbuy-add>Add to cart</button>
+  </div>
+</div>`
+    : ''
+}
 ${cartSection(vm)}${contactBand(vm)}
 </main>
 ${bands(vm)}${footer(vm)}${clientData(vm)}${''}`;
