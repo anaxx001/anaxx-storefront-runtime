@@ -29,6 +29,38 @@ export interface DocumentOptions {
   preview?: boolean;
 }
 
+/* ── fictional-demo disclosure ────────────────────────────────────
+   Every store this runtime renders is a fictional concept store built to
+   show the service, never a real client shop. The label lives in the
+   document shell, so it is present on the store page, the product page and
+   every store-context error page without a route change; the client only
+   ever swaps #app, so a retry cannot lose it. */
+
+export const DEMO_BADGE_TEXT = 'Demo store · Fictional concept';
+
+/* The badge ships with the markup, not in app.css: the disclosure has to reach
+   every store document including the ones the shell renders on its own
+   (missing, unavailable, error), where the full sheet may never parse. It is
+   ~1.4KB, rides in the head of the one document that needs it, and leaves the
+   shared stylesheet untouched. Colours come from the store's own --ink/--bg
+   tokens, so it reads as chrome on every preset. */
+export const DEMO_BADGE_CSS = `.demobadge{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink,#111) 92%,transparent);color:var(--bg,#fff);font-family:var(--font-body,system-ui,sans-serif);font-size:.66rem;line-height:1;letter-spacing:.1em;text-transform:uppercase;font-weight:600;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 20px -12px rgba(0,0,0,.5)}
+.demobadge__dot{width:6px;height:6px;flex:0 0 auto;border-radius:50%;background:currentColor;opacity:.75}
+.demobadge__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demobadge__sep{opacity:.6;padding:0 1px}
+body.has-pdbuy .demobadge{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+[data-family='neria'] .demobadge{border-radius:4px}
+@media (max-width:380px){.demobadge{font-size:.6rem;padding:6px 10px;gap:6px}}
+@media print{.demobadge{position:static;display:block;margin:8px 0 0;max-width:none;background:none;color:#000;box-shadow:none}}`;
+
+export function demoBadge(): string {
+  return `<style data-demo-badge-css>${DEMO_BADGE_CSS}</style>
+<aside class="demobadge" data-demo-badge role="note" aria-label="Demo store. A fictional concept storefront built by Anaxx Commerce, not a real shop.">
+  <span class="demobadge__dot" aria-hidden="true"></span>
+  <span class="demobadge__text">Demo store <span class="demobadge__sep" aria-hidden="true">·</span> Fictional concept</span>
+</aside>`;
+}
+
 export function documentShell(o: DocumentOptions): string {
   const t = o.theme;
   const style = t ? themeStyleAttr(t) : '';
@@ -66,6 +98,7 @@ ${og}
 <a class="skip" href="#main">Skip to content</a>
 ${o.banner ?? ''}
 <div id="app">${o.body}</div>
+${demoBadge()}
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" data-toast hidden></div>
 ${
   o.templates
@@ -77,7 +110,7 @@ ${
 </html>`;
 }
 
-/* ── non-store pages ──────────────────────────────────────────────────── */
+/* ── non-store pages ──────────────────────────────────────────────── */
 
 const FALLBACK_THEME_ATTR =
   'style="--bg:#FBF9F4;--surface:#F2EEE6;--ink:#1E1B16;--ink-soft:#5C564C;--line:#E0DACE;--accent:#B98A44;--hero-bg:#F2EEE6;--radius:6px;--font-display:\'Anaxx Serif\',Georgia,serif;--font-body:\'Anaxx Sans\',system-ui,sans-serif;--section-y:clamp(44px,6vw,84px)"';
@@ -97,6 +130,8 @@ function shellPage(opts: {
   inner: string;
   status: string;
   banner?: string;
+  /** Store-context pages carry the fictional-demo label; the business index does not. */
+  demo?: boolean;
 }): string {
   return `<!doctype html>
 <html lang="en" ${FALLBACK_THEME_ATTR}>
@@ -113,6 +148,7 @@ function shellPage(opts: {
 <a class="skip" href="#main">Skip to content</a>
 ${opts.banner ?? ''}
 <main id="main">${opts.inner}</main>
+${opts.demo ? demoBadge() : ''}
 </body>
 </html>`;
 }
@@ -142,6 +178,7 @@ export function productNotFoundPage(storeName: string, storeHref: string): strin
     description: `That piece is not part of ${storeName}.`,
     robots: 'noindex, nofollow',
     status: 'missing',
+    demo: true,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">${esc(storeName)}</p>
       <h1 class="page__title">That piece is not in this store</h1>
@@ -159,6 +196,7 @@ export function unavailableStorePage(name: string, status: string): string {
     description: `${name} is not accepting visitors yet.`,
     robots: 'noindex, nofollow',
     status: 'unavailable',
+    demo: true,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">${esc(name)}</p>
       <h1 class="page__title">This store is ${esc(status)}</h1>
@@ -174,6 +212,7 @@ export function errorPage(message: string, storeSlug: string | null): string {
     description: 'The store could not be loaded.',
     robots: 'noindex, nofollow',
     status: 'error',
+    demo: true,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">Storefront</p>
       <h1 class="page__title">The store did not load</h1>
