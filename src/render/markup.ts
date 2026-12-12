@@ -37,6 +37,27 @@ export function waIcon(size = 16): string {
   return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${WA_PATH}"/></svg>`;
 }
 
+/*
+ * Small line icons for the trust cards and the story block. Stroked, 24x24,
+ * currentColor, no icon font and no network request. Nothing here is a brand
+ * mark: they are generic shapes so every store can use them unchanged.
+ */
+const ICO: Record<string, string> = {
+  bag: '<path d="M5.5 8h13l-1.1 12H6.6L5.5 8Z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/>',
+  tag: '<path d="M20.4 13.6 13 21a1.9 1.9 0 0 1-2.7 0L3.6 14.3V3.6h10.7l6.1 6.1a1.9 1.9 0 0 1 0 2.7Z"/><circle cx="7.6" cy="7.6" r="1.3"/>',
+  truck: '<path d="M2.8 6.6h10.4v10.2H2.8z"/><path d="M13.2 10.4h3.6l3.4 3.4v3H13.2z"/><circle cx="6.8" cy="18.4" r="1.7"/><circle cx="16.8" cy="18.4" r="1.7"/>',
+  check: '<path d="M20 6.5 9.4 17 4.4 12"/>',
+  chat: '<path d="M20.5 12.2c0 3.9-3.8 7-8.5 7a9.9 9.9 0 0 1-2.9-.4L4 20.4l1.4-3.4a6.5 6.5 0 0 1-2-4.8c0-3.9 3.8-7 8.6-7s8.5 3.1 8.5 7Z"/>',
+  hanger: '<path d="M12 8.6a2.1 2.1 0 1 1 2.1-2.1"/><path d="M12 8.6 3.6 15.2a1.4 1.4 0 0 0 .8 2.5h15.2a1.4 1.4 0 0 0 .8-2.5L12 8.6Z"/>',
+  pin: '<path d="M12 21s6.5-6 6.5-10.5A6.5 6.5 0 0 0 5.5 10.5C5.5 15 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/>',
+  star: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z"/>',
+};
+
+export function ico(name: string, size = 18): string {
+  const path = ICO[name] ?? ICO.check;
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
+}
+
 /* ── chrome ───────────────────────────────────────────────────────────── */
 function logoMark(vm: ViewModel): string {
   if (vm.logoUrl) {
@@ -101,6 +122,26 @@ ${
 }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */
+/**
+ * The strip under the hero CTAs: a scroll cue plus three facts that are read
+ * straight off the store, so it can never claim something the catalogue does
+ * not back up. Empty store = no strip.
+ */
+function heroFoot(vm: ViewModel): string {
+  if (!vm.counts.products) return '';
+  const marks = [
+    `${vm.counts.products} ${vm.counts.products === 1 ? 'piece' : 'pieces'}`,
+    `${vm.counts.categories} ${vm.counts.categories === 1 ? 'category' : 'categories'}`,
+    `Prices in ${vm.currency}`,
+  ];
+  return `<div class="hero__foot">
+      <a class="hero__cue" href="#collection"><span class="hero__cue-dot" aria-hidden="true"></span><span>Scroll to the collection</span></a>
+      <ul class="hero__marks">${marks
+        .map((m) => `<li class="hero__mark">${esc(m)}</li>`)
+        .join('')}</ul>
+    </div>`;
+}
+
 function heroFullbleed(vm: ViewModel): string {
   const cta = vm.whatsapp.contactUrl;
   return `<section class="hero hero--bleed"${vm.hero.image ? '' : ' data-plain="1"'} aria-labelledby="hero-title">
@@ -128,6 +169,7 @@ function heroFullbleed(vm: ViewModel): string {
           : ''
       }
     </div>
+    ${heroFoot(vm)}
   </div>
 </section>`;
 }
@@ -180,22 +222,48 @@ export function hero(vm: ViewModel): string {
 /* ── assurance strip ──────────────────────────────────────────────────── */
 export function assurance(vm: ViewModel): string {
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
-  const items: Array<[string, string]> = [
-    ['Order on WhatsApp', `${n(vm.counts.products, 'Piece', 'Pieces')} ordered in a single message to ${vm.name}.`],
-    ['Clear pricing', `Every price is shown in ${vm.currency}, at the store's published rate.`],
+  const open = Boolean(vm.whatsapp.contactUrl);
+  const items: Array<[string, string, string]> = [
     [
-      'Direct from the store',
-      vm.whatsapp.number
-        ? 'Your message reaches the store on WhatsApp. Delivery and payment are agreed there.'
-        : 'This store has not published a WhatsApp number yet.',
+      'bag',
+      open ? 'Order in the chat' : 'Ordering not open yet',
+      open
+        ? `${n(vm.counts.products, 'piece', 'pieces')} across ${n(
+            vm.counts.categories,
+            'category',
+            'categories'
+          )}, sent to ${vm.name} as one WhatsApp message.`
+        : 'This store has not published a WhatsApp number yet, so ordering stays off.',
+    ],
+    [
+      'tag',
+      `Priced in ${vm.currency}`,
+      'Every price on this page is the store’s own, shown in ' + vm.currency + ' with nothing added.',
+    ],
+    [
+      'truck',
+      'Delivery agreed in chat',
+      open
+        ? 'Delivery cost and timing are settled with the store in that same conversation.'
+        : 'Delivery is agreed with the store once ordering opens.',
+    ],
+    [
+      'check',
+      'No account, no card',
+      'Nothing is charged on this page. The cart stays on this device until you send it.',
     ],
   ];
   return `<section class="assure" aria-label="Store notes">
   <div class="wrap assure__inner">
     ${items
       .map(
-        ([t, d]) =>
-          `<div class="assure__item"><p class="assure__t">${esc(t)}</p><p class="assure__d">${esc(d)}</p></div>`
+        ([icon, t, d]) =>
+          `<div class="assure__item"><span class="assure__ico" aria-hidden="true">${ico(
+            icon,
+            17
+          )}</span><div class="assure__copy"><p class="assure__t">${esc(t)}</p><p class="assure__d">${esc(
+            d
+          )}</p></div></div>`
       )
       .join('')}
   </div>
@@ -343,9 +411,24 @@ export function collection(vm: ViewModel): string {
   return `<section class="section" id="collection" aria-labelledby="collection-title">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">The collection</p>
-      <h2 class="sec-title" id="collection-title">${esc(vm.name)}</h2>
-      ${vm.tagline ? `<p class="sec-note">${esc(vm.tagline)}</p>` : ''}
+      <div class="sec-head__main">
+        <p class="eyebrow">The collection</p>
+        <h2 class="sec-title" id="collection-title">${esc(vm.name)}</h2>
+        ${vm.tagline ? `<p class="sec-note">${esc(vm.tagline)}</p>` : ''}
+      </div>
+      <div class="sec-head__side">${
+        products.length
+          ? `<span class="sec-count">${vm.counts.products} ${
+              vm.counts.products === 1 ? 'piece' : 'pieces'
+            }</span>`
+          : ''
+      }${
+        vm.whatsapp.contactUrl
+          ? `<a class="sec-link" href="${esc(
+              vm.whatsapp.contactUrl
+            )}" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>`
+          : ''
+      }</div>
     </div>
     ${
       products.length
@@ -359,14 +442,81 @@ export function collection(vm: ViewModel): string {
         : emptyCatalogue(vm)
     }
   </div>
-</section>${
-    vm.categories.length && products.length
-      ? `<section class="section section--cats" id="categories" aria-labelledby="cats-title">
-    <div class="wrap">
-      <p class="eyebrow">Browse</p>
-      <h2 class="sec-title sec-title--sm" id="cats-title">Categories</h2>
-      <ul class="catlist">
-        ${vm.categories
+</section>`;
+}
+
+/* ── fact ticker ──────────────────────────────────────────────────────── */
+/**
+ * The scrolling strip under the hero. Every item is a fact read off the store
+ * (counts, currency, whether WhatsApp ordering is open), never a marketing
+ * claim, so it stays true for any store with zero customisation. Two identical
+ * groups make the loop seamless; the second is hidden from screen readers.
+ */
+export function ticker(vm: ViewModel): string {
+  const items: Array<[string, string]> = [];
+  if (vm.whatsapp.contactUrl) items.push(['chat', 'Order on WhatsApp']);
+  if (vm.counts.products)
+    items.push([
+      'hanger',
+      `${vm.counts.products} ${vm.counts.products === 1 ? 'piece' : 'pieces'} live`,
+    ]);
+  if (vm.counts.categories > 1)
+    items.push([
+      'bag',
+      `${vm.counts.categories} ${vm.counts.categories === 1 ? 'category' : 'categories'}`,
+    ]);
+  items.push(['tag', `Prices in ${vm.currency}`]);
+  if (vm.whatsapp.contactUrl) items.push(['truck', 'Delivery agreed in chat']);
+  items.push(['check', 'No account needed']);
+  if (items.length < 3) return '';
+  const group = (hidden: boolean) =>
+    `<ul class="ticker__group"${hidden ? ' aria-hidden="true"' : ''}>${items
+      .map(([icon, t]) => `<li class="ticker__item">${ico(icon, 13)}<span>${esc(t)}</span></li>`)
+      .join('')}</ul>`;
+  return `<section class="ticker" aria-label="Store facts">
+  <div class="ticker__track">${group(false)}${group(true)}</div>
+</section>`;
+}
+
+/* ── categories ───────────────────────────────────────────────────────── */
+/**
+ * "Shop by category" as an image mosaic. The tile art is the first product
+ * image in that category, so a store needs no extra artwork to get a proper
+ * category band. A store whose products have no images falls back to the plain
+ * text list instead of rendering empty tiles.
+ */
+export function categoriesSection(vm: ViewModel): string {
+  const cats = vm.categories.filter((c) => c.count > 0);
+  if (!cats.length || !vm.products.length) return '';
+  const tiles: Array<{ name: string; count: number; img: string }> = [];
+  for (const c of cats.slice(0, 6)) {
+    const withImg = vm.products.find((p) => p.category === c.category && p.image);
+    if (withImg && withImg.image) tiles.push({ name: c.category, count: c.count, img: withImg.image });
+  }
+  const head = `<div class="sec-head">
+      <div class="sec-head__main">
+        <p class="eyebrow">Browse</p>
+        <h2 class="sec-title" id="cats-title">Shop by category</h2>
+      </div>
+      <div class="sec-head__side"><a class="sec-link" href="#collection">All ${vm.counts.products} ${
+        vm.counts.products === 1 ? 'piece' : 'pieces'
+      }</a></div>
+    </div>`;
+  const body =
+    tiles.length >= 2
+      ? `<div class="mos">${tiles
+          .map(
+            (t) =>
+              `<a class="mos__cell" href="#collection" data-scroll-cat="${esc(
+                t.name
+              )}"><img src="${attrUrl(t.img)}" alt="" width="600" height="750" loading="lazy" decoding="async"><span class="mos__veil" aria-hidden="true"></span><span class="mos__body"><span class="mos__label">${esc(
+                t.name
+              )}</span><span class="mos__meta">${t.count} ${
+                t.count === 1 ? 'piece' : 'pieces'
+              }</span><span class="mos__go">Shop</span></span></a>`
+          )
+          .join('')}</div>`
+      : `<ul class="catlist">${cats
           .map(
             (c) =>
               `<li><a class="catlist__a" href="#collection" data-scroll-cat="${esc(
@@ -375,12 +525,66 @@ export function collection(vm: ViewModel): string {
                 c.count
               } ${c.count === 1 ? 'piece' : 'pieces'}</span></a></li>`
           )
+          .join('')}</ul>`;
+  return `<section class="section section--cats" id="categories" aria-labelledby="cats-title">
+  <div class="wrap">
+    ${head}
+    ${body}
+  </div>
+</section>`;
+}
+
+/* ── story band ───────────────────────────────────────────────────────── */
+/**
+ * The editorial band: a 4:5 image with the store's own numbers beside it. It
+ * gives a zero-customisation store a real page spine between the grid and the
+ * ordering panel. No image = the copy alone, never an empty frame.
+ */
+export function story(vm: ViewModel): string {
+  if (!vm.counts.products) return '';
+  const img = vm.hero.image || vm.products.find((p) => p.image)?.image || '';
+  const cats = vm.counts.categories;
+  const values: Array<[string, string, string]> = [
+    ['chat', 'One message', 'The cart becomes a single WhatsApp message. No forms, no checkout page.'],
+    ['pin', 'From the store', `Delivery, payment and any question are settled directly with ${vm.name}.`],
+  ];
+  return `<section class="story${img ? '' : ' story--copy'}" id="story" aria-labelledby="story-title">
+  <div class="wrap story__inner">
+    ${
+      img
+        ? `<figure class="story__media"><img src="${attrUrl(
+            img
+          )}" alt="" width="900" height="1125" loading="lazy" decoding="async"><figcaption class="story__cap">${
+            cats > 1 ? `${cats} categories` : 'In the collection'
+          }</figcaption></figure>`
+        : ''
+    }
+    <div class="story__copy">
+      <p class="eyebrow">The store</p>
+      <h2 class="story__title" id="story-title">Nothing hidden, nothing added.</h2>
+      <div class="story__body">
+        <p>${esc(vm.name)} lists ${vm.counts.products} ${
+    vm.counts.products === 1 ? 'piece' : 'pieces'
+  } across ${cats} ${cats === 1 ? 'category' : 'categories'}, all on one page and all at the store’s own prices in ${esc(
+    vm.currency
+  )}.</p>
+        <p>This is the live catalogue, not a mock-up: a piece that sells out says so, and anything new appears here the moment it is published.</p>
+      </div>
+      <div class="story__vals">
+        ${values
+          .map(
+            ([icon, t, d]) =>
+              `<div class="story__val"><span class="story__ico" aria-hidden="true">${ico(
+                icon,
+                16
+              )}</span><div><strong>${esc(t)}</strong><span>${esc(d)}</span></div></div>`
+          )
           .join('')}
-      </ul>
+      </div>
+      <a class="btn btn--ghost story__cta" href="#collection">Shop the collection</a>
     </div>
-  </section>`
-      : ''
-  }`;
+  </div>
+</section>`;
 }
 
 export function contactBand(vm: ViewModel): string {
@@ -532,7 +736,7 @@ export function clientData(vm: ViewModel): string {
 }
 
 export function storeBody(vm: ViewModel): string {
-  return `${header(vm)}<main id="main">${hero(vm)}${assurance(vm)}${collection(vm)}${cartSection(
+  return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${story(vm)}${cartSection(
     vm
   )}${contactBand(vm)}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
 }
