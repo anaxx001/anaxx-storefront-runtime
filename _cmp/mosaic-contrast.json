@@ -1,0 +1,375 @@
+{
+  "generated": "2026-12-12T16:19:28.116Z",
+  "worst": {
+    "width": 390,
+    "family": "velora",
+    "photo": "white",
+    "label": "Serums & Mists",
+    "textColour": "rgb(253, 250, 245)",
+    "brightestBehind": "rgb(67,64,62)",
+    "contrastOnBrightest": 9.88,
+    "contrastOnDarkest": 20.17
+  },
+  "results": [
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "white",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(49,45,43)",
+      "contrastOnBrightest": 13.09,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "white",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(67,64,62)",
+      "contrastOnBrightest": 9.88,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "white",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(52,49,48)",
+      "contrastOnBrightest": 12.39,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "white",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(49,45,43)",
+      "contrastOnBrightest": 13.09,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "white",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(67,64,62)",
+      "contrastOnBrightest": 9.88,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "white",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(52,49,48)",
+      "contrastOnBrightest": 12.39,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(47,42,37)",
+      "contrastOnBrightest": 13.64,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(64,58,52)",
+      "contrastOnBrightest": 10.77,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(51,45,41)",
+      "contrastOnBrightest": 13.03,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(47,42,37)",
+      "contrastOnBrightest": 13.64,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(64,59,53)",
+      "contrastOnBrightest": 10.64,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(51,45,41)",
+      "contrastOnBrightest": 13.03,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(43,40,38)",
+      "contrastOnBrightest": 14.06,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(58,55,53)",
+      "contrastOnBrightest": 11.35,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(46,43,41)",
+      "contrastOnBrightest": 13.5,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(43,40,38)",
+      "contrastOnBrightest": 14.06,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(58,55,53)",
+      "contrastOnBrightest": 11.35,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 390,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(46,42,41)",
+      "contrastOnBrightest": 13.63,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "white",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(33,29,27)",
+      "contrastOnBrightest": 16.06,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "white",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(33,28,27)",
+      "contrastOnBrightest": 16.18,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "white",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(33,28,27)",
+      "contrastOnBrightest": 16.18,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "white",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,29,27)",
+      "contrastOnBrightest": 16.1,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "white",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,29,27)",
+      "contrastOnBrightest": 16.1,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "white",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,29,27)",
+      "contrastOnBrightest": 16.1,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(31,27,24)",
+      "contrastOnBrightest": 16.42,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(31,27,24)",
+      "contrastOnBrightest": 16.42,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "pastel",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(31,27,24)",
+      "contrastOnBrightest": 16.42,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,27,24)",
+      "contrastOnBrightest": 16.38,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,27,24)",
+      "contrastOnBrightest": 16.38,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "pastel",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(32,27,24)",
+      "contrastOnBrightest": 16.38,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(29,26,24)",
+      "contrastOnBrightest": 16.63,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(29,25,24)",
+      "contrastOnBrightest": 16.75,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "velora",
+      "photo": "grey",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(29,25,24)",
+      "contrastOnBrightest": 16.75,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Scalp Oils",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(30,26,24)",
+      "contrastOnBrightest": 16.58,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Serums & Mists",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(30,26,24)",
+      "contrastOnBrightest": 16.58,
+      "contrastOnDarkest": 20.17
+    },
+    {
+      "width": 1366,
+      "family": "neria",
+      "photo": "grey",
+      "label": "Bundles",
+      "textColour": "rgb(253, 250, 245)",
+      "brightestBehind": "rgb(30,26,24)",
+      "contrastOnBrightest": 16.58,
+      "contrastOnDarkest": 20.17
+    }
+  ]
+}

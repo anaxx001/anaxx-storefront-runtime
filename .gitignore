@@ -17,3 +17,5 @@ proof-price-units.mjs
 .pw-browsers/
 .npm/
 .pki/
+
+.pw/

@@ -587,28 +587,102 @@ export function story(vm: ViewModel): string {
 </section>`;
 }
 
+/**
+ * Closing panel: the demos' treated ordering block.
+ *
+ * Three parts, each with a fallback:
+ *   - the copy column, always present (it is the reason the band exists)
+ *   - the numbered steps, only when the store can be ordered from at all, so a
+ *     store with no WhatsApp number never shows instructions for a dead button
+ *   - the side image, taken from the store's own hero or catalogue photo; with
+ *     no photo at all the panel runs single-column instead of framing an empty
+ *     rectangle.
+ *
+ * Step copy is written from what the runtime actually does (cart on: bag -> one
+ * message; cart off: per-card message), so it is true on every store.
+ */
 export function contactBand(vm: ViewModel): string {
   const url = vm.whatsapp.contactUrl;
-  return `<section class="band" id="contact" aria-labelledby="contact-title">
-  <div class="wrap band__inner">
-    <p class="eyebrow">${esc(vm.name)}</p>
-    <h2 class="band__title" id="contact-title">${
-      url ? 'One message, then it is on its way' : 'This store has no WhatsApp number yet'
-    }</h2>
-    <p class="band__lede">${
-      url
-        ? 'Tap a piece, send the message, and the store replies with delivery and payment details.'
-        : 'Ordering stays off until the store adds a WhatsApp number to its profile.'
-    }</p>
-    ${
-      url
-        ? `<a class="btn btn--solid btn--lg" href="${esc(
+  const shots = vm.products.filter((p) => p.image);
+  const media = vm.hero.image || shots[0]?.image || '';
+  const mediaAlt = vm.hero.image ? vm.hero.imageAlt : shots[0]?.alt || vm.name;
+  const cart = vm.features.cart;
+
+  const steps: Array<[string, string]> = url
+    ? [
+        [
+          'Build the bag',
+          cart
+            ? 'Add every piece you want as you browse. The bag keeps them on this device until you send.'
+            : 'Open the piece you want and use the WhatsApp button on its card.',
+        ],
+        [
+          'Send one message',
+          cart
+            ? 'Checkout turns the bag into a single WhatsApp message: every piece, every price, already written.'
+            : 'WhatsApp opens with that piece and its price already written for you.',
+        ],
+        [
+          'Confirm with the store',
+          `Delivery and payment are agreed in that chat with ${vm.name}. No account, no forms, nothing paid online.`,
+        ],
+      ]
+    : [];
+
+  return `<section class="closing" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="closing__panel${media ? '' : ' closing__panel--flat'}">
+      <div class="closing__copy">
+        <p class="eyebrow closing__eyebrow">Ordering</p>
+        <h2 class="closing__title" id="contact-title">${
+          url ? 'One message, then it is on its way' : 'This store has no WhatsApp number yet'
+        }</h2>
+        <p class="closing__lede">${
+          url
+            ? `Every order goes straight to ${vm.name} as a WhatsApp message. Three steps, no checkout page.`
+            : 'Ordering stays off until the store adds a WhatsApp number to its profile. The catalogue is still open to browse.'
+        }</p>
+        ${
+          steps.length
+            ? `<ol class="steps">${steps
+                .map(
+                  ([title, desc], i) =>
+                    `<li class="steps__i"><span class="steps__n" aria-hidden="true">${
+                      i + 1
+                    }</span><span class="steps__c"><strong>${esc(title)}</strong><span>${esc(
+                      desc
+                    )}</span></span></li>`
+                )
+                .join('')}</ol>`
+            : ''
+        }
+        <div class="closing__actions">
+          ${
             url
-          )}" target="_blank" rel="noopener noreferrer">${waIcon(18)}<span>Message ${esc(
-            vm.name
-          )}</span></a>`
-        : ''
-    }
+              ? `<a class="btn btn--wa btn--lg closing__cta" href="${esc(
+                  url
+                )}" target="_blank" rel="noopener noreferrer">${waIcon(18)}<span>Message ${esc(
+                  vm.name
+                )}</span></a>`
+              : ''
+          }
+          ${
+            vm.counts.products
+              ? `<a class="btn btn--ghost closing__alt" href="#collection">${
+                  url ? 'Keep browsing' : 'Browse the collection'
+                }</a>`
+              : ''
+          }
+        </div>
+      </div>
+      ${
+        media
+          ? `<figure class="closing__media"><img src="${attrUrl(
+              media
+            )}" alt="${esc(mediaAlt)}" width="900" height="1100" loading="lazy" decoding="async"></figure>`
+          : ''
+      }
+    </div>
   </div>
 </section>`;
 }
@@ -645,40 +719,99 @@ export function bands(vm: ViewModel): string {
 </section>`;
 }
 
+/**
+ * Footer: the demos' multi-column band.
+ *
+ * Columns are assembled from what the store actually holds and empty ones are
+ * dropped, so a brand-new store with one category and no socials gets a
+ * two-column foot, not a three-column grid with a hole in it. The legal row
+ * always renders: it carries the year, the currency the prices are in and the
+ * builder credit.
+ */
 export function footer(vm: ViewModel): string {
   const year = new Date().getFullYear();
-  return `<footer class="foot">
-  <div class="wrap foot__inner">
-    <div class="foot__brand">
-      <p class="foot__name">${esc(vm.name)}</p>
-      ${vm.tagline ? `<p class="foot__tag">${esc(vm.tagline)}</p>` : ''}
-    </div>
-    <div class="foot__links">
-    ${
-      vm.socials.length
-        ? `<nav class="foot__social" aria-label="Social">${vm.socials
-            .map(
-              (s) =>
-                `<a class="foot__social-link" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(
-                  s.label
-                )}" title="${esc(s.label)}">${socialIcon(s.key)}</a>`
+  const url = vm.whatsapp.contactUrl;
+  const cats = vm.categories.filter((c) => c.count > 0).slice(0, 4);
+  const pieces = vm.counts.products;
+  const pieceWord = pieces === 1 ? 'piece' : 'pieces';
+
+  const col = (title: string, links: string[]): string =>
+    links.length
+      ? `<div class="foot__col"><p class="foot__h">${esc(title)}</p><ul class="foot__list">${links
+          .map((l) => `<li>${l}</li>`)
+          .join('')}</ul></div>`
+      : '';
+
+  const shop = pieces
+    ? col('Shop', [
+        `<a href="#collection">All ${pieces} ${pieceWord}</a>`,
+        ...(cats.length >= 2
+          ? cats.map(
+              (c) =>
+                `<a href="#collection" data-scroll-cat="${esc(c.category)}">${esc(
+                  c.category
+                )}</a>`
             )
-            .join('')}</nav>`
-        : ''
-    }
-    <nav class="foot__nav" aria-label="Footer">
-      <a href="#collection">Collection</a>
-      <a href="#contact">Contact</a>
-      ${
-        vm.whatsapp.contactUrl
-          ? `<a href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
-          : ''
-      }
-    </nav>
+          : []),
+      ])
+    : '';
+
+  const storeLinks = [
+    pieces ? `<a href="#collection">Collection</a>` : '',
+    vm.categories.length ? `<a href="#categories">Categories</a>` : '',
+    pieces ? `<a href="#story">Our story</a>` : '',
+    `<a href="#main">Back to top</a>`,
+  ].filter(Boolean);
+  const storeCol = col('The store', storeLinks);
+
+  const contactCol = url
+    ? col('Contact', [
+        `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(
+          vm.whatsapp.number || 'WhatsApp'
+        )}</a>`,
+        `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>`,
+        `<span class="foot__note">Replies come from the store itself.</span>`,
+      ])
+    : col('Contact', [`<span class="foot__note">WhatsApp number not added yet.</span>`]);
+
+  const cols = [shop, storeCol, contactCol].filter(Boolean).join('');
+  const socials = vm.socials.length
+    ? `<div class="foot__socialrow"><nav class="foot__social" aria-label="Social">${vm.socials
+        .map(
+          (s) =>
+            `<a class="foot__social-link" href="${esc(
+              s.href
+            )}" target="_blank" rel="noopener noreferrer" aria-label="${esc(
+              s.label
+            )}" title="${esc(s.label)}">${socialIcon(s.key, 18)}</a>`
+        )
+        .join('')}</nav></div>`
+    : '';
+
+  return `<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="foot__mark" href="#main" aria-label="${esc(vm.name)} — top of page">
+          ${logoMark(vm)}
+          <span class="foot__word">${esc(vm.name)}</span>
+        </a>
+        ${vm.tagline ? `<p class="foot__tag">${esc(vm.tagline)}</p>` : ''}
+        ${
+          url
+            ? `<a class="foot__wa" href="${esc(
+                url
+              )}" target="_blank" rel="noopener noreferrer">${waIcon(15)}<span>Order on WhatsApp</span></a>`
+            : ''
+        }
+        ${socials}
+      </div>
+      ${cols ? `<div class="foot__cols">${cols}</div>` : ''}
     </div>
-    <p class="foot__meta">© ${year} ${esc(vm.name)} · Prices in ${esc(
-      vm.currency
-    )} · Storefront by Anaxx Commerce</p>
+    <div class="foot__bottom">
+      <p class="foot__legal">© ${year} ${esc(vm.name)}. All rights reserved.</p>
+      <p class="foot__meta">Prices in ${esc(vm.currency)} · Storefront by Anaxx Commerce</p>
+    </div>
   </div>
 </footer>`;
 }

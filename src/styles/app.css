@@ -2535,7 +2535,18 @@ body {
 .mos__veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(18, 11, 9, 0.74), rgba(18, 11, 9, 0.04) 58%);
+  /* flat wash + gradient that is still ~0.7 alpha where the label sits, so a
+     white product photo cannot wash the label out (see mosaic-contrast.mjs) */
+  background:
+    linear-gradient(
+      0deg,
+      rgba(14, 10, 8, 0.88) 0%,
+      rgba(14, 10, 8, 0.72) 22%,
+      rgba(14, 10, 8, 0.4) 48%,
+      rgba(14, 10, 8, 0.12) 72%,
+      rgba(14, 10, 8, 0) 100%
+    ),
+    linear-gradient(0deg, rgba(14, 10, 8, 0.18), rgba(14, 10, 8, 0.18));
 }
 .mos__body {
   position: absolute;
@@ -2543,6 +2554,26 @@ body {
   display: grid;
   gap: 3px;
   padding: 14px 16px;
+  isolation: isolate;
+}
+/* The scrim scales with the text block, not with the tile: on a short 390px
+   tile the label sits well above the tile's bottom edge, which is exactly where
+   the old tile-wide gradient had faded out. This one is 0.5 alpha at the top of
+   the type and 0.82 under the last line, so a pure white product photo still
+   leaves the label at 6:1 or better (measured by scripts/mosaic-contrast.mts). */
+.mos__body::before {
+  content: '';
+  position: absolute;
+  inset: -46px 0 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgba(14, 10, 8, 0.82) 0%,
+    rgba(14, 10, 8, 0.72) 44%,
+    rgba(14, 10, 8, 0.5) 74%,
+    rgba(14, 10, 8, 0) 100%
+  );
 }
 .mos__label {
   font-family: var(--font-display, inherit);
@@ -2707,5 +2738,357 @@ body {
   }
   .sec-head__side {
     gap: 12px;
+  }
+}
+
+/* ── closing panel (demo grade) ───────────────────────────────────────────
+ * The demos close the page with a treated block, not a strip: a tinted brand
+ * panel, numbered ordering steps, a photo from the store on the right and the
+ * WhatsApp button as the one loud element. Everything here is derived from the
+ * store's tokens, so Velora stays warm and Neria stays green with no per-brand
+ * rule anywhere.
+ */
+.closing {
+  padding-block: var(--section-y);
+}
+.closing__panel {
+  position: relative;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink, #111) 22%, transparent);
+  border-radius: var(--radius, 2px);
+  background:
+    radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--accent, #c5a16b) 26%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--ink, #111) 0%, color-mix(in srgb, var(--ink, #111) 88%, #000) 100%);
+  color: var(--bg, #fff);
+}
+.closing__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: clamp(28px, 6.4vw, 64px) clamp(22px, 5.4vw, 56px);
+}
+.closing__eyebrow {
+  color: var(--bg, #fff);
+  opacity: 0.62;
+}
+.closing__title {
+  margin-top: 0.55rem;
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 5.4vw, 2.85rem);
+  line-height: 1.06;
+  letter-spacing: var(--display-tracking, -0.02em);
+  text-wrap: balance;
+  color: inherit;
+}
+.closing__lede {
+  margin-top: clamp(12px, 1.6vw, 16px);
+  max-width: 46ch;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--bg, #fff);
+  opacity: 0.8;
+}
+.steps {
+  display: grid;
+  gap: 0;
+  margin: clamp(22px, 3vw, 32px) 0 0;
+  padding: clamp(18px, 2.4vw, 24px) 0 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--bg, #fff) 18%, transparent);
+  width: 100%;
+}
+.steps__i {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding-block: 11px;
+}
+.steps__n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--bg, #fff) 38%, transparent);
+  color: var(--bg, #fff);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.steps__c strong {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--bg, #fff);
+}
+.steps__c span {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--bg, #fff);
+  opacity: 0.74;
+  max-width: 44ch;
+}
+.closing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: clamp(22px, 3vw, 30px);
+}
+/* the CTA is the one loud element: store bg on ink, exactly like the demos */
+.closing .btn--wa {
+  --btn-bg: var(--bg, #fff);
+  --btn-fg: var(--ink, #111);
+}
+.closing .btn--ghost {
+  --btn-fg: var(--bg, #fff);
+  --btn-bd: color-mix(in srgb, var(--bg, #fff) 40%, transparent);
+  color: var(--bg, #fff);
+}
+.closing__media {
+  position: relative;
+  margin: 0;
+  min-height: 0;
+  background: color-mix(in srgb, var(--ink, #111) 80%, #000);
+  order: -1;
+}
+.closing__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 16 / 11;
+}
+/* the photo is faded into the panel instead of sitting in a hard rectangle */
+.closing__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--ink, #111) 92%, transparent));
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .closing__panel {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+  .closing__media {
+    order: 0;
+  }
+  .closing__media img {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  .closing__media::after {
+    background: linear-gradient(90deg, var(--ink, #111) 0%, color-mix(in srgb, var(--ink, #111) 46%, transparent) 26%, transparent 62%),
+      linear-gradient(0deg, color-mix(in srgb, var(--ink, #111) 55%, transparent), transparent 46%);
+  }
+  .closing__panel--flat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .closing__panel--flat .closing__copy {
+    padding-inline: clamp(36px, 5vw, 72px);
+  }
+}
+
+/* ── footer (demo grade) ──────────────────────────────────────────────────
+ * Brand block, then as many navigation columns as the store has data for, then
+ * a legal row. Column count is whatever the markup emitted; the grid takes one
+ * to three of them without leaving a hole.
+ */
+.foot {
+  border-top: 1px solid var(--line, #e6e2da);
+  background: color-mix(in srgb, var(--ink, #111) 3.5%, var(--bg, #fff));
+  padding-block: clamp(34px, 5vw, 62px) clamp(20px, 2.6vw, 30px);
+  font-size: 0.8rem;
+  color: var(--ink-soft, #666);
+}
+.foot__top {
+  display: grid;
+  gap: clamp(26px, 4vw, 44px);
+}
+.foot__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 38ch;
+}
+.foot__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink, #111);
+}
+.foot__word {
+  font-family: var(--font-display, serif);
+  font-size: 1.12rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.foot__tag {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--ink-soft, #666);
+}
+.foot__wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink, #111) 22%, transparent);
+  border-radius: 999px;
+  color: var(--ink, #111);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  text-decoration: none;
+}
+.foot__wa:hover,
+.foot__wa:focus-visible {
+  border-color: color-mix(in srgb, var(--ink, #111) 55%, transparent);
+}
+.foot__socialrow {
+  margin-top: 2px;
+}
+.foot__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: clamp(20px, 3vw, 34px);
+}
+.foot__h {
+  margin: 0 0 12px;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink, #111);
+}
+.foot__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.foot__list li {
+  margin: 0;
+}
+.foot__list a,
+.foot__note {
+  display: inline-block;
+  padding-block: 5px;
+  color: color-mix(in srgb, var(--ink, #111) 78%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.foot__list a:hover,
+.foot__list a:focus-visible {
+  color: var(--ink, #111);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.foot__note {
+  color: var(--ink-soft, #666);
+  max-width: 26ch;
+}
+.foot__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-top: clamp(26px, 4vw, 44px);
+  padding-top: clamp(16px, 2vw, 22px);
+  border-top: 1px solid color-mix(in srgb, var(--ink, #111) 12%, transparent);
+}
+.foot__legal,
+.foot__meta {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+.foot__meta {
+  color: var(--ink-soft, #666);
+}
+@media (min-width: 900px) {
+  .foot__top {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+    align-items: start;
+  }
+  .foot__cols {
+    justify-items: start;
+  }
+}
+@media (max-width: 899px) {
+  .foot__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── category mosaic: the label can never wash out ────────────────────────
+ * The old veil was a single soft gradient, so a pale product photo left the
+ * label at about 2.5:1 where the glyphs actually sat. Now the tile carries a
+ * flat wash over the whole image plus a gradient that is still at 0.62 alpha
+ * where the text block begins, so the composite under the label is dark on a
+ * white photo too. Measured by scripts/mosaic-contrast.mjs against a pure white
+ * and a pure grey image (see footer-panel-report.md).
+ */
+.mos__label,
+.mos__meta,
+.mos__go {
+  text-shadow: 0 1px 2px rgba(10, 7, 5, 0.6), 0 2px 12px rgba(10, 7, 5, 0.4);
+}
+.mos__meta {
+  opacity: 0.88;
+}
+
+/* ── desktop rhythm ───────────────────────────────────────────────────────
+ * At 1366 the sections used to drift: the mosaic sat on top of the assurance
+ * strip, the story band was 92px while its neighbours were 104, and the closing
+ * block was 96. One value now drives the vertical rhythm at every width, with
+ * one deliberate variation per brand family.
+ */
+@media (min-width: 1000px) {
+  .assure {
+    padding-block: clamp(20px, 2.2vw, 30px) 0;
+  }
+  .section--cats {
+    padding-top: clamp(30px, 3.4vw, 48px);
+    padding-bottom: var(--section-y);
+  }
+  .story,
+  .band,
+  .closing,
+  .foot {
+    padding-block-start: var(--section-y);
+  }
+  .story {
+    padding-block: var(--section-y);
+  }
+  .closing {
+    padding-block: var(--section-y);
+  }
+  .foot {
+    padding-block: clamp(48px, 4.6vw, 72px) clamp(24px, 2.6vw, 34px);
+  }
+  .section {
+    padding-block: var(--section-y);
   }
 }
