@@ -3,6 +3,7 @@ import { themeStyleAttr, type StoreTheme } from '../lib/theme';
 import type { ViewModel } from '../lib/view-model';
 import { BASE_DOMAINS } from '../config/runtime';
 import { CRITICAL_CSS } from './critical-css.generated';
+import { CLIENT_SCRIPT } from './asset-manifest.generated';
 
 /* Injected at build time (scripts/build.mjs) so the first paint needs no CSS
    request. The full sheet then loads async and takes over. */
@@ -59,7 +60,7 @@ ${og}
 <meta name="twitter:description" content="${esc(o.seo.description)}">
 <link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
 <style>${CRITICAL_CSS}</style>
-<script defer src="/assets/app.js"></script>
+<script defer src="${CLIENT_SCRIPT}"></script>
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
