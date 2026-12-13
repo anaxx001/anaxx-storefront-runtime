@@ -1,0 +1,996 @@
+{
+  "pages": [
+    {
+      "label": "velora growth 390",
+      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "viewport": "390x844",
+      "cls": 0.0003,
+      "errors": [],
+      "cards": [
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "\"\"",
+        "w": "4px",
+        "h": "4px",
+        "bg": "color(srgb 0.806667 0.686667 0.506667)",
+        "radius": "50%",
+        "bottom": "3px",
+        "height": "48px"
+      },
+      "cardBackdrop": "color(srgb 0.980392 0.964706 0.941176 / 0.93)",
+      "cardBorder": "color(srgb 0.772549 0.631373 0.419608 / 0.26)",
+      "cardShadow": "color(srgb 0.160784 0.109804 0.105882 / 0.62) 0px 30px 64px -40px, color(srgb 0.160784 0.109804 0.105882 / 0.3) 0px 2px 10px -7px",
+      "cardBlur": "blur(14px) saturate(1.04)",
+      "heroType": {
+        "color": "#faf6f0",
+        "stage": "#faf6f0",
+        "ratio": 1
+      },
+      "heroLine2": {
+        "backgroundImage": "linear-gradient(96deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.8",
+        "size": "62% 2px"
+      },
+      "heroEyebrow": {
+        "before": "rgba(0, 0, 0, 0)",
+        "width": "34px"
+      },
+      "closing": {
+        "height": "3px",
+        "image": "linear-gradient(102deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.812784 0.6"
+      },
+      "overflow": 0,
+      "tier": "growth",
+      "sectionY": "clamp(66px, 9.2vw, 120px)"
+    },
+    {
+      "label": "velora growth 1366",
+      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "viewport": "1366x900",
+      "cls": 0.007,
+      "errors": [],
+      "cards": [
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "\"\"",
+        "w": "4px",
+        "h": "4px",
+        "bg": "color(srgb 0.806667 0.686667 0.506667)",
+        "radius": "50%",
+        "bottom": "3px",
+        "height": "auto"
+      },
+      "cardBackdrop": "color(srgb 0.980392 0.964706 0.941176 / 0.93)",
+      "cardBorder": "color(srgb 0.772549 0.631373 0.419608 / 0.26)",
+      "cardShadow": "color(srgb 0.160784 0.109804 0.105882 / 0.62) 0px 30px 64px -40px, color(srgb 0.160784 0.109804 0.105882 / 0.3) 0px 2px 10px -7px",
+      "cardBlur": "blur(14px) saturate(1.04)",
+      "heroType": {
+        "color": "#faf6f0",
+        "stage": "#faf6f0",
+        "ratio": 1
+      },
+      "heroLine2": {
+        "backgroundImage": "linear-gradient(96deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.8",
+        "size": "62% 2px"
+      },
+      "heroEyebrow": {
+        "before": "rgba(0, 0, 0, 0)",
+        "width": "34px"
+      },
+      "closing": {
+        "height": "3px",
+        "image": "linear-gradient(102deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.812784 0.6"
+      },
+      "overflow": 0,
+      "tier": "growth",
+      "sectionY": "clamp(66px, 9.2vw, 120px)"
+    },
+    {
+      "label": "neria starter 390",
+      "url": "http://127.0.0.1:8788/s/neria-skin-starter",
+      "viewport": "390x844",
+      "cls": 0.168,
+      "errors": [],
+      "cards": [
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "none",
+        "w": "auto",
+        "h": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "bottom": "auto",
+        "height": "48px"
+      },
+      "cardBackdrop": "rgba(0, 0, 0, 0)",
+      "cardBorder": "rgb(25, 61, 50)",
+      "cardShadow": "none",
+      "cardBlur": "none",
+      "closing": {
+        "height": "auto",
+        "image": "none"
+      },
+      "overflow": 0,
+      "tier": null,
+      "sectionY": "clamp(56px, 8vw, 104px)"
+    },
+    {
+      "label": "neria starter 1366",
+      "url": "http://127.0.0.1:8788/s/neria-skin-starter",
+      "viewport": "1366x900",
+      "cls": 0.0857,
+      "errors": [],
+      "cards": [
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "none",
+        "w": "auto",
+        "h": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "bottom": "auto",
+        "height": "auto"
+      },
+      "cardBackdrop": "rgba(0, 0, 0, 0)",
+      "cardBorder": "rgb(25, 61, 50)",
+      "cardShadow": "none",
+      "cardBlur": "none",
+      "closing": {
+        "height": "auto",
+        "image": "none"
+      },
+      "overflow": 0,
+      "tier": null,
+      "sectionY": "clamp(56px, 8vw, 104px)"
+    },
+    {
+      "label": "velora-hair-growth growth",
+      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "viewport": "390x844",
+      "cards": [
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        },
+        {
+          "bg": "#faf6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 5.75
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 15.28
+            }
+          ],
+          "min": 5.75
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "\"\"",
+        "w": "4px",
+        "h": "4px",
+        "bg": "color(srgb 0.806667 0.686667 0.506667)",
+        "radius": "50%",
+        "bottom": "3px",
+        "height": "48px"
+      },
+      "cardBackdrop": "color(srgb 0.980392 0.964706 0.941176 / 0.93)",
+      "cardBorder": "color(srgb 0.772549 0.631373 0.419608 / 0.26)",
+      "cardShadow": "color(srgb 0.160784 0.109804 0.105882 / 0.62) 0px 30px 64px -40px, color(srgb 0.160784 0.109804 0.105882 / 0.3) 0px 2px 10px -7px",
+      "cardBlur": "blur(14px) saturate(1.04)",
+      "heroType": {
+        "color": "#faf6f0",
+        "stage": "#faf6f0",
+        "ratio": 1
+      },
+      "heroLine2": {
+        "backgroundImage": "linear-gradient(96deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.8",
+        "size": "62% 2px"
+      },
+      "heroEyebrow": {
+        "before": "rgba(0, 0, 0, 0)",
+        "width": "34px"
+      },
+      "closing": {
+        "height": "3px",
+        "image": "linear-gradient(102deg, color(srgb 0.812784 0.673098 0.459843) 0%, color(srgb 0.812784 0.6"
+      },
+      "overflow": 0,
+      "tier": "growth",
+      "sectionY": "clamp(66px, 9.2vw, 120px)"
+    },
+    {
+      "label": "neria-skin growth",
+      "url": "http://127.0.0.1:8788/s/neria-skin",
+      "viewport": "390x844",
+      "cards": [
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        },
+        {
+          "bg": "#f8f6f0",
+          "rows": [
+            {
+              "sel": "card__name",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            },
+            {
+              "sel": "card__cat",
+              "color": "#NaNNaNNaN",
+              "ratio": 4.79
+            },
+            {
+              "sel": "card__now",
+              "color": "#NaNNaNNaN",
+              "ratio": 11.07
+            }
+          ],
+          "min": 4.79
+        }
+      ],
+      "chrome": {},
+      "tabs": {
+        "content": "\"\"",
+        "w": "4px",
+        "h": "4px",
+        "bg": "color(srgb 0.806667 0.726667 0.556667)",
+        "radius": "50%",
+        "bottom": "3px",
+        "height": "48px"
+      },
+      "cardBackdrop": "color(srgb 0.972549 0.964706 0.941176 / 0.93)",
+      "cardBorder": "color(srgb 0.772549 0.678431 0.478431 / 0.26)",
+      "cardShadow": "color(srgb 0.0980392 0.239216 0.196078 / 0.62) 0px 30px 64px -40px, color(srgb 0.0980392 0.239216 0.196078 / 0.3) 0px 2px 10px -7px",
+      "cardBlur": "blur(14px) saturate(1.04)",
+      "closing": {
+        "height": "3px",
+        "image": "linear-gradient(102deg, color(srgb 0.812784 0.702275 0.496314) 0%, color(srgb 0.812784 0.7"
+      },
+      "overflow": 0,
+      "tier": "growth",
+      "sectionY": "clamp(66px, 9.2vw, 120px)"
+    },
+    {
+      "label": "neria-skin-growth growth",
+      "url": "http://127.0.0.1:8788/s/neria-skin-growth",
+      "viewport": "390x844",
+      "cards": [],
+      "chrome": {},
+      "tabs": {},
+      "cardBackdrop": null,
+      "cardBorder": null,
+      "cardShadow": null,
+      "cardBlur": "none",
+      "overflow": 0,
+      "tier": null,
+      "sectionY": "clamp(44px,6vw,84px)"
+    }
+  ],
+  "reducedMotion": {
+    "before": "none",
+    "after": "none",
+    "same": true
+  },
+  "touch": []
+}

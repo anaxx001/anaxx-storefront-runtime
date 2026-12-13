@@ -2157,6 +2157,16 @@ html:not(.js) .toolbar__search {
 .cartbtn:hover {
   background: color-mix(in srgb, var(--ink, #111) 6%, transparent);
 }
+.cartbtn:hover {
+  background: color-mix(in srgb, var(--ink, #111) 6%, transparent);
+}
+/* icon, not the word: keeps the pill compact and the label for screen readers */
+.cartbtn__ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .cartbtn__n {
   min-width: 20px;
   height: 20px;
@@ -3484,4 +3494,184 @@ body {
   opacity: 1;
   transform: none;
   transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+}
+
+/* ══ growth luxury, layer 2: the dark stage ════════════════════════════════
+ * After the first layer shipped the owner said it was still too quiet, and
+ * pointed at his own marketing site: dark navy stage, glass panels, a hairline
+ * warm edge, one line of the headline carrying a warm underline. This is that
+ * layer, and it is still growth only: every rule below sits behind
+ * [data-tier='growth'], and a starter document never matches any of them.
+ * Warmth is the store's own accent pulled a few degrees toward gold, so no new
+ * hue enters the palette and nothing here can drift cool.
+ * ---------------------------------------------------------------------- */
+
+[data-tier='growth'] {
+  /* the one rhythm knob: growth pages breathe wider than starter pages */
+  --section-y: clamp(66px, 9.2vw, 120px);
+  /* accent pulled toward warm gold, and its hairline at ~25% for borders */
+  --lux-warm: color-mix(in srgb, var(--accent, #c5a16b) 62%, #e0bd86);
+  --lux-hair: color-mix(in srgb, var(--accent, #c5a16b) 26%, transparent);
+  /* card base: opaque enough that text always has a solid floor to sit on,
+   * glass only as the last few percent so busy photos behind cannot bleed in */
+  --lux-glass: color-mix(in srgb, var(--bg, #ffffff) 93%, transparent);
+  --lux-shadow: 0 30px 64px -40px color-mix(in srgb, var(--ink, #111) 62%, transparent),
+    0 2px 10px -7px color-mix(in srgb, var(--ink, #111) 30%, transparent);
+  --lux-stage: linear-gradient(170deg,
+    color-mix(in srgb, var(--ink, #111) 88%, #0b0f16) 0%,
+    color-mix(in srgb, var(--ink, #111) 48%, #06080d) 54%,
+    #05070b 100%);
+}
+
+/* (1) the stage: a deep-ink wash toward near-black, hero photo bled into it,
+ *     a warm bloom in one corner. Text on it is --hero-ink, which is already
+ *     contrast-hardened in theme.ts and only gains contrast here. */
+[data-tier='growth'] .hero--bleed {
+  background:
+    radial-gradient(132% 100% at 84% -8%, color-mix(in srgb, var(--lux-warm) 20%, transparent), transparent 56%),
+    var(--lux-stage);
+}
+[data-tier='growth'] .hero--bleed .hero__media {
+  -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.66) 0%, rgb(0 0 0 / 0.34) 44%, rgb(0 0 0 / 0) 88%);
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.66) 0%, rgb(0 0 0 / 0.34) 44%, rgb(0 0 0 / 0) 88%);
+}
+[data-tier='growth'] .hero--bleed .hero__media img {
+  opacity: 0.42;
+  filter: saturate(0.88) contrast(1.04);
+}
+[data-tier='growth'] .hero--bleed .hero__scrim {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ink, #111) 54%, transparent) 0%,
+    color-mix(in srgb, var(--ink, #111) 46%, transparent) 32%,
+    color-mix(in srgb, var(--ink, #111) 76%, transparent) 68%,
+    color-mix(in srgb, var(--ink, #111) 94%, #05070b) 100%);
+}
+/* the eyebrow gets a warm rule, the second line of the headline a warm
+ * underline that fades out; both are pure CSS, no markup, no reflow */
+[data-tier='growth'] .hero--bleed .hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 0.26em;
+}
+[data-tier='growth'] .hero--bleed .hero__eyebrow::before {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lux-warm), color-mix(in srgb, var(--lux-warm) 22%, transparent));
+}
+[data-tier='growth'] .hero--bleed .hero__line-2 {
+  padding-bottom: 10px;
+  background-image: linear-gradient(96deg,
+    var(--lux-warm) 0%,
+    color-mix(in srgb, var(--lux-warm) 62%, transparent) 56%,
+    transparent 92%);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% + 1px);
+  background-size: 62% 2px;
+}
+
+/* (2) glass cards: frosted panel, hairline warm edge, deep soft shadow. The
+ *     lift and the glow ring are motion, so reduced motion keeps the panel and
+ *     drops the movement. */
+[data-tier='growth'] .card {
+  position: relative;
+  padding: 8px 8px 14px;
+  border: 1px solid var(--lux-hair);
+  border-radius: calc(var(--radius, 8px) + 4px);
+  background:
+    linear-gradient(156deg, color-mix(in srgb, var(--lux-warm) 7%, transparent), transparent 46%),
+    var(--lux-glass);
+  box-shadow: var(--lux-shadow);
+  backdrop-filter: blur(14px) saturate(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.04);
+  transition:
+    transform 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    border-color 300ms var(--ease-out);
+}
+[data-tier='growth'] .card__media {
+  border-radius: calc(var(--radius, 8px) + 1px);
+}
+[data-tier='growth'] .card:hover,
+[data-tier='growth'] .card:focus-within {
+  border-color: color-mix(in srgb, var(--accent, #c5a16b) 54%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--lux-warm) 46%, transparent),
+    0 0 30px -6px color-mix(in srgb, var(--lux-warm) 36%, transparent),
+    0 38px 76px -40px color-mix(in srgb, var(--ink, #111) 68%, transparent);
+}
+
+/* (3) the active tab grows an accent dot, coloured by the label's own colour
+ *     so the WhatsApp tab keeps its own mark instead of picking up the accent */
+[data-tier='growth'] .tab__i {
+  padding-bottom: 9px;
+}
+[data-tier='growth'] .tab__i.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* (4) details: price in the display face, chips frosted to match the cards,
+ *     and the closing panel with a diagonal warm edge over a deeper wash */
+[data-tier='growth'] .card__now {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.94rem;
+  font-weight: inherit;
+  letter-spacing: 0.004em;
+}
+[data-tier='growth'] .chip {
+  border-color: var(--lux-hair);
+  background: color-mix(in srgb, var(--bg, #ffffff) 91%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 220ms var(--ease-out), background 220ms linear;
+}
+[data-tier='growth'] .chip.is-on {
+  border-color: color-mix(in srgb, var(--lux-warm) 64%, transparent);
+  background: color-mix(in srgb, var(--ink, #111) 96%, transparent);
+  color: var(--bg, #ffffff);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lux-warm) 26%, transparent);
+}
+[data-tier='growth'] .closing__panel {
+  background:
+    radial-gradient(120% 96% at 6% -14%, color-mix(in srgb, var(--lux-warm) 38%, transparent), transparent 58%),
+    linear-gradient(152deg, color-mix(in srgb, var(--ink, #111) 76%, #0a0e15) 0%, #06080d 100%);
+}
+[data-tier='growth'] .closing__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(102deg,
+    var(--lux-warm) 0%,
+    color-mix(in srgb, var(--lux-warm) 54%, transparent) 40%,
+    transparent 80%);
+}
+
+/* Reduced motion, last word. This block has to sit after the luxury layer or
+ * the hover lift wins the cascade and a phone with "reduce motion" set still
+ * gets the card jumping. The static glass styling stays; only movement stops.
+ * The tab bar's freeze is repeated here for the same reason: this is the block
+ * that gets the final say, and the earlier one never wins against the layer. */
+@media (prefers-reduced-motion: reduce) {
+  .tabbar {
+    transition: none;
+  }
+  [data-tier='growth'] .card,
+  [data-tier='growth'] .card:hover,
+  [data-tier='growth'] .card:focus-within {
+    transform: none;
+    transition: none;
+  }
 }

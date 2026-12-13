@@ -133,6 +133,14 @@ function tabIcon(kind: 'shop' | 'cats' | 'cart'): string {
   return `<svg class="tab__svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${st}><path d="M4 6h2l2.2 9.2a2 2 0 0 0 1.95 1.55h6.9a2 2 0 0 0 1.94-1.5L21 8H6.6"/><circle cx="10" cy="20" r="1.1"/><circle cx="17.5" cy="20" r="1.1"/></svg>`;
 }
 
+/* The header cart is an icon, not the word "Cart": the owner's rule is icons
+ * over words everywhere. Same stroked cart as the tab bar, currentColor, no
+ * icon font and no request, and the word survives for screen readers only.
+ * The count badge is untouched and the button keeps its 44px touch height. */
+function cartGlyph(size = 18): string {
+  return `<svg class="cartbtn__ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h2l2.2 9.2a2 2 0 0 0 1.95 1.55h6.9a2 2 0 0 0 1.94-1.5L21 8H6.6"/><circle cx="10" cy="20" r="1.1"/><circle cx="17.5" cy="20" r="1.1"/></svg>`;
+}
+
 export function header(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   return `<header class="head">
@@ -151,7 +159,7 @@ export function header(vm: ViewModel): string {
     </button>
     ${
       vm.features.cart
-        ? `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart"><span>Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
+        ? `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart" title="Cart">${cartGlyph(18)}<span class="sr-only">Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
         : ''
     }
     ${

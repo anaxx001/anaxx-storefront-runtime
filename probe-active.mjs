@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const BASE = 'https://anaxx-storefront-preview.pages.dev';
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const p = await ctx.newPage();
+await p.goto(`${BASE}/s/velora-hair-growth`, { waitUntil: 'load' });
+await p.waitForTimeout(1200);
+const state = () => p.evaluate(() => [...document.querySelectorAll('#tabbar .tab__i')].filter(t=>t.classList.contains('is-active')).map(t=>({l:t.querySelector('span:not(.tab__n)')?.textContent, c:getComputedStyle(t).color})));
+const top = await state();
+await p.screenshot({ path: 'shots/pill-growth-390-top.png' });
+await p.evaluate(() => window.scrollTo(0, 400));
+await p.waitForTimeout(700);
+const mid = await state();
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.waitForTimeout(900);
+const back = await state();
+console.log(JSON.stringify({ top, mid, back }, null, 1));
+await b.close();

@@ -1,0 +1,62 @@
+{
+  "shots": [
+    {
+      "name": "starter-before",
+      "w": 390,
+      "path": "shots/lux2-starter-before-390.png",
+      "errors": []
+    },
+    {
+      "name": "starter-before",
+      "w": 1366,
+      "path": "shots/lux2-starter-before-1366.png",
+      "errors": []
+    },
+    {
+      "name": "starter-after",
+      "w": 390,
+      "path": "shots/lux2-starter-after-390.png",
+      "errors": []
+    },
+    {
+      "name": "starter-after",
+      "w": 1366,
+      "path": "shots/lux2-starter-after-1366.png",
+      "errors": []
+    },
+    {
+      "name": "growth-before",
+      "w": 390,
+      "path": "shots/lux2-growth-before-390.png",
+      "errors": []
+    },
+    {
+      "name": "growth-before",
+      "w": 1366,
+      "path": "shots/lux2-growth-before-1366.png",
+      "errors": []
+    },
+    {
+      "name": "growth-after",
+      "w": 390,
+      "path": "shots/lux2-growth-after-390.png",
+      "errors": []
+    },
+    {
+      "name": "growth-after",
+      "w": 1366,
+      "path": "shots/lux2-growth-after-1366.png",
+      "errors": []
+    }
+  ],
+  "cls": {
+    "starter-before-390": 0.1683,
+    "starter-before-1366": 0.0015,
+    "starter-after-390": 0.168,
+    "starter-after-1366": 0.0857,
+    "growth-before-390": 0.0003,
+    "growth-before-1366": 0.0376,
+    "growth-after-390": 0.0003,
+    "growth-after-1366": 0.0376
+  }
+}
