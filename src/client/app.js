@@ -799,6 +799,16 @@ function tabbarActive() {
       { threshold: [0.15, 0.4, 0.75], rootMargin: '-15% 0px -35% 0px' }
     );
     for (const t of targets) io.observe(t.node);
+    // At the very top of a store the hero sits above the first anchor, so
+    // nothing is inside the observation band and the pill would read as
+    // all-inactive the moment the page loads. Land on the first in-page
+    // destination instead; the observer takes over once a section enters.
+    const topTab = targets[0].el.getAttribute('data-tab') || '';
+    const onTop = () => {
+      if (window.scrollY < 40) apply(topTab);
+    };
+    window.addEventListener('scroll', onTop, { passive: true });
+    onTop();
     return;
   }
 
