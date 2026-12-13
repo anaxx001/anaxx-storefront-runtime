@@ -83,6 +83,56 @@ function logoMark(vm: ViewModel): string {
   return `<span class="brand__mark" aria-hidden="true">${esc(storeInitials(vm.name))}</span>`;
 }
 
+
+// floating mobile bottom nav: thumb-sized destinations pinned to the bottom of
+// the phone screen, rendered under 860px only. Server-rendered so it exists
+// before JS, and every item is a real link or a real button, so there are no
+// dead controls. It carries only what the store actually has (categories,
+// cart, a WhatsApp number) and steps out of the way when the buy bar or the
+// menu is up.
+export function tabbar(vm: ViewModel): string {
+  const contact = vm.whatsapp.contactUrl;
+  const items: string[] = [];
+  items.push(
+    `<a class="tab__i" href="#collection" data-tab="collection">${tabIcon('shop')}<span>Shop</span></a>`
+  );
+  if (vm.categories.length) {
+    items.push(
+      `<a class="tab__i" href="#categories" data-tab="categories">${tabIcon('cats')}<span>Categories</span></a>`
+    );
+  }
+  if (vm.features.cart) {
+    items.push(
+      `<button class="tab__i" type="button" data-cart-open aria-controls="cart" aria-label="Open cart">${tabIcon(
+        'cart'
+      )}<span>Cart</span><span class="tab__n" data-cart-count hidden>0</span></button>`
+    );
+  }
+  if (contact) {
+    items.push(
+      `<a class="tab__i tab__i--wa" href="${esc(
+        contact
+      )}" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">${waIcon(
+        20
+      )}<span>WhatsApp</span></a>`
+    );
+  }
+  if (items.length < 2) return '';
+  return `<nav class="tabbar" id="tabbar" aria-label="Store quick actions">${items.join('')}</nav>`;
+}
+
+function tabIcon(kind: 'shop' | 'cats' | 'cart'): string {
+  const st =
+    'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  if (kind === 'shop') {
+    return `<svg class="tab__svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${st}><path d="M6 8h12l-1 11H7L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`;
+  }
+  if (kind === 'cats') {
+    return `<svg class="tab__svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${st}><rect x="4" y="4" width="7" height="7" rx="1.4"/><rect x="13" y="4" width="7" height="7" rx="1.4"/><rect x="4" y="13" width="7" height="7" rx="1.4"/><rect x="13" y="13" width="7" height="7" rx="1.4"/></svg>`;
+  }
+  return `<svg class="tab__svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${st}><path d="M4 6h2l2.2 9.2a2 2 0 0 0 1.95 1.55h6.9a2 2 0 0 0 1.94-1.5L21 8H6.6"/><circle cx="10" cy="20" r="1.1"/><circle cx="17.5" cy="20" r="1.1"/></svg>`;
+}
+
 export function header(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   return `<header class="head">
@@ -134,7 +184,7 @@ ${
       : ''
   }
 </div>`
-}`;
+}${tabbar(vm)}`;
 }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */

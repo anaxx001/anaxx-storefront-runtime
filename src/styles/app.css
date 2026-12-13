@@ -3160,3 +3160,113 @@ body {
 :where(#collection, #categories, #story, #contact, #faq, .hero) {
   scroll-margin-top: calc(var(--head-total, 62px) + 16px);
 }
+
+/* floating mobile bottom nav **************************************************************
+   Four thumb destinations that ride the bottom of a phone screen. Hidden at
+   860px and up, where the header nav already carries them. It sits under the
+   sticky buy bar and the toast in z-order and slides away when either is up,
+   so the two bars never stack on top of each other.
+   ************************************************************************* */
+.tabbar {
+  display: none;
+}
+@media (max-width: 859px) {
+  .tabbar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--bg, #fff) 94%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-top: 1px solid var(--line, #e2ddd4);
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--ink, #111) 10%, transparent);
+    transform: translateY(0);
+    transition: transform 200ms var(--ease-out, ease);
+  }
+  body.nav-open .tabbar,
+  body.has-pdbuy .tabbar,
+  body.cart-open .tabbar {
+    transform: translateY(120%);
+  }
+  body {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.tab__i {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink, #111);
+  font: inherit;
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-family='neria'] .tab__i {
+  border-radius: 3px;
+}
+.tab__svg {
+  display: block;
+  opacity: 0.82;
+}
+.tab__i span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab__i--wa {
+  color: var(--wa, #128C4B);
+}
+.tab__i--wa .tab__svg {
+  opacity: 1;
+}
+.tab__i.is-active {
+  color: var(--accent-deep, var(--ink, #111));
+  background: color-mix(in srgb, var(--accent, #c9a227) 12%, transparent);
+}
+.tab__i.is-active .tab__svg {
+  opacity: 1;
+}
+.tab__n {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  margin-left: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-deep, #7a5a2e);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tab__i:focus-visible {
+  outline: 2px solid var(--accent-deep, #7a5a2e);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar {
+    transition: none;
+  }
+}

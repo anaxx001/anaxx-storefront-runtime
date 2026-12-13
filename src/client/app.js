@@ -751,12 +751,80 @@ function menu() {
 }
 
 /* ── boot ─────────────────────────────────────────────────────────────── */
+
+// floating bottom nav: mark the destination the reader is actually looking at.
+// Only the in-page anchors can be active; Cart and WhatsApp are actions.
+function tabbarActive() {
+  const bar = doc.getElementById('tabbar');
+  if (!bar) return;
+  const items = Array.from(bar.querySelectorAll('[data-tab]'));
+  if (!items.length) return;
+  const targets = items
+    .map((el) => {
+      const id = el.getAttribute('data-tab');
+      const node = id ? doc.getElementById(id) : null;
+      return node ? { el, node } : null;
+    })
+    .filter(Boolean);
+  if (!targets.length) return;
+
+  let current = '';
+  const apply = (id) => {
+    if (id === current) return;
+    current = id;
+    for (const t of targets) {
+      const mine = t.el.getAttribute('data-tab') === id;
+      t.el.classList.toggle('is-active', mine);
+      if (mine) t.el.setAttribute('aria-current', 'true');
+      else t.el.removeAttribute('aria-current');
+    }
+  };
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const seen = new Map();
+    const io = new window.IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) seen.set(entry.target.id, entry);
+        let best = '';
+        let bestRatio = 0;
+        for (const entry of seen.values()) {
+          if (!entry.isIntersecting) continue;
+          if (entry.intersectionRatio > bestRatio) {
+            bestRatio = entry.intersectionRatio;
+            best = entry.target.id;
+          }
+        }
+        if (best) apply(best);
+      },
+      { threshold: [0.15, 0.4, 0.75], rootMargin: '-15% 0px -35% 0px' }
+    );
+    for (const t of targets) io.observe(t.node);
+    return;
+  }
+
+  const onScroll = () => {
+    let best = '';
+    let top = Infinity;
+    for (const t of targets) {
+      const box = t.node.getBoundingClientRect();
+      if (box.top <= 120 && box.top < top) {
+        top = box.top;
+        best = t.el.getAttribute('data-tab') || '';
+      }
+    }
+    if (best) apply(best);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
 function boot() {
   watchImages();
   growth();
   cart();
   pdbuy();
   menu();
+  tabbarActive();
   retry();
 }
 
