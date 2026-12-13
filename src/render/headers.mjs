@@ -8,16 +8,23 @@
 // concatenated with immutable winning. So: no wildcard over the bundle folder.
 // Every immutable rule names one content-addressed file; the unhashed alias is
 // the only thing served must-revalidate.
-export const headersFor = ({ clientFile }) => `/assets/app.js
+export const headersFor = ({ clientFile, cssFile = null }) => `/assets/app.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/${clientFile}
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/app.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+${
+  cssFile
+    ? `/assets/${cssFile}
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/fonts/*
+`
+    : ''
+}/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
 /robots.txt

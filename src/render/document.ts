@@ -50,7 +50,7 @@ export const DEMO_BADGE_CSS = `.demobadge{position:fixed;left:calc(12px + env(sa
 .demobadge__dot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:currentColor;opacity:.75}
 .demobadge__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .demobadge__sep{opacity:.6;padding:0 1px}
-@media (max-width:859px){.demobadge{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:859px){.demobadge{bottom:calc(82px + env(safe-area-inset-bottom,0px))}}
 body.nav-open .demobadge,body.cart-open .demobadge{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 body.has-pdbuy .demobadge{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 @media (max-width:380px){.demobadge{font-size:.53rem;padding:3px 8px;gap:5px;max-width:66vw}}
@@ -77,6 +77,15 @@ export function documentShell(o: DocumentOptions): string {
   // The tier rides on <html> so every growth-only rule can be scoped to
   // [data-tier='growth'] in one place, and a starter document carries no
   // extra hook at all (its markup and paint stay exactly as they were).
+  //
+  // The stylesheet rides inline in this document, not as a <link>. That is a
+  // deliberate cache decision: the sheet is ~86 KB, it ships in the same
+  // response as the markup that needs it (no extra round trip before first
+  // paint), and it can never be pinned by a device, because the response that
+  // carries it is `max-age=0` and revalidates on every visit. The old
+  // /assets/app.css is kept only as a clone-and-inspect file; it is served
+  // must-revalidate, and the cacheable copy is content-addressed
+  // (CRITICAL_CSS_FILE in the generated asset manifest).
   const tierAttr = o.tier === 'growth' ? ' data-tier="growth"' : '';
   return `<!doctype html>
 <html lang="en"${style}${tierAttr}>

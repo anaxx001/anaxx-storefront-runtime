@@ -151,6 +151,30 @@ describe('the floating bottom nav renders only real destinations', () => {
 
 describe('the bar cannot cover the end of the page', () => {
   const css = readFileSync(root('src/styles/app.css'), 'utf8');
+  const feature = () => css.slice(css.indexOf('floating mobile bottom nav'));
+  const phoneBlock = () => {
+    const mine = feature();
+    const at = mine.indexOf('@media (max-width: 859px)');
+    const body = mine.slice(at, mine.indexOf('  body {', at));
+    return body.slice(body.indexOf('{'));
+  };
+
+  it('is a floating pill, inset from the screen edges', () => {
+    const block = phoneBlock();
+    expect(block).toMatch(/border-radius:\s*999px/);
+    expect(block).toMatch(/left:\s*12px/);
+    expect(block).toMatch(/right:\s*12px/);
+    expect(block).toMatch(/bottom:\s*calc\(10px \+ env\(safe-area-inset-bottom/);
+    expect(block).toMatch(/margin-inline:\s*auto/);
+    expect(block).toMatch(/max-width:\s*min\(560px, calc\(100% - 24px\)\)/);
+    // the capsule is the store's ink, near-opaque, with a soft drop shadow
+    expect(block).toMatch(/background:\s*color-mix\(in srgb, var\(--ink/);
+    expect(block).toMatch(/backdrop-filter:/);
+    expect(block).toMatch(/box-shadow:\s*0 8px 30px rgba\(0, 0, 0, 0\.35\)/);
+    // no edge-to-edge furniture left over: the old bar had a top hairline and
+    // sat flush at left/right 0
+    expect(block).not.toMatch(/left:\s*0;/);
+  });
 
   it('is hidden at 860px and up, where the header nav carries the links', () => {
     expect(css).toMatch(/\.tabbar\s*\{\s*display:\s*none;/);
@@ -158,19 +182,36 @@ describe('the bar cannot cover the end of the page', () => {
     expect(phone).toMatch(/\.tabbar\s*\{\s*display:\s*grid/);
   });
 
-  it('reserves its height on the body so the footer stays tappable', () => {
+  it('reserves the capsule height plus its inset on the body', () => {
     // slice from this feature's own block, not the first 859px media query in
     // the file, which belongs to the header
-    const mine = css.slice(css.indexOf('floating mobile bottom nav'));
+    const mine = feature();
     const bodyRule = mine.slice(mine.indexOf('  body {'));
     const block = bodyRule.slice(0, bodyRule.indexOf('}'));
-    expect(block).toMatch(/padding-bottom:\s*calc\(60px \+ env\(safe-area-inset-bottom/);
+    // 48px tab + 10px capsule padding + the 10px bottom inset, plus air
+    expect(block).toMatch(/padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom/);
+  });
+
+  it('marks the active tab with the accent colour, not a filled block', () => {
+    const mine = feature();
+    const active = mine.slice(mine.indexOf('.tab__i.is-active {'));
+    const block = active.slice(0, active.indexOf('}'));
+    expect(block).toMatch(/color:\s*color-mix\(in srgb, var\(--accent/);
+    expect(block).toMatch(/background:\s*transparent/);
+    // labels are contrast-on-ink, because the capsule is the store's ink
+    expect(mine).toMatch(/\.tab__i \{[\s\S]*?color:\s*var\(--bg/);
+  });
+
+  it('keeps the WhatsApp tab its own green', () => {
+    expect(css).toMatch(/\.tab__i--wa \{\s*color:\s*var\(--wa/);
   });
 
   it('steps out of the way for the menu and the sticky buy bar', () => {
     expect(css).toMatch(/body\.nav-open \.tabbar/);
     expect(css).toMatch(/body\.has-pdbuy \.tabbar/);
-    expect(css).toMatch(/translateY\(120%\)/);
+    expect(css).toMatch(/translateY\(calc\(100% \+ 24px\)\)/);
+    // and it is out of the hit-test tree while it is off screen
+    expect(css).toMatch(/pointer-events:\s*none/);
   });
 
   it('honours reduced motion', () => {

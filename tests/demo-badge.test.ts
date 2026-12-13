@@ -265,16 +265,17 @@ describe('demo disclosure: fixed, reachable, and out of the way', () => {
     const mobile = DEMO_BADGE_CSS.indexOf('@media (max-width:859px)');
     expect(mobile).toBeGreaterThan(-1);
     const rule = DEMO_BADGE_CSS.slice(mobile, DEMO_BADGE_CSS.indexOf('}', mobile)).replace(/\s+/g, '');
-    // the tab bar is fixed at the bottom edge, ~64px tall with the safe area
-    expect(rule).toContain('bottom:calc(64px+env(safe-area-inset-bottom,0px))');
+    // the tab bar is now a floating capsule: ~60px tall, lifted 10px off the
+    // bottom edge, so the badge clears its top edge at 82px plus the safe area
+    expect(rule).toContain('bottom:calc(82px+env(safe-area-inset-bottom,0px))');
     // and the bar comes back to the corner whenever the tab bar is not there
     expect(DEMO_BADGE_CSS).toContain(
       'body.nav-open .demobadge,body.cart-open .demobadge{bottom:calc(12px + env(safe-area-inset-bottom,0px))}'
     );
-    // the tab bar itself is fixed to the bottom edge and about 64px tall,
-    // which is exactly the gap the badge leaves for it
-    expect(css).toMatch(/\.tabbar \{[\s\S]{0,220}position: fixed/);
-    expect(css).toMatch(/\.tabbar \{\s*display: grid;[\s\S]{0,160}?position: fixed/);
+    // the tab bar itself is fixed, inset from the edges, and sits 10px up off
+    // the bottom edge, which is exactly the room the badge leaves for it
+    expect(css).toMatch(/\.tabbar \{\s*display: grid;[\s\S]{0,200}?position: fixed/);
+    expect(css).toMatch(/\.tabbar \{[\s\S]{0,400}?bottom: calc\(10px \+ env\(safe-area-inset-bottom/);
   });
 
   it('lifts over the phone buy bar with the same step the toast uses', () => {
