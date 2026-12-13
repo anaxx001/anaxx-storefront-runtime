@@ -327,22 +327,33 @@ body.has-preview {
   align-items: center;
   gap: clamp(12px, 2.4vw, 40px);
   min-height: var(--head-h);
-  height: var(--head-h);
+  /* auto, not a fixed height: a brand name allowed to wrap to two lines makes
+     the bar taller instead of being clipped. --head-h stays the floor, and the
+     client measures the real box back into --head-h after fonts land, so
+     anything offset by the bar (scroll margins, the buy bar) still clears it. */
+  height: auto;
+  padding-block: 8px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  /* shrink first, then ellipsis: the word is allowed to give up its width to
-     the cart / WhatsApp / menu controls, which must never be squeezed */
+  /* shrink first, then wrap: the word is allowed to give up its width to the
+     cart / WhatsApp / menu controls, which must never be squeezed */
   flex: 0 1 auto;
   min-width: 0;
 }
+/* The mark is a circle, never a tile: a logo of any aspect fills a fixed
+   square and is cropped (object-fit: cover) so a wide wordmark still reads
+   as a deliberate round mark instead of a letterboxed box. */
 .brand__logo {
   flex: none;
   width: 30px;
   height: 30px;
-  object-fit: contain;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  overflow: hidden;
 }
 /* No logo: the store's own initials in a themed tile. Never the ANAXX mark -
    the header belongs to the client's shop, not to the runtime. */
@@ -367,9 +378,19 @@ body.has-preview {
   font-size: 1.02rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Long names wrap to two balanced lines instead of dying at "SCARVES...".
+     text-wrap: balance splits the two lines evenly, the clamp cuts at two
+     lines and only then ellipsises, and line-height is tight so the extra
+     line costs about one line box, not two. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.15;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 /* Long names shrink once (tighter tracking + a smaller step) and only then
@@ -3269,4 +3290,164 @@ body {
   .tabbar {
     transition: none;
   }
+  /* growth reveal: no movement at all when motion is unwelcome */
+  [data-lux],
+  [data-tier='growth'] [data-lux='out'] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* -- growth luxury layer -------------------------------------------------
+ * Owner: "there isn't even much of a difference between growth and starter...
+ * there should be a scream of luxury". Growth already had the functional half
+ * (search, chips, sort, quick view); this is the visible half, and every rule
+ * below is scoped to [data-tier='growth'] on <html>, a hook only growth
+ * documents carry. A starter document has no attribute, no extra rule and no
+ * change to its paint. Colour comes from the store's own --accent, so Velora
+ * reads copper and Neria reads green: a treatment, not a literal gold.
+ * Text contrast stays at or above 4.5:1 in every pair used here (see
+ * tests/tier-luxury.test.ts, which measures them on all seven presets).
+ * ---------------------------------------------------------------------- */
+
+/* (b) the hairline: an accent rule under the bar and above the footer */
+[data-tier='growth'] .head {
+  border-bottom-color: color-mix(in srgb, var(--accent, #c5a16b) 34%, var(--line, #e6e2da));
+}
+[data-tier='growth'] .head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent, #c5a16b) 78%, transparent) 16%,
+    color-mix(in srgb, var(--accent, #c5a16b) 92%, transparent) 50%,
+    color-mix(in srgb, var(--accent, #c5a16b) 78%, transparent) 84%,
+    transparent 100%
+  );
+}
+[data-tier='growth'] .foot {
+  position: relative;
+}
+[data-tier='growth'] .foot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent, #c5a16b) 70%, transparent) 20%,
+    color-mix(in srgb, var(--accent, #c5a16b) 88%, transparent) 50%,
+    color-mix(in srgb, var(--accent, #c5a16b) 70%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+/* (a) richer cards: taller frame, accent frame hairline, lift on hover/tap,
+ *     price in a small accent pill */
+[data-tier='growth'] .card {
+  transition: transform 280ms var(--ease-out);
+}
+[data-tier='growth'] .card__media {
+  aspect-ratio: 3 / 4;
+  transition: box-shadow 320ms var(--ease-out);
+}
+[data-tier='growth'] .card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #c5a16b) 34%, transparent);
+  transition: box-shadow 320ms var(--ease-out);
+}
+[data-tier='growth'] .card:hover,
+[data-tier='growth'] .card:focus-within {
+  transform: translateY(-3px);
+}
+[data-tier='growth'] .card:hover .card__media,
+[data-tier='growth'] .card:focus-within .card__media {
+  box-shadow: 0 18px 34px -24px color-mix(in srgb, var(--ink, #111) 65%, transparent);
+}
+[data-tier='growth'] .card:hover .card__media::after,
+[data-tier='growth'] .card:focus-within .card__media::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #c5a16b) 62%, transparent);
+}
+[data-tier='growth'] .card__price {
+  margin-top: 7px;
+}
+[data-tier='growth'] .card__now {
+  padding: 3px 9px;
+  border-radius: 999px;
+  /* A pale tint of the accent, with the store's own body ink on top. The tint
+     is kept light enough that --ink stays well past 4.5:1 on it on all seven
+     presets (measured in tests/tier-luxury.test.ts); --accent-ink is for
+     sitting ON the accent, not on a wash of it. */
+  background: color-mix(in srgb, var(--accent, #c5a16b) 14%, var(--bg, #fff));
+  color: var(--ink, #111);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+[data-family='neria'][data-tier='growth'] .card__now {
+  border-radius: 2px;
+}
+
+/* (c) the closing panel, bolder: bigger display line, an accent wash over the
+ *     ink panel, and steps with filled accent circles instead of outlines */
+[data-tier='growth'] .closing__panel {
+  border-color: color-mix(in srgb, var(--accent, #c5a16b) 55%, transparent);
+  background:
+    radial-gradient(120% 100% at 6% -6%, color-mix(in srgb, var(--accent, #c5a16b) 42%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent, #c5a16b) 12%, var(--ink, #111)) 0%, var(--ink, #111) 68%);
+  box-shadow: 0 34px 80px -56px color-mix(in srgb, var(--ink, #111) 80%, transparent);
+}
+[data-tier='growth'] .closing__title {
+  max-width: 20ch;
+  font-size: clamp(2.05rem, 6.2vw, 3.5rem);
+  line-height: 1.02;
+}
+[data-tier='growth'] .closing__eyebrow {
+  opacity: 0.78;
+  color: color-mix(in srgb, var(--accent, #c5a16b) 62%, var(--bg, #fff));
+}
+[data-tier='growth'] .steps {
+  border-top-color: color-mix(in srgb, var(--accent, #c5a16b) 34%, transparent);
+}
+[data-tier='growth'] .steps__i {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 16px;
+}
+[data-tier='growth'] .steps__n {
+  width: 34px;
+  height: 34px;
+  border-color: transparent;
+  background: var(--accent, #c5a16b);
+  color: var(--accent-ink, var(--ink, #111));
+  font-weight: 700;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #c5a16b) 20%, transparent);
+}
+
+/* (d) section transitions: a 12px fade-up as a section enters, set up by the
+ *     client only on growth pages and only for sections still below the fold,
+ *     so nothing above the fold is ever hidden or shifted. Opacity and
+ *     transform only: no layout shift, and reduced motion opts straight out. */
+[data-tier='growth'] [data-lux='out'] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-tier='growth'] [data-lux='in'] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
 }

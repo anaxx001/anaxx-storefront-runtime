@@ -818,6 +818,69 @@ function tabbarActive() {
   onScroll();
 }
 
+/* ── 8. header fit ────────────────────────────────────────────────────── */
+/**
+ * The bar can outgrow --head-h now that a long brand name wraps to a second
+ * line, so the real height is measured back into --head-h (--head-total then
+ * follows it through calc). Everything offset by the bar - scroll margins, the
+ * sticky buy bar, the tab bar's own spacing - clears it, whichever name a
+ * store happens to have. Re-measured on resize and once webfonts land, because
+ * a display face swaps in late and can change the line count.
+ */
+function headFit() {
+  const head = doc.querySelector('.head');
+  if (!head) return;
+  const root = doc.documentElement;
+  const set = () => {
+    // Measure the bar's own content height with its floor removed, otherwise
+    // the floor we just wrote would be measured back and a name that wrapped on
+    // a narrow phone would leave the bar tall after a wider resize.
+    const previous = root.style.getPropertyValue('--head-h');
+    root.style.setProperty('--head-h', '0px');
+    const h = Math.round(head.getBoundingClientRect().height);
+    root.style.setProperty('--head-h', h > 0 ? h + 'px' : previous || '');
+  };
+  set();
+  if (doc.fonts && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
+    doc.fonts.ready.then(set).catch(() => {});
+  }
+}
+
+/* ── 9. growth reveal ─────────────────────────────────────────────────── */
+/**
+ * Growth only: sections still below the fold fade up 12px as they come in.
+ * Nothing above the fold is ever touched (no hidden content, no flash), only
+ * opacity and transform move (no layout shift), and prefers-reduced-motion
+ * opts out before a single section is marked. Starter pages carry no
+ * data-tier, so this returns immediately there.
+ */
+function luxReveal() {
+  if (doc.documentElement.getAttribute('data-tier') !== 'growth') return;
+  if (typeof window.IntersectionObserver !== 'function') return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const sections = Array.prototype.slice.call(doc.querySelectorAll('main > section'));
+  const below = sections.filter(function (s) {
+    return s.getBoundingClientRect().top > window.innerHeight - 40;
+  });
+  if (!below.length) return;
+
+  const io = new window.IntersectionObserver(
+    function (entries) {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-lux', 'in');
+        io.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -8% 0px' }
+  );
+  for (const s of below) {
+    s.setAttribute('data-lux', 'out');
+    io.observe(s);
+  }
+}
+
 function boot() {
   watchImages();
   growth();
@@ -825,7 +888,10 @@ function boot() {
   pdbuy();
   menu();
   tabbarActive();
+  headFit();
+  luxReveal();
   retry();
+  window.addEventListener('resize', headFit, { passive: true });
 }
 
 if (doc.readyState === 'loading') {

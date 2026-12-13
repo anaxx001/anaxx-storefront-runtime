@@ -17,6 +17,63 @@ import { productHref, storeHref } from './paths';
 /** Shown instead of a price when the row's price is null. Never a zero. */
 export const CONTACT_FOR_PRICE = 'Contact for price';
 
+/**
+ * The store's theme object, whether PostgREST handed it back as jsonb or as a
+ * JSON string. Anything unreadable is simply "no keys", never a throw.
+ */
+export function readThemeObject(theme: unknown): Record<string, unknown> {
+  if (!theme) return {};
+  let value: unknown = theme;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return {};
+    }
+  }
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/** A usable image reference: https/root-relative only, never javascript: etc. */
+export function isImageRef(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
+  return /^https?:\/\//i.test(trimmed);
+}
+
+/**
+ * Which image fills the hero, in fallback order:
+ *
+ *   1. theme.hero_image_url   - the client's own pick, saved by the Anaxx
+ *                               admin store-settings "Hero image" field into
+ *                               the store's existing theme JSON. No migration.
+ *   2. store.hero_image_url   - the same override as a plain column, for the
+ *                               day the stores table grows one (read
+ *                               defensively; absent today, so never required).
+ *   3. the first product image with a real URL - today's automatic pick,
+ *                               unchanged, so every store still has a hero
+ *                               with nobody touching anything.
+ *
+ * A blank/invalid value at any step is skipped, not rendered.
+ */
+export function resolveHeroImage(
+  store: Store,
+  productImage: string | null
+): { image: string | null; source: 'theme' | 'column' | 'product' | 'none' } {
+  const fromTheme = readThemeObject(store.theme).hero_image_url;
+  if (isImageRef(fromTheme)) return { image: fromTheme.trim(), source: 'theme' };
+
+  const fromColumn = (store as unknown as Record<string, unknown>).hero_image_url;
+  if (isImageRef(fromColumn)) return { image: fromColumn.trim(), source: 'column' };
+
+  if (isImageRef(productImage)) return { image: productImage, source: 'product' };
+  return { image: null, source: 'none' };
+}
+
 export interface ProductView {
   id: string;
   name: string;
@@ -256,7 +313,10 @@ export function buildViewModel(
 
   const categories: CategoryView[] = buildCategoryList(listed, categoryRows);
 
-  const heroImage = views.find((v) => v.image)?.image ?? null;
+  // Fallback order documented on resolveHeroImage: theme.hero_image_url ->
+  // stores.hero_image_url -> first product image -> plain hero.
+  const heroPick = resolveHeroImage(store, views.find((v) => v.image)?.image ?? null);
+  const heroImage = heroPick.image;
   const lines = splitTagline(store.tagline || store.name);
   const productsText = ordinalText(views.length, 'piece', 'pieces');
   const categoriesText = ordinalText(categories.length, 'category', 'categories');

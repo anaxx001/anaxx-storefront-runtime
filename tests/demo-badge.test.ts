@@ -227,11 +227,17 @@ describe('demo disclosure: fixed, reachable, and out of the way', () => {
     expect(css).not.toContain('.demobadge');
   });
 
-  it('is fixed to the viewport corner, under the toast and above the page', () => {
-    const b = block(DEMO_BADGE_CSS, '.demobadge');
+  it('is fixed to the bottom-left corner, under the toast and above the page', () => {
+    // Owner report: the label covered "a lot" of the phone. It is a corner
+    // pill now, bottom-left, one line, a little transparent.
+    const b = block(DEMO_BADGE_CSS, '.demobadge').replace(/\s+/g, '');
     expect(b).toContain('position:fixed');
-    expect(b).toContain('right:calc(12px + env(safe-area-inset-right');
-    expect(b).toContain('bottom:calc(14px + env(safe-area-inset-bottom');
+    expect(b).toContain('left:calc(12px+env(safe-area-inset-left,0px))');
+    expect(b).toContain('right:auto');
+    expect(b).toContain('bottom:calc(12px+env(safe-area-inset-bottom,0px))');
+    expect(b).toContain('border-radius:999px');
+    expect(b).toContain('opacity:.85');
+    expect(b).toContain('padding:4px9px');
     const z = zIndex(DEMO_BADGE_CSS, '.demobadge');
     expect(z).toBe(80);
     expect(z).toBeLessThan(zIndex(css, '.toast'));
@@ -243,16 +249,32 @@ describe('demo disclosure: fixed, reachable, and out of the way', () => {
     expect(b).not.toContain('cursor:');
   });
 
-  it('cannot overflow a narrow phone', () => {
+  it('is a small pill that never runs past 60vw on one line', () => {
     const b = block(DEMO_BADGE_CSS, '.demobadge');
-    expect(b).toContain('max-width:calc(100vw - 24px)');
+    expect(b).toContain('max-width:60vw');
     expect(b).toContain('overflow:hidden');
     expect(b).toContain('white-space:nowrap');
     expect(block(DEMO_BADGE_CSS, '.demobadge__text')).toContain('text-overflow:ellipsis');
     // one step smaller under 380px, so the label still fits on a small phone
     const narrowAt = DEMO_BADGE_CSS.indexOf('@media (max-width:380px)');
     expect(narrowAt).toBeGreaterThan(-1);
-    expect(DEMO_BADGE_CSS.slice(narrowAt, narrowAt + 120)).toContain('font-size:.6rem');
+    expect(DEMO_BADGE_CSS.slice(narrowAt, narrowAt + 120)).toContain('font-size:.53rem');
+  });
+
+  it('sits above the floating tab bar on a phone, and drops back when it goes', () => {
+    const mobile = DEMO_BADGE_CSS.indexOf('@media (max-width:859px)');
+    expect(mobile).toBeGreaterThan(-1);
+    const rule = DEMO_BADGE_CSS.slice(mobile, DEMO_BADGE_CSS.indexOf('}', mobile)).replace(/\s+/g, '');
+    // the tab bar is fixed at the bottom edge, ~64px tall with the safe area
+    expect(rule).toContain('bottom:calc(64px+env(safe-area-inset-bottom,0px))');
+    // and the bar comes back to the corner whenever the tab bar is not there
+    expect(DEMO_BADGE_CSS).toContain(
+      'body.nav-open .demobadge,body.cart-open .demobadge{bottom:calc(12px + env(safe-area-inset-bottom,0px))}'
+    );
+    // the tab bar itself is fixed to the bottom edge and about 64px tall,
+    // which is exactly the gap the badge leaves for it
+    expect(css).toMatch(/\.tabbar \{[\s\S]{0,220}position: fixed/);
+    expect(css).toMatch(/\.tabbar \{\s*display: grid;[\s\S]{0,160}?position: fixed/);
   });
 
   it('lifts over the phone buy bar with the same step the toast uses', () => {
@@ -271,8 +293,11 @@ describe('demo disclosure: fixed, reachable, and out of the way', () => {
 });
 
 describe('demo disclosure: legible on every preset', () => {
-  // The pill is --ink at 92% over the page, with --bg as its text, like the
-  // toast. Compositing that alpha over the background gives the real pair.
+  // The pill is --ink at 94% over the page, --bg as its text, and the whole
+  // badge at 85% opacity. Compositing both alphas over the page gives the
+  // pair a reader actually sees: 0.85 * 0.94 = 0.799 of ink over the page,
+  // and --bg text (which composites to --bg, since the page is --bg too).
+  const PILL_ALPHA = 0.85 * 0.94;
   function composite(fg: string, bg: string, alpha: number): string {
     const hex = (h: string) => {
       const v = h.replace('#', '');
@@ -293,14 +318,14 @@ describe('demo disclosure: legible on every preset', () => {
   it('clears 4.5:1 for every design preset', () => {
     for (const preset of DESIGN_PRESETS) {
       const t = buildTheme(preset.id);
-      const ratio = contrast(composite(t.ink, t.bg, 0.92), t.bg);
+      const ratio = contrast(composite(t.ink, t.bg, PILL_ALPHA), t.bg);
       expect(ratio, `${preset.id}: badge text on badge`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('clears 4.5:1 for a store with no theme at all', () => {
     const t = view({ theme: null }).theme;
-    const ratio = contrast(composite(t.ink, t.bg, 0.92), t.bg);
+    const ratio = contrast(composite(t.ink, t.bg, PILL_ALPHA), t.bg);
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -301,6 +301,7 @@ async function renderStore(
         : undefined,
       preview: res.preview,
       status: 'ok',
+      tier: vm.tier,
     });
     return (res.preview ? htmlNoStore : html)(page, 200, {
       'x-anaxx-store': store.slug,
@@ -326,6 +327,7 @@ async function renderStore(
     banner,
     preview: res.preview,
     status: products.length ? 'ok' : 'empty',
+    tier: vm.tier,
     templates: { skeleton: skeletonMarkup(4), error: errorMarkup('The catalogue did not load.', store.slug) },
   });
 

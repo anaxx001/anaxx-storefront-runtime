@@ -27,6 +27,8 @@ export interface DocumentOptions {
   banner?: string;
   status?: 'ok' | 'error' | 'missing' | 'unavailable' | 'empty';
   preview?: boolean;
+  /** 'growth' opts the document into the luxury layer; starter stays untouched. */
+  tier?: string | null;
 }
 
 /* ── fictional-demo disclosure ────────────────────────────────────
@@ -44,14 +46,15 @@ export const DEMO_BADGE_TEXT = 'Demo store · Fictional concept';
    ~1.4KB, rides in the head of the one document that needs it, and leaves the
    shared stylesheet untouched. Colours come from the store's own --ink/--bg
    tokens, so it reads as chrome on every preset. */
-export const DEMO_BADGE_CSS = `.demobadge{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink,#111) 92%,transparent);color:var(--bg,#fff);font-family:var(--font-body,system-ui,sans-serif);font-size:.66rem;line-height:1;letter-spacing:.1em;text-transform:uppercase;font-weight:600;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 20px -12px rgba(0,0,0,.5)}
-.demobadge__dot{width:6px;height:6px;flex:0 0 auto;border-radius:50%;background:currentColor;opacity:.75}
-.demobadge__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+export const DEMO_BADGE_CSS = `.demobadge{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:80;display:inline-flex;align-items:center;gap:6px;max-width:60vw;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink,#111) 94%,transparent);color:var(--bg,#fff);opacity:.85;font-family:var(--font-body,system-ui,sans-serif);font-size:.56rem;line-height:1;letter-spacing:.07em;text-transform:uppercase;font-weight:600;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 14px -10px rgba(0,0,0,.5)}
+.demobadge__dot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:currentColor;opacity:.75}
+.demobadge__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .demobadge__sep{opacity:.6;padding:0 1px}
+@media (max-width:859px){.demobadge{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+body.nav-open .demobadge,body.cart-open .demobadge{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 body.has-pdbuy .demobadge{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
-[data-family='neria'] .demobadge{border-radius:4px}
-@media (max-width:380px){.demobadge{font-size:.6rem;padding:6px 10px;gap:6px}}
-@media print{.demobadge{position:static;display:block;margin:8px 0 0;max-width:none;background:none;color:#000;box-shadow:none}}`;
+@media (max-width:380px){.demobadge{font-size:.53rem;padding:3px 8px;gap:5px;max-width:66vw}}
+@media print{.demobadge{position:static;display:block;margin:8px 0 0;max-width:none;background:none;color:#000;box-shadow:none;opacity:1}}`;
 
 export function demoBadge(): string {
   return `<style data-demo-badge-css>${DEMO_BADGE_CSS}</style>
@@ -71,8 +74,12 @@ export function documentShell(o: DocumentOptions): string {
     ? `<meta property="og:image" content="${esc(o.seo.image)}">
 <meta name="twitter:image" content="${esc(o.seo.image)}">`
     : '';
+  // The tier rides on <html> so every growth-only rule can be scoped to
+  // [data-tier='growth'] in one place, and a starter document carries no
+  // extra hook at all (its markup and paint stay exactly as they were).
+  const tierAttr = o.tier === 'growth' ? ' data-tier="growth"' : '';
   return `<!doctype html>
-<html lang="en"${style}>
+<html lang="en"${style}${tierAttr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
