@@ -3280,11 +3280,15 @@ body {
 .tab__i--wa .tab__svg {
   opacity: 1;
 }
-/* active: the store's accent on the icon AND the label, lifted toward white so
-   it still reads on near-black. No filled block: the pill is the only surface. */
+/* active: the store's accent on the icon AND the label, no filled block, the
+   pill is the only surface. The mix stays close to the accent itself (85%,
+   not a 50/50 wash) because a warm bronze at half white lands almost on the
+   cream of the inactive labels and the state disappears on a phone. Weight
+   does the rest of the work at 11px. */
 .tab__i.is-active {
-  color: color-mix(in srgb, var(--accent, #c9a227) 62%, #ffffff);
+  color: color-mix(in srgb, var(--accent, #c9a227) 85%, #ffffff);
   background: transparent;
+  font-weight: 600;
 }
 .tab__i.is-active .tab__svg {
   opacity: 1;

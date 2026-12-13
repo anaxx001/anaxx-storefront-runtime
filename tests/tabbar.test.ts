@@ -198,6 +198,10 @@ describe('the bar cannot cover the end of the page', () => {
     const block = active.slice(0, active.indexOf('}'));
     expect(block).toMatch(/color:\s*color-mix\(in srgb, var\(--accent/);
     expect(block).toMatch(/background:\s*transparent/);
+    // close to the accent, not washed out to the label cream, and heavier
+    // than its neighbours: at 11px the colour alone is too subtle on a phone
+    expect(block).toMatch(/color-mix\(in srgb, var\(--accent[^)]*\) 85%, #ffffff\)/);
+    expect(block).toMatch(/font-weight:\s*600/);
     // labels are contrast-on-ink, because the capsule is the store's ink
     expect(mine).toMatch(/\.tab__i \{[\s\S]*?color:\s*var\(--bg/);
   });
