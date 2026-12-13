@@ -550,6 +550,9 @@ function cart() {
   }
 
   for (const opener of openers) {
+    // Growth stores point the trigger at /cart; let the browser navigate there
+    // instead of trying to open an overlay this document does not have.
+    if (opener.tagName === 'A' && (opener.getAttribute('href') || '').indexOf('#') === -1) continue;
     opener.addEventListener('click', (event) => {
       event.preventDefault();
       root.hidden = false;
@@ -755,6 +758,25 @@ function menu() {
 // floating bottom nav: mark the destination the reader is actually looking at.
 // Only the in-page anchors can be active; Cart and WhatsApp are actions.
 function tabbarActive() {
+  // Growth routes: the active tab is the page whose path we are on, matched by
+  // href rather than by hash section.
+  const bar0 = document.getElementById('tabbar');
+  if (bar0) {
+    const here = location.pathname.replace(/\/+$/, '');
+    const hit = Array.from(bar0.querySelectorAll('a[data-tab]')).find((el) => {
+      const href = el.getAttribute('href') || '';
+      if (href.indexOf('#') !== -1) return false;
+      try {
+        return new URL(href, location.href).pathname.replace(/\/+$/, '') === here;
+      } catch (err) {
+        return false;
+      }
+    });
+    if (hit) {
+      hit.classList.add('is-active');
+      hit.setAttribute('aria-current', 'page');
+    }
+  }
   const bar = doc.getElementById('tabbar');
   if (!bar) return;
   const items = Array.from(bar.querySelectorAll('[data-tab]'));

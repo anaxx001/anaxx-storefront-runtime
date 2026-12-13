@@ -84,7 +84,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('tier parity: database tier wins over the slug map', () => {
   it('growth in the database -> growth features on a public page, tier read with the service key', async () => {
     stub('growth');
-    const res = await get('/s/velora-hair-t1');
+    // growth keeps its filters on the real /shop page now, not the landing
+    const res = await get('/s/velora-hair-t1/shop');
     expect(res.status).toBe(200);
     expect(res.headers.get('x-anaxx-tier')).toBe('growth');
     expect(res.headers.get('x-anaxx-tier-source')).toBe('database');

@@ -2,7 +2,7 @@
   "pages": [
     {
       "label": "velora growth 390",
-      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/velora-hair-growth",
       "viewport": "390x844",
       "cls": 0.0003,
       "errors": [],
@@ -171,9 +171,9 @@
     },
     {
       "label": "velora growth 1366",
-      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/velora-hair-growth",
       "viewport": "1366x900",
-      "cls": 0.007,
+      "cls": 0.039,
       "errors": [],
       "cards": [
         {
@@ -340,9 +340,9 @@
     },
     {
       "label": "neria starter 390",
-      "url": "http://127.0.0.1:8788/s/neria-skin-starter",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/neria-skin-starter",
       "viewport": "390x844",
-      "cls": 0.168,
+      "cls": 0.1682,
       "errors": [],
       "cards": [
         {
@@ -496,9 +496,9 @@
     },
     {
       "label": "neria starter 1366",
-      "url": "http://127.0.0.1:8788/s/neria-skin-starter",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/neria-skin-starter",
       "viewport": "1366x900",
-      "cls": 0.0857,
+      "cls": 0.0864,
       "errors": [],
       "cards": [
         {
@@ -652,7 +652,7 @@
     },
     {
       "label": "velora-hair-growth growth",
-      "url": "http://127.0.0.1:8788/s/velora-hair-growth",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/velora-hair-growth",
       "viewport": "390x844",
       "cards": [
         {
@@ -819,7 +819,7 @@
     },
     {
       "label": "neria-skin growth",
-      "url": "http://127.0.0.1:8788/s/neria-skin",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/neria-skin",
       "viewport": "390x844",
       "cards": [
         {
@@ -973,7 +973,7 @@
     },
     {
       "label": "neria-skin-growth growth",
-      "url": "http://127.0.0.1:8788/s/neria-skin-growth",
+      "url": "https://02dae765.anaxx-storefront-preview.pages.dev/s/neria-skin-growth",
       "viewport": "390x844",
       "cards": [],
       "chrome": {},

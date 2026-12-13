@@ -40,7 +40,7 @@ import type { Store } from '../lib/types';
 import { storeGate } from '../lib/gate';
 import { locateProduct } from '../lib/view-model';
 import type { ProductView } from '../lib/view-model';
-import { productHref, storeHref } from '../lib/paths';
+import { cartPath, categoriesPath, categoryPath, productHref, shopPath, storeHref } from '../lib/paths';
 
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -268,6 +268,33 @@ async function renderStore(
   const vm = buildViewModel(store, products, { resolution: res, categories });
   const base = `https://${BASE_DOMAINS[0]}`;
   const seo = seoFor(store, vm, base);
+
+  /* Growth-only routes. The single documented rule: on a starter store every
+     growth path is a 302 back to its landing page (never a 404), so an old
+     link, a shared URL or a guess lands somewhere real. The tier marker is the
+     one already in use (stores.tier via featuresForTier/resolveTier). */
+  if (res.page && vm.tier !== 'growth') {
+    return new Response(null, {
+      status: 302,
+      headers: { location: storeHref(store.slug, res.preview), 'cache-control': 'no-store' },
+    });
+  }
+  // A growth page is its own canonical URL; the landing page keeps the store's.
+  if (res.page && vm.tier === 'growth') {
+    const path =
+      res.page === 'shop'
+        ? shopPath(store.slug)
+        : res.page === 'categories'
+          ? categoriesPath(store.slug)
+          : res.page === 'cart'
+            ? cartPath(store.slug)
+            : categoryPath(store.slug, res.categorySlug ?? '');
+    seo.canonical = `${base}${path}`;
+    const pageName =
+      vm.categoryTitle ??
+      (res.page === 'shop' ? 'Shop' : res.page === 'categories' ? 'Categories' : 'Cart');
+    seo.title = `${pageName} · ${store.name}`.slice(0, 120);
+  }
 
   if (partial) {
     // The client retry path: the page body only, no chrome.

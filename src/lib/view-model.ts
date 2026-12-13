@@ -2,7 +2,8 @@ import { featuresForTier, resolveTier, buildTheme, type Features, type StoreThem
 import { formatMoney, discountPercent } from './format';
 import { resolvePriceUnit, type PriceUnit } from '../config/price-units';
 import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store, type StoreCategory } from './types';
-import type { Resolution, Tier } from './resolve';
+import type { Resolution, StorePage, Tier } from './resolve';
+import { categoryLabel } from './resolve';
 import {
   buildEnquiryUrl,
   buildOrderUrl,
@@ -12,7 +13,7 @@ import {
 } from './whatsapp';
 import { CONSULT_BAND, PICKUP_BAND } from '../config/bands';
 import { socialLinks, type SocialLink } from './socials';
-import { productHref, storeHref } from './paths';
+import { productHref, storeHref, storeNav, type StoreNav } from './paths';
 
 /** Shown instead of a price when the row's price is null. Never a zero. */
 export const CONTACT_FOR_PRICE = 'Contact for price';
@@ -153,6 +154,18 @@ export interface ViewModel {
   };
   /** Icon-only footer links the store actually has (may be empty). */
   socials: SocialLink[];
+  /**
+   * Growth pages: which of them this request is rendering, from the path.
+   * null means the landing page (the only page a starter store ever serves).
+   */
+  page: StorePage | null;
+  /** Category page: the requested slug and its display title. */
+  categorySlug: string | null;
+  categoryTitle: string | null;
+  /** Where this tier's nav points: real growth pages, or starter anchors. */
+  nav: StoreNav;
+  /** Landing highlights: the first few in-stock pieces, capped for the page. */
+  featured: ProductView[];
 }
 
 export function slugifyCategory(name: string): string {
@@ -330,6 +343,15 @@ export function buildViewModel(
   const title = store.tagline ? `${store.name} · ${store.tagline}` : store.name;
   const description = [store.tagline, lede].filter(Boolean).join(' ').slice(0, 300);
 
+  // Growth-only pages. A starter store has page=null and its nav hrefs stay the
+  // hash anchors, so its document is byte-identical to what it shipped before.
+  const growth = tier === 'growth';
+  const page: StorePage | null = growth ? opts.resolution.page ?? null : null;
+  const categorySlug = page === 'category' ? opts.resolution.categorySlug ?? null : null;
+  // A landing page highlights its first few pieces; a category page needs the
+  // pieces in that category and nothing else.
+  const featured = views.filter((v) => !v.outOfStock).slice(0, 6);
+
   return {
     slug: store.slug,
     name: store.name,
@@ -366,6 +388,11 @@ export function buildViewModel(
       unpriced: views.filter((v) => !v.priced).length,
     },
     socials: socialLinks(store as unknown as Record<string, unknown>),
+    page,
+    categorySlug,
+    categoryTitle: categorySlug ? categoryLabel(categorySlug) : null,
+    nav: storeNav(store.slug, growth, opts.resolution.preview),
+    featured,
     bands: {
       consult: CONSULT_BAND,
       ...pickupCopy(store),

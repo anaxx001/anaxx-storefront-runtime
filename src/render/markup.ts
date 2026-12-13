@@ -1,7 +1,7 @@
 import { initials } from '../lib/format';
-import { productHref, storeHref, storePath } from '../lib/paths';
+import { categoryHref, productHref, storeHref, storePath } from '../lib/paths';
 import { socialIcon } from '../lib/socials';
-import { CONTACT_FOR_PRICE, type ViewModel, type ProductView } from '../lib/view-model';
+import { CONTACT_FOR_PRICE, slugifyCategory, type ViewModel, type ProductView } from '../lib/view-model';
 
 /* ── escaping ─────────────────────────────────────────────────────────── */
 export function esc(value: unknown): string {
@@ -93,19 +93,30 @@ function logoMark(vm: ViewModel): string {
 export function tabbar(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   const items: string[] = [];
+  // Growth nav points at real pages; starter nav stays the hash anchors of the
+  // single page it actually renders (byte-identical to before the growth pages).
+  const pages = vm.nav.pages;
   items.push(
-    `<a class="tab__i" href="#collection" data-tab="collection">${tabIcon('shop')}<span>Shop</span></a>`
+    pages
+      ? `<a class="tab__i" href="${esc(vm.nav.shop)}" data-tab="shop">${tabIcon('shop')}<span>Shop</span></a>`
+      : `<a class="tab__i" href="${attrUrl(vm.nav.shop)}" data-tab="collection">${tabIcon('shop')}<span>Shop</span></a>`
   );
   if (vm.categories.length) {
     items.push(
-      `<a class="tab__i" href="#categories" data-tab="categories">${tabIcon('cats')}<span>Categories</span></a>`
+      pages
+        ? `<a class="tab__i" href="${esc(vm.nav.categories)}" data-tab="categories">${tabIcon('cats')}<span>Categories</span></a>`
+        : `<a class="tab__i" href="${attrUrl(vm.nav.categories)}" data-tab="categories">${tabIcon('cats')}<span>Categories</span></a>`
     );
   }
   if (vm.features.cart) {
     items.push(
-      `<button class="tab__i" type="button" data-cart-open aria-controls="cart" aria-label="Open cart">${tabIcon(
-        'cart'
-      )}<span>Cart</span><span class="tab__n" data-cart-count hidden>0</span></button>`
+      pages
+        ? `<a class="tab__i" href="${esc(vm.nav.cart)}" data-cart-open data-tab="cart" aria-controls="cart" aria-label="Cart">${tabIcon(
+            'cart'
+          )}<span>Cart</span><span class="tab__n" data-cart-count hidden>0</span></a>`
+        : `<button class="tab__i" type="button" data-cart-open aria-controls="cart" aria-label="Open cart">${tabIcon(
+            'cart'
+          )}<span>Cart</span><span class="tab__n" data-cart-count hidden>0</span></button>`
     );
   }
   if (contact) {
@@ -145,21 +156,23 @@ export function header(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   return `<header class="head">
   <div class="wrap head__inner">
-    <a class="brand" href="#main" aria-label="${esc(vm.name)} — top of page">
+    <a class="brand" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(vm.name)} — top of page">
       ${logoMark(vm)}
       <span class="brand__word" data-long="${vm.name.length > 14 ? '1' : '0'}" title="${esc(vm.name)}">${esc(vm.name)}</span>
     </a>
     <nav class="head__nav" aria-label="Primary">
-      <a href="#collection">Shop</a>
-      ${vm.categories.length ? `<a href="#categories">Categories</a>` : ''}
-      <a href="#contact">Contact</a>
+      <a href="${esc(vm.nav.shop)}">Shop</a>
+      ${vm.categories.length ? `<a href="${esc(vm.nav.categories)}">Categories</a>` : ''}
+      <a href="${esc(vm.nav.pages ? vm.nav.home + '#contact' : '#contact')}">Contact</a>
     </nav>
     <button class="navbtn" type="button" data-nav-open aria-controls="navpanel" aria-expanded="false" aria-label="Open menu">
       <span class="navbtn__bars" aria-hidden="true"></span>
     </button>
     ${
       vm.features.cart
-        ? `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart" title="Cart">${cartGlyph(18)}<span class="sr-only">Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
+        ? vm.nav.pages
+          ? `<a class="cartbtn" href="${esc(vm.nav.cart)}" data-cart-open aria-controls="cart" aria-label="Cart" title="Cart">${cartGlyph(18)}<span class="sr-only">Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></a>`
+          : `<button class="cartbtn" type="button" data-cart-open aria-controls="cart" aria-label="Open cart" title="Cart">${cartGlyph(18)}<span class="sr-only">Cart</span><span class="cartbtn__n" data-cart-count hidden>0</span></button>`
         : ''
     }
     ${
@@ -180,9 +193,9 @@ ${
     </button>
   </div>
   <nav class="navpanel__nav" aria-label="Store">
-    <a href="#collection">Shop<span aria-hidden="true">&#8594;</span></a>
-    ${vm.categories.length ? `<a href="#categories">Categories<span aria-hidden="true">&#8594;</span></a>` : ''}
-    <a href="#contact">Contact<span aria-hidden="true">&#8594;</span></a>
+    <a href="${esc(vm.nav.shop)}">Shop<span aria-hidden="true">&#8594;</span></a>
+    ${vm.categories.length ? `<a href="${esc(vm.nav.categories)}">Categories<span aria-hidden="true">&#8594;</span></a>` : ''}
+    <a href="${esc(vm.nav.pages ? vm.nav.home + '#contact' : '#contact')}">Contact<span aria-hidden="true">&#8594;</span></a>
   </nav>
   ${
     contact
@@ -209,7 +222,7 @@ function heroFoot(vm: ViewModel): string {
     `Prices in ${vm.currency}`,
   ];
   return `<div class="hero__foot">
-      <a class="hero__cue" href="#collection"><span class="hero__cue-dot" aria-hidden="true"></span><span>Scroll to the collection</span></a>
+      <a class="hero__cue" href="${attrUrl(vm.nav.shop)}"><span class="hero__cue-dot" aria-hidden="true"></span><span>Scroll to the collection</span></a>
       <ul class="hero__marks">${marks
         .map((m) => `<li class="hero__mark">${esc(m)}</li>`)
         .join('')}</ul>
@@ -234,7 +247,7 @@ function heroFullbleed(vm: ViewModel): string {
       .join(' ')}</h1>
     <p class="hero__lede">${esc(vm.hero.lede)}</p>
     <div class="hero__actions">
-      <a class="btn btn--solid btn--lg" href="#collection">Shop the collection</a>
+      <a class="btn btn--solid btn--lg" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
       ${
         cta
           ? `<a class="btn btn--ghost" href="${esc(cta)}" target="_blank" rel="noopener noreferrer">${waIcon(
@@ -260,7 +273,7 @@ function heroSplit(vm: ViewModel): string {
     </h1>
     <p class="hero__lede">${esc(vm.hero.lede)}</p>
     <div class="hero__actions">
-      <a class="btn btn--solid" href="#collection">Shop the collection</a>
+      <a class="btn btn--solid" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
       ${
         cta
           ? `<a class="btn btn--ghost" href="${esc(cta)}" target="_blank" rel="noopener noreferrer">${waIcon(
@@ -572,7 +585,7 @@ export function categoriesSection(vm: ViewModel): string {
         <p class="eyebrow">Browse</p>
         <h2 class="sec-title" id="cats-title">Shop by category</h2>
       </div>
-      <div class="sec-head__side"><a class="sec-link" href="#collection">All ${vm.counts.products} ${
+      <div class="sec-head__side"><a class="sec-link" href="${attrUrl(vm.nav.shop)}">All ${vm.counts.products} ${
         vm.counts.products === 1 ? 'piece' : 'pieces'
       }</a></div>
     </div>`;
@@ -581,7 +594,7 @@ export function categoriesSection(vm: ViewModel): string {
       ? `<div class="mos">${tiles
           .map(
             (t) =>
-              `<a class="mos__cell" href="#collection" data-scroll-cat="${esc(
+              `<a class="mos__cell" href="${attrUrl(vm.nav.shop)}" data-scroll-cat="${esc(
                 t.name
               )}"><img src="${attrUrl(t.img)}" alt="" width="600" height="750" loading="lazy" decoding="async"><span class="mos__veil" aria-hidden="true"></span><span class="mos__body"><span class="mos__label">${esc(
                 t.name
@@ -593,7 +606,7 @@ export function categoriesSection(vm: ViewModel): string {
       : `<ul class="catlist">${cats
           .map(
             (c) =>
-              `<li><a class="catlist__a" href="#collection" data-scroll-cat="${esc(
+              `<li><a class="catlist__a" href="${attrUrl(vm.nav.shop)}" data-scroll-cat="${esc(
                 c.category
               )}"><span class="catlist__n">${esc(c.category)}</span><span class="catlist__c">${
                 c.count
@@ -655,7 +668,7 @@ export function story(vm: ViewModel): string {
           )
           .join('')}
       </div>
-      <a class="btn btn--ghost story__cta" href="#collection">Shop the collection</a>
+      <a class="btn btn--ghost story__cta" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
     </div>
   </div>
 </section>`;
@@ -742,7 +755,7 @@ export function contactBand(vm: ViewModel): string {
           }
           ${
             vm.counts.products
-              ? `<a class="btn btn--ghost closing__alt" href="#collection">${
+              ? `<a class="btn btn--ghost closing__alt" href="${attrUrl(vm.nav.shop)}">${
                   url ? 'Keep browsing' : 'Browse the collection'
                 }</a>`
               : ''
@@ -818,21 +831,21 @@ export function footer(vm: ViewModel): string {
 
   const shop = pieces
     ? col('Shop', [
-        `<a href="#collection">All ${pieces} ${pieceWord}</a>`,
+        `<a href="${attrUrl(vm.nav.shop)}">All ${pieces} ${pieceWord}</a>`,
         ...(cats.length >= 2
           ? cats.map(
               (c) =>
-                `<a href="#collection" data-scroll-cat="${esc(c.category)}">${esc(
-                  c.category
-                )}</a>`
+                `<a href="${attrUrl(
+                  categoryHref(vm.slug, c.slug, vm.nav.pages, vm.preview)
+                )}" data-scroll-cat="${esc(c.category)}">${esc(c.category)}</a>`
             )
           : []),
       ])
     : '';
 
   const storeLinks = [
-    pieces ? `<a href="#collection">Collection</a>` : '',
-    vm.categories.length ? `<a href="#categories">Categories</a>` : '',
+    pieces ? `<a href="${attrUrl(vm.nav.shop)}">Collection</a>` : '',
+    vm.categories.length ? `<a href="${attrUrl(vm.nav.categories)}">Categories</a>` : '',
     pieces ? `<a href="#story">Our story</a>` : '',
     `<a href="#main">Back to top</a>`,
   ].filter(Boolean);
@@ -942,7 +955,28 @@ export function clientData(vm: ViewModel): string {
   return jsonIsland(rows);
 }
 
+function pageShell(vm: ViewModel, main: string): string {
+  return `${header(vm)}<main id="main">${main}</main>${bands(vm)}${footer(vm)}${
+    vm.features.quickView ? quickViewShell() : ''
+  }${clientData(vm)}`;
+}
+
 export function storeBody(vm: ViewModel): string {
+  // Growth stores: one page per job. Starter stores: exactly the single page
+  // they shipped before these routes existed (vm.page is always null there).
+  if (vm.nav.pages) {
+    // Every growth page carries the (hidden) cart shell: app.js binds the whole
+    // cart module — badges, add buttons, the wa.me composition — off this node,
+    // so a page without it would have dead "add" buttons.
+    if (vm.page === 'shop')
+      return pageShell(vm, `${pageHead('Shop', 'The full catalogue', vm.nav.home, `Back to ${vm.name}`, true)}${collection(vm)}${contactBand(vm)}${cartSection(vm)}`);
+    if (vm.page === 'categories')
+      return pageShell(vm, `${pageHead('Categories', 'Browse', vm.nav.home, `Back to ${vm.name}`, true)}${categoryIndexSection(vm)}${contactBand(vm)}${cartSection(vm)}`);
+    if (vm.page === 'category') return pageShell(vm, `${categoryPage(vm)}${cartSection(vm)}`);
+    if (vm.page === 'cart') return pageShell(vm, `${pageHead('Cart', 'Your basket', vm.nav.shop, 'Continue shopping', true)}${cartSection(vm, true)}${contactBand(vm)}`);
+    // Landing: hero, a few highlights, and doors into the real pages.
+    return pageShell(vm, `${hero(vm)}${ticker(vm)}${assurance(vm)}${featuredSection(vm)}${story(vm)}${contactBand(vm)}${cartSection(vm)}`);
+  }
   return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${story(vm)}${cartSection(
     vm
   )}${contactBand(vm)}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
@@ -961,9 +995,11 @@ export function catalogPartial(vm: ViewModel): string {
  * sees the empty state and the WhatsApp buttons on each card instead, which
  * still work.
  */
-export function cartSection(vm: ViewModel): string {
+export function cartSection(vm: ViewModel, standalone = false): string {
   if (!vm.features.cart) return '';
-  return `<section class="section cart" id="cart" hidden aria-labelledby="cart-title" data-slug="${esc(
+  return `<section class="section cart${standalone ? ' cart--page' : ''}" id="cart"${
+    standalone ? '' : ' hidden'
+  } aria-labelledby="cart-title" data-slug="${esc(
     vm.slug
   )}" data-store="${esc(vm.name)}" data-number="${esc(vm.whatsapp.number || '')}" data-currency="${esc(
     vm.currency
@@ -979,7 +1015,7 @@ export function cartSection(vm: ViewModel): string {
       <p class="cart__empty-d">Add pieces from the collection and they gather here. Nothing is charged online: the order goes to ${esc(
         vm.name
       )} as one WhatsApp message.</p>
-      <a class="btn btn--ghost" href="#collection">Browse the collection</a>
+      <a class="btn btn--ghost" href="${attrUrl(vm.nav.shop)}">Browse the collection</a>
     </div>
     <div class="cart__panel" data-cart-panel hidden>
       <ul class="cart__list" data-cart-list></ul>
@@ -1015,7 +1051,8 @@ function detailPrice(p: ProductView, vm: ViewModel): string {
 }
 
 export function productBody(vm: ViewModel, p: ProductView): string {
-  const back = `${vm.href}#collection`;
+  // Growth product pages return to the shop page; starter keeps its anchor.
+  const back = vm.nav.pages ? vm.nav.shop : `${vm.href}#collection`;
   return `${header(vm)}
 <main id="main">
 <section class="section pd" aria-labelledby="pd-title">
@@ -1106,4 +1143,125 @@ ${
 ${cartSection(vm)}${contactBand(vm)}
 </main>
 ${bands(vm)}${footer(vm)}${clientData(vm)}${''}`;
+}
+
+
+/* ── growth pages ─────────────────────────────────────────────────────── */
+/**
+ * Shared page header for the growth routes: an eyebrow, an h1, and a way back
+ * into the store. Server-rendered, so it works with JS off.
+ */
+function pageHead(
+  title: string,
+  note: string,
+  backHref: string,
+  backLabel: string,
+  numbered = false
+): string {
+  return `<section class="section pagehead"${numbered ? ' data-page-head="1"' : ''}>
+  <div class="wrap">
+    <nav class="pagehead__crumb" aria-label="Breadcrumb">
+      <a class="pd__back" href="${attrUrl(backHref)}">&larr; ${esc(backLabel)}</a>
+    </nav>
+    <p class="eyebrow">${esc(note)}</p>
+    <h1 class="sec-title pagehead__title" id="page-title">${esc(title)}</h1>
+  </div>
+</section>`;
+}
+
+/** Landing highlights: the first few in-stock pieces plus doors to the pages. */
+function featuredSection(vm: ViewModel): string {
+  if (!vm.featured.length) return '';
+  return `<section class="section" id="featured" aria-labelledby="featured-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__main">
+        <p class="eyebrow">New in</p>
+        <h2 class="sec-title" id="featured-title">A few pieces from the collection</h2>
+        ${vm.tagline ? `<p class="sec-note">${esc(vm.tagline)}</p>` : ''}
+      </div>
+      <div class="sec-head__side"><a class="sec-link" href="${attrUrl(vm.nav.shop)}">All ${
+        vm.counts.products
+      } ${vm.counts.products === 1 ? 'piece' : 'pieces'}</a></div>
+    </div>
+    <div class="grid">${vm.featured.map((p) => productCard(p, vm)).join('')}</div>
+    <div class="pagefoot">
+      <a class="btn btn--solid" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
+      ${
+        vm.categories.length
+          ? `<a class="btn btn--ghost" href="${attrUrl(vm.nav.categories)}">Browse ${
+              vm.counts.categories
+            } ${vm.counts.categories === 1 ? 'category' : 'categories'}</a>`
+          : ''
+      }
+    </div>
+  </div>
+</section>`;
+}
+
+/** The category index: one tile per category, each its own page. */
+function categoryIndexSection(vm: ViewModel): string {
+  const cats = vm.categories.filter((c) => c.count > 0);
+  if (!cats.length) return `<section class="section"><div class="wrap">${emptyCatalogue(vm)}</div></section>`;
+  const tiles = cats
+    .map((c) => {
+      const shot = vm.products.find((p) => p.category === c.category && p.image);
+      return `<a class="catcard" href="${attrUrl(categoryHref(vm.slug, c.slug, vm.nav.pages, vm.preview))}">
+      ${
+        shot && shot.image
+          ? `<img class="catcard__img" src="${attrUrl(shot.image)}" alt="" width="600" height="450" loading="lazy" decoding="async">`
+          : '<span class="catcard__img catcard__img--none" aria-hidden="true"></span>'
+      }
+      <span class="catcard__body"><span class="catcard__name">${esc(
+        c.category
+      )}</span><span class="catcard__n">${c.count} ${c.count === 1 ? 'piece' : 'pieces'}</span></span>
+      <span class="catcard__go" aria-hidden="true">&rarr;</span>
+    </a>`;
+    })
+    .join('');
+  return `<section class="section" id="categories" aria-labelledby="cats-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__main">
+        <p class="eyebrow">Browse</p>
+        <h2 class="sec-title" id="cats-title">Shop by category</h2>
+      </div>
+      <div class="sec-head__side"><a class="sec-link" href="${attrUrl(vm.nav.shop)}">All ${
+        vm.counts.products
+      } ${vm.counts.products === 1 ? 'piece' : 'pieces'}</a></div>
+    </div>
+    <div class="catgrid">${tiles}</div>
+  </div>
+</section>`;
+}
+
+/** A single category's products: its own title, its way back, its own grid. */
+function categoryPage(vm: ViewModel): string {
+  const slug = vm.categorySlug || '';
+  const items = vm.products.filter((p) => slugifyCategory(p.category) === slug);
+  const title = vm.categoryTitle || 'Category';
+  return `${pageHead(title, 'Category', vm.nav.categories, 'All categories')}
+<section class="section" id="collection" aria-labelledby="collection-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__main">
+        <p class="eyebrow">In this category</p>
+        <h2 class="sec-title sec-title--sm" id="collection-title">${esc(title)}</h2>
+        <p class="sec-note">${items.length} ${items.length === 1 ? 'piece' : 'pieces'} in ${esc(title)}</p>
+      </div>
+      <div class="sec-head__side">${
+        vm.whatsapp.contactUrl
+          ? `<a class="sec-link" href="${esc(
+              vm.whatsapp.contactUrl
+            )}" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>`
+          : ''
+      }</div>
+    </div>
+    ${
+      items.length
+        ? `<div class="grid" id="product-grid">${items.map((p) => productCard(p, vm)).join('')}</div>`
+        : emptyCatalogue(vm)
+    }
+  </div>
+</section>`;
 }

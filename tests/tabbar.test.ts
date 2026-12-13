@@ -100,23 +100,50 @@ describe('the floating bottom nav renders only real destinations', () => {
   });
 
   it('gives every anchor target that exists on the page', () => {
+    // starter: the tabs are hash anchors into the single page, and every hash
+    // has to resolve to a section that is actually rendered
     const { doc } = render(store(), [product({ category: 'Bundles' })]);
-    const anchors = Array.from(doc.querySelectorAll('#tabbar a[href^="#"]'));
-    expect(anchors.length).toBeGreaterThan(0);
-    for (const a of anchors) {
-      const id = (a.getAttribute('href') || '').slice(1);
+    const links = Array.from(doc.querySelectorAll('#tabbar a'));
+    expect(links.length).toBeGreaterThan(0);
+    let hashes = 0;
+    for (const a of links) {
+      const href = a.getAttribute('href') || '';
+      const hashAt = href.indexOf('#');
+      if (hashAt === -1) continue;
+      hashes += 1;
+      const id = href.slice(hashAt + 1);
       expect(id.length).toBeGreaterThan(0);
       expect(doc.getElementById(id), `no #${id} for the ${a.textContent?.trim()} tab`).not.toBeNull();
     }
+    expect(hashes).toBeGreaterThan(0);
+  });
+
+  it('points growth tabs at the real pages, not hash anchors', () => {
+    const { doc } = render(store({ tier: 'growth' }), [product({ category: 'Bundles' })]);
+    const hrefs = Array.from(doc.querySelectorAll('#tabbar a')).map((a) => a.getAttribute('href') || '');
+    expect(hrefs.some((h) => /\/s\/labubu-starter\/shop$/.test(h))).toBe(true);
+    expect(hrefs.some((h) => /\/s\/labubu-starter\/categories$/.test(h))).toBe(true);
+    expect(hrefs.some((h) => /\/s\/labubu-starter\/cart$/.test(h))).toBe(true);
+    expect(hrefs.some((h) => h.startsWith('#'))).toBe(false);
   });
 
   it('wires the cart tab to the same opener the header uses', () => {
-    const { doc } = render(store({ tier: 'growth' }), [product()]);
+    // starter draws the cart as a section on the page: both the header cart and
+    // the tab open that one drawer
+    const { doc } = render(store(), [product()]);
     const tab = doc.querySelector('#tabbar [data-cart-open]');
     expect(tab).not.toBeNull();
     expect(tab!.getAttribute('aria-controls')).toBe('cart');
     expect(doc.getElementById('cart')).not.toBeNull();
     // the badge the cart code updates lives inside the tab, so the count shows
+    expect(tab!.querySelector('[data-cart-count]')).not.toBeNull();
+  });
+
+  it('sends the growth cart tab to /cart, where the cart lives', () => {
+    const { doc } = render(store({ tier: 'growth' }), [product()]);
+    const tab = doc.querySelector('#tabbar [data-cart-open]');
+    expect(tab).not.toBeNull();
+    expect(tab!.getAttribute('href')).toMatch(/\/s\/labubu-starter\/cart$/);
     expect(tab!.querySelector('[data-cart-count]')).not.toBeNull();
   });
 
@@ -159,21 +186,34 @@ describe('the bar cannot cover the end of the page', () => {
     return body.slice(body.indexOf('{'));
   };
 
-  it('is a floating pill, inset from the screen edges', () => {
+  it('is a flat full-width bar for starter: no inset, no capsule, no shadow', () => {
     const block = phoneBlock();
+    expect(block).toMatch(/left:\s*0;/);
+    expect(block).toMatch(/right:\s*0;/);
+    expect(block).toMatch(/bottom:\s*0;/);
+    expect(block).toMatch(/border-radius:\s*0/);
+    expect(block).toMatch(/box-shadow:\s*none/);
+    expect(block).toMatch(/border-top:\s*1px solid/);
+    // flush at the edge, but still clear of the home indicator
+    expect(block).toMatch(/env\(safe-area-inset-bottom/);
+    // the flat bar itself carries none of the capsule furniture; the growth
+    // override that follows in the same media query is asserted separately
+    const first = block.slice(block.indexOf('.tabbar'), block.indexOf('}') + 1);
+    expect(first).not.toMatch(/999px/);
+    expect(first).not.toMatch(/0 8px 30px/);
+  });
+
+  it('keeps the floating pill for growth only', () => {
+    const pill = css.slice(css.indexOf("[data-tier='growth'] .tabbar"));
+    const block = pill.slice(pill.indexOf('{'), pill.indexOf('}') + 1);
     expect(block).toMatch(/border-radius:\s*999px/);
     expect(block).toMatch(/left:\s*12px/);
     expect(block).toMatch(/right:\s*12px/);
     expect(block).toMatch(/bottom:\s*calc\(10px \+ env\(safe-area-inset-bottom/);
-    expect(block).toMatch(/margin-inline:\s*auto/);
     expect(block).toMatch(/max-width:\s*min\(560px, calc\(100% - 24px\)\)/);
-    // the capsule is the store's ink, near-opaque, with a soft drop shadow
+    expect(block).toMatch(/box-shadow:\s*0 8px 30px rgba\(0, 0, 0, 0\.35\)/);
     expect(block).toMatch(/background:\s*color-mix\(in srgb, var\(--ink/);
     expect(block).toMatch(/backdrop-filter:/);
-    expect(block).toMatch(/box-shadow:\s*0 8px 30px rgba\(0, 0, 0, 0\.35\)/);
-    // no edge-to-edge furniture left over: the old bar had a top hairline and
-    // sat flush at left/right 0
-    expect(block).not.toMatch(/left:\s*0;/);
   });
 
   it('is hidden at 860px and up, where the header nav carries the links', () => {
@@ -189,7 +229,8 @@ describe('the bar cannot cover the end of the page', () => {
     const bodyRule = mine.slice(mine.indexOf('  body {'));
     const block = bodyRule.slice(0, bodyRule.indexOf('}'));
     // 48px tab + 10px capsule padding + the 10px bottom inset, plus air
-    expect(block).toMatch(/padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom/);
+    expect(block).toMatch(/padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom/);
+    expect(css).toMatch(/padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom/);
   });
 
   it('marks the active tab with the accent colour, not a filled block', () => {
@@ -213,7 +254,7 @@ describe('the bar cannot cover the end of the page', () => {
   it('steps out of the way for the menu and the sticky buy bar', () => {
     expect(css).toMatch(/body\.nav-open \.tabbar/);
     expect(css).toMatch(/body\.has-pdbuy \.tabbar/);
-    expect(css).toMatch(/translateY\(calc\(100% \+ 24px\)\)/);
+    expect(css).toMatch(/translateY\(1[0-9]{2}%\)/);
     // and it is out of the hit-test tree while it is off screen
     expect(css).toMatch(/pointer-events:\s*none/);
   });

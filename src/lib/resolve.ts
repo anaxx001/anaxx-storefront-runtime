@@ -9,6 +9,12 @@ import {
 export type TenantSource = 'path' | 'subdomain' | 'query' | 'none';
 export type Tier = 'starter' | 'growth';
 
+/**
+ * The growth-only pages. A starter store never has them: the worker redirects
+ * any of these paths back to the landing page (documented, single rule).
+ */
+export type StorePage = 'shop' | 'categories' | 'cart' | 'category';
+
 export interface TenantInput {
   hostname: string;
   pathname: string;
@@ -38,6 +44,10 @@ export interface Resolution {
    * a product that is not in this store's rows is a 404.
    */
   productId?: string | null;
+  /** Growth page requested by the path (/shop, /categories, /cart, /c/<cat>). */
+  page?: StorePage | null;
+  /** Category slug from /s/<slug>/c/<categorySlug>, only when page==='category'. */
+  categorySlug?: string | null;
 }
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -154,6 +164,57 @@ export function productIdFromPath(pathname: string): string | null {
 }
 
 /**
+ * Growth page from the tail of /s/<slug>/…:
+ *   /s/<slug>/shop          → 'shop'
+ *   /s/<slug>/categories    → 'categories'
+ *   /s/<slug>/cart          → 'cart'
+ *   /s/<slug>/c/<catSlug>   → 'category' + categorySlug
+ * Anything else (an unknown tail, an overlong or malformed category slug) is
+ * not a page; the worker treats that as the landing page and 404s unknown
+ * clearer shapes exactly as it did before these pages existed.
+ */
+export interface PageRef {
+  page: StorePage;
+  categorySlug: string | null;
+}
+
+export function pageFromPath(pathname: string): PageRef | null {
+  if (!pathname.startsWith(PATH_PREFIX)) return null;
+  const parts = pathname.slice(PATH_PREFIX.length).split('/').filter(Boolean);
+  if (parts.length < 2) return null;
+  const seg = parts[1];
+  if ((seg === 'shop' || seg === 'categories' || seg === 'cart') && parts.length === 2) {
+    return { page: seg, categorySlug: null };
+  }
+  if (seg === 'c' && parts.length === 3) {
+    let slug = parts[2];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      return null;
+    }
+    slug = slug.trim().toLowerCase();
+    if (!slug || slug.length > SLUG_MAX || !SLUG_RE.test(slug)) return null;
+    return { page: 'category', categorySlug: slug };
+  }
+  return null;
+}
+
+/** Display name for a category slug: 'hair-care' → 'Hair Care'. */
+export function categoryLabel(categorySlug: string): string {
+  return categorySlug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function pageFields(pathname: string): Pick<Resolution, 'page' | 'categorySlug'> {
+  const ref = pageFromPath(pathname);
+  return ref ? { page: ref.page, categorySlug: ref.categorySlug } : { page: null, categorySlug: null };
+}
+
+/**
  * Resolution precedence (documented, deterministic):
  *   1. explicit path  /s/<slug>
  *   2. tenant subdomain  <slug>.<base-domain>
@@ -181,6 +242,7 @@ export function resolveTenant(input: TenantInput): Resolution {
     malformed: false,
     reason: 'no-tenant',
     productId: productIdFromPath(pathname),
+    ...pageFields(pathname),
   };
 
   if (!isValidHostname(host)) {

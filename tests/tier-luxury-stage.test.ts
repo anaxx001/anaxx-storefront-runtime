@@ -153,8 +153,13 @@ describe('the dark stage hero', () => {
   });
 
   it('bleeds the hero photo in low and masks it out, and keeps a scrim under the type', () => {
-    expect(block(layer, "[data-tier='growth'] .hero--bleed .hero__media img")).toContain('opacity: 0.42');
-    expect(block(layer, "[data-tier='growth'] .hero--bleed .hero__media")).toContain('mask-image');
+    // lightened on the owner's steer: the photo reads through the wash now
+    expect(block(layer, "[data-tier='growth'] .hero--bleed .hero__media img")).toContain('opacity: 0.74');
+    const mask = block(layer, "[data-tier='growth'] .hero--bleed .hero__media");
+    expect(mask).toContain('mask-image');
+    // the mask lets most of the frame through and only fades at the very foot
+    expect(mask).toMatch(/rgb\(0 0 0 \/ 0\.9[0-9]\) 0%/);
+    expect(mask).toMatch(/rgb\(0 0 0 \/ 0\.(7|8)[0-9]\) 4[0-9]%/);
     const scrim = block(layer, "[data-tier='growth'] .hero--bleed .hero__scrim");
     expect(scrim.match(/color-mix/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
   });
