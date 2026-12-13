@@ -115,11 +115,18 @@ describe('growth has the four real pages', () => {
     expect(body).toContain('/s/velora-hair-growth/categories');
   });
 
-  it('starter never gets the new routes: /shop redirects to the landing', async () => {
+  it('starter serves its supporting routes and bounces the growth-only ones', async () => {
     stub('starter');
-    for (const p of ['/shop', '/categories', '/cart', '/c/wigs']) {
+    // /shop and /cart resolve: a shared link or a cart button must land on a
+    // real page, never a redirect back to the landing.
+    for (const p of ['/shop', '/cart']) {
       const res = await get(`/s/neria-skin-starter${p}`);
-      expect(res.status).toBe(302);
+      expect(res.status, p).toBe(200);
+    }
+    // Category pages stay growth-only: the documented 302 to the landing.
+    for (const p of ['/categories', '/c/wigs']) {
+      const res = await get(`/s/neria-skin-starter${p}`);
+      expect(res.status, p).toBe(302);
       expect(res.headers.get('location')).toContain('/s/neria-skin-starter');
       expect(res.headers.get('location')).not.toContain(p);
     }

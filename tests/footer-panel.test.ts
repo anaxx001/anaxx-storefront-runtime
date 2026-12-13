@@ -125,11 +125,10 @@ describe('closing panel', () => {
   it('renders numbered steps, the store photo and the WhatsApp CTA', () => {
     const html = contactBand(view());
     expect(html).toContain('class="closing__panel');
-    expect(html).toContain('class="steps"');
-    expect(html.match(/class="steps__n"/g)).toHaveLength(3);
-    expect(html).toContain('Build the bag');
-    expect(html).toContain('Send one message');
-    expect(html).toContain('Confirm with the store');
+    // no numbered ordering explainer: that copy was the runtime narrating
+    // itself to a shopper, and it is deleted at the render source
+    expect(html).not.toContain('class="steps"');
+    expect(html).not.toContain('Send one message');
     expect(html).toContain('class="closing__media"');
     expect(html).toContain('https://cdn.example/oil.jpg');
     expect(html).toContain('class="btn btn--wa btn--lg closing__cta"');
@@ -141,7 +140,7 @@ describe('closing panel', () => {
     const html = contactBand(view({}, [product({ image_url: null } as Partial<Product>)]));
     expect(html).toContain('closing__panel--flat');
     expect(html).not.toContain('closing__media');
-    expect(html).toContain('class="steps"');
+    expect(html).not.toContain('class="steps"');
   });
 
   it('shows no ordering steps and no CTA when there is no WhatsApp number', () => {

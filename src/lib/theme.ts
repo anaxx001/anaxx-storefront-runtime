@@ -532,7 +532,9 @@ export const FEATURE_MAP: Readonly<Record<Tier, Features>> = Object.freeze({
   starter: Object.freeze({
     filters: false,
     sort: false,
-    quickView: false,
+    /* Starter is the compact single page: a peek at a product without leaving
+       the collection is part of that, and the brief requires it. */
+    quickView: true,
     related: false,
     search: false,
     cart: true,

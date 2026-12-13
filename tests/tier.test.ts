@@ -7,7 +7,9 @@ import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
 const flags = (t: 'starter' | 'growth') => featuresForTier(t) as unknown as Record<string, boolean>;
-const GROWTH_ONLY = ['filters', 'sort', 'quickView', 'related'];
+const GROWTH_ONLY = ['filters', 'sort', 'related'];
+// quickView moved to Starter in the storefront repair: Quick View is required on
+// every product card in both packages.
 
 const resolution: Resolution = {
   slug: 'velora-hair',

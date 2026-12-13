@@ -4,6 +4,7 @@
  * copied by hand.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { buildViewModel } from '../src/lib/view-model';
 import { productCard, toolbar, bands, storeBody } from '../src/render/markup';
 import { buildEnquiryUrl, buildOrderUrl } from '../src/lib/whatsapp';
@@ -140,43 +141,53 @@ describe('whatsapp url construction', () => {
   });
 });
 
-describe('consult and pickup bands', () => {
-  it('render in preview with the static copy and a consult link', () => {
-    const v = vm(store(), [product()], true);
-    const html = bands(v);
-    expect(html).toContain('Ask about your skin concern');
-    expect(html).toContain('Rukpokwu-Eneka Road, Port Harcourt');
-    expect(html).toContain('Delivery fee and coverage are confirmed per order');
-    expect(html).toContain('https://wa.me/2348140458027?text=');
+describe('pickup band: the store owns it, or there is none', () => {
+  it('renders no static copy, no consult block and no borrowed address', () => {
+    for (const status of ['live', 'draft']) {
+      const v = vm(store({ status, pickup_line: null, pickup_note: null }), [product()], true);
+      const html = bands(v);
+      // nothing at all: no consult band, no placeholder pickup address, no
+      // cross-store delivery promise, no enquiry link borrowed from a demo
+      expect(html, status).toBe('');
+      expect(html).not.toContain('Ask about your skin concern');
+      expect(html).not.toContain('consult');
+      expect(html).not.toContain('Port Harcourt');
+      expect(html).not.toContain('Delivery fee and coverage are confirmed per order');
+      expect(html).not.toContain('2348140458027');
+    }
   });
 
-  it('stay off a live store page so live identities do not change', () => {
-    const v = vm(store({ status: 'live' }), [product()], false);
-    expect(bands(v)).toBe('');
-  });
-
-  it('an owner-typed pickup line does render live, with no placeholder copy around it', () => {
+  it('renders only the owner-typed pickup note, on a live store too', () => {
     const v = vm(
       store({
         status: 'live',
-        pickup_line: 'Pickup: 12 Aba Road, Port Harcourt',
+        pickup_line: 'INTERNAL: he gave me nothing to work with, should customers drop by his school??',
         pickup_note: 'Weekdays 10am to 6pm, call before you come.',
       }),
       [product()],
       false
     );
     const html = bands(v);
-    expect(html).toContain('Pickup: 12 Aba Road, Port Harcourt');
     expect(html).toContain('Weekdays 10am to 6pm');
-    // the default consult band is still there; the default pickup placeholder
-    // address and delivery sentence are not.
-    expect(html).not.toContain('Rukpokwu-Eneka Road, Port Harcourt');
-    expect(html).not.toContain('Delivery fee and coverage are confirmed per order');
+    // the admin-only line is never public, whatever it says
+    expect(html).not.toContain('INTERNAL');
+    expect(html).not.toContain('drop by his school');
+    expect(html).not.toContain('Port Harcourt');
   });
 
-  it('falls back to the default pickup copy on a draft when the store has none', () => {
-    const v = vm(store({ status: 'draft', pickup_line: null, pickup_note: null }), [product()], true);
-    expect(bands(v)).toContain('Rukpokwu-Eneka Road, Port Harcourt');
+  it('returns an empty string when the note is blank, so no empty heading ships', () => {
+    for (const blank of ['', '   ', null]) {
+      const v = vm(store({ status: 'live', pickup_note: blank, pickup_line: 'Pickup: 12 Aba Road, Port Harcourt' }), [product()], false);
+      expect(bands(v), String(blank)).toBe('');
+    }
+  });
+
+  it('has no static band left anywhere in the config', () => {
+    const src = readFileSync(new URL('../src/config/bands.ts', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/export const CONSULT_BAND/);
+    expect(src).not.toMatch(/export const PICKUP_BAND/);
+    expect(src).not.toMatch(/Rukpokwu/);
+    expect(src).not.toMatch(/Ask about your skin concern/);
   });
 });
 

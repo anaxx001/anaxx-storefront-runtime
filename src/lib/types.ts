@@ -24,6 +24,12 @@ export interface Store {
   currency: string | null;
   whatsapp_number: string | null;
   status: string | null;
+  /**
+   * Explicit demo designation. The only thing that may put a demo badge on a
+   * public page; never inferred from the name, slug or product count. Absent
+   * until the column exists, in which case the theme key plays the same role.
+   */
+  is_demo?: boolean | null;
   /** Present only when the anon grant allows it (Phase 2 proposal). */
   tier?: string | null;
   /**

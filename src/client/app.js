@@ -238,105 +238,8 @@ function growth() {
     apply();
   });
 
-  /* quick view — dialog content is built with textContent only */
-  const dialog = doc.getElementById('quick-view');
-  if (dialog && typeof dialog.showModal === 'function' && data.length) {
-    const $ = (id) => doc.getElementById(id);
-    let opener = null;
-
-    const fill = (product) => {
-      $('qv-title').textContent = product.name;
-      const media = $('qv-media');
-      media.textContent = '';
-      if (product.image) {
-        const img = doc.createElement('img');
-        img.alt = product.name;
-        img.decoding = 'async';
-        img.src = product.image;
-        img.addEventListener('error', () => markBroken(img), { once: true });
-        media.appendChild(img);
-      }
-      $('qv-cat').textContent = product.category || '';
-      $('qv-price').textContent = '';
-      const now = doc.createElement('strong');
-      now.textContent = product.priceLabel || '';
-      $('qv-price').appendChild(now);
-      if (product.priceWasLabel) {
-        const was = doc.createElement('s');
-        was.textContent = product.priceWasLabel;
-        $('qv-price').appendChild(was);
-      }
-      $('qv-desc').textContent = product.description || '';
-      const cta = $('qv-cta');
-      const oos = $('qv-oos');
-      if (product.outOfStock || !product.order) {
-        cta.hidden = true;
-        oos.hidden = false;
-        oos.textContent = product.outOfStock
-          ? 'Out of stock right now'
-          : 'This store has no WhatsApp number on file';
-      } else {
-        cta.hidden = false;
-        oos.hidden = true;
-        cta.href = product.order;
-        cta.setAttribute('aria-label', `Order ${product.name} on WhatsApp`);
-      }
-
-      const rel = $('qv-related');
-      const list = $('qv-rel-list');
-      list.textContent = '';
-      const related = data
-        .filter((p) => p.id !== product.id && p.category === product.category)
-        .slice(0, 3);
-      if (related.length) {
-        rel.hidden = false;
-        for (const p of related) {
-          const li = doc.createElement('li');
-          const a = doc.createElement('a');
-          a.href = '#';
-          a.dataset.qv = p.id;
-          a.textContent = p.name;
-          const price = doc.createElement('span');
-          price.textContent = p.priceLabel || '';
-          a.appendChild(price);
-          li.appendChild(a);
-          list.appendChild(li);
-        }
-      } else {
-        rel.hidden = true;
-      }
-    };
-
-    const open = (id, trigger) => {
-      const product = data.find((p) => p.id === id);
-      if (!product) return;
-      opener = trigger || null;
-      fill(product);
-      dialog.showModal();
-      doc.body.style.overflow = 'hidden';
-    };
-
-    const close = () => {
-      if (dialog.open) dialog.close();
-    };
-
-    doc.addEventListener('click', (event) => {
-      const trigger = event.target.closest('[data-qv]');
-      if (!trigger) return;
-      event.preventDefault();
-      open(trigger.dataset.qv, trigger);
-    });
-
-    doc.getElementById('qv-close')?.addEventListener('click', close);
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) close();
-    });
-    dialog.addEventListener('close', () => {
-      doc.body.style.overflow = '';
-      if (opener && doc.contains(opener)) opener.focus();
-    });
-  }
 }
+
 
 /* ── 3. cart ──────────────────────────────────────────────────────────── */
 
@@ -516,7 +419,8 @@ function cart() {
       price: Number.isFinite(price) ? price : null,
       priceLabel: add.dataset.priceLabel || '',
     });
-    const next = addLine(lines, { ...line, qty: 1 });
+    const wanted = Math.max(1, Math.min(99, Number(add.dataset.qty) || 1));
+    const next = addLine(lines, { ...line, qty: wanted });
     update(next);
     const stored = Array.isArray(next) ? next.find((l) => l && l.id === line.id) : null;
     const qty = stored && Number.isFinite(Number(stored.qty)) ? Number(stored.qty) : 1;
@@ -919,6 +823,7 @@ function boot() {
   cart();
   pdbuy();
   menu();
+  quickView();
   tabbarActive();
   headFit();
   luxReveal();
@@ -930,4 +835,162 @@ if (doc.readyState === 'loading') {
   doc.addEventListener('DOMContentLoaded', boot, { once: true });
 } else {
   boot();
+}
+
+/**
+ * Quick view. Wired on every storefront page, not inside growth(): growth()
+ * bails out when the page has no #product-grid, and the growth landing page
+ * renders featured cards instead of a grid, so binding the dialog there left
+ * every Quick View button on that page clicking into nothing.
+ *
+ * Product data comes from the #anaxx-products JSON island the server emits
+ * whenever the package offers quick view. Dialog content is built with
+ * textContent only (no innerHTML of store data).
+ */
+function quickView() {
+  const dialog = doc.getElementById('quick-view');
+  const dataEl = doc.getElementById('anaxx-products');
+  if (!dialog || typeof dialog.showModal !== 'function' || !dataEl) return;
+
+  let data = [];
+  try {
+    const parsed = JSON.parse(dataEl.textContent || '[]');
+    if (Array.isArray(parsed)) data = parsed;
+  } catch {
+    data = [];
+  }
+  if (!data.length) return;
+
+    const $ = (id) => doc.getElementById(id);
+    let qty = 1;
+
+    const step = (delta) => {
+      qty = Math.min(99, Math.max(1, qty + delta));
+      const count = $('qv-count');
+      if (count) count.textContent = String(qty);
+      const add = $('qv-add');
+      if (add) add.dataset.qty = String(qty);
+    };
+
+    doc.addEventListener('click', (event) => {
+      const hit = event.target.closest('[data-qv-step]');
+      if (!hit) return;
+      event.preventDefault();
+      step(Number(hit.dataset.qvStep) === -1 ? -1 : 1);
+    });
+    let opener = null;
+
+    const fill = (product) => {
+      $('qv-title').textContent = product.name;
+      const media = $('qv-media');
+      media.textContent = '';
+      if (product.image) {
+        const img = doc.createElement('img');
+        img.alt = product.name;
+        img.decoding = 'async';
+        img.src = product.image;
+        img.addEventListener('error', () => markBroken(img), { once: true });
+        media.appendChild(img);
+      }
+      $('qv-cat').textContent = product.category || '';
+      $('qv-price').textContent = '';
+      const now = doc.createElement('strong');
+      now.textContent = product.priceLabel || '';
+      $('qv-price').appendChild(now);
+      if (product.priceWasLabel) {
+        const was = doc.createElement('s');
+        was.textContent = product.priceWasLabel;
+        $('qv-price').appendChild(was);
+      }
+      $('qv-desc').textContent = product.description || '';
+      qty = 1;
+      const count = $('qv-count');
+      if (count) count.textContent = '1';
+      const add = $('qv-add');
+      if (add) {
+        const buyable = !product.outOfStock && product.price !== null && product.price !== undefined;
+        add.hidden = !buyable;
+        add.disabled = !buyable;
+        if (buyable) {
+          add.dataset.add = product.id;
+          add.dataset.name = product.name;
+          add.dataset.price = String(product.price);
+          add.dataset.priced = '1';
+          add.dataset.priceLabel = product.priceLabel || '';
+          add.dataset.qty = '1';
+        }
+      }
+      const cta = $('qv-cta');
+      const oos = $('qv-oos');
+      if (product.outOfStock || !product.order) {
+        cta.hidden = true;
+        oos.hidden = false;
+        oos.textContent = product.outOfStock
+          ? 'Out of stock right now'
+          : 'This store has no WhatsApp number on file';
+      } else {
+        cta.hidden = false;
+        oos.hidden = true;
+        cta.href = product.order;
+        cta.setAttribute('aria-label', `Order ${product.name} on WhatsApp`);
+      }
+
+      const rel = $('qv-related');
+      const list = $('qv-rel-list');
+      list.textContent = '';
+      const related = data
+        .filter((p) => p.id !== product.id && p.category === product.category)
+        .slice(0, 3);
+      if (related.length) {
+        rel.hidden = false;
+        for (const p of related) {
+          const li = doc.createElement('li');
+          const a = doc.createElement('a');
+          a.href = '#';
+          a.dataset.qv = p.id;
+          a.textContent = p.name;
+          const price = doc.createElement('span');
+          price.textContent = p.priceLabel || '';
+          a.appendChild(price);
+          li.appendChild(a);
+          list.appendChild(li);
+        }
+      } else {
+        rel.hidden = true;
+      }
+    };
+
+    const open = (id, trigger) => {
+      const product = data.find((p) => p.id === id);
+      if (!product) return;
+      opener = trigger || null;
+      fill(product);
+      dialog.showModal();
+      doc.body.style.overflow = 'hidden';
+    };
+
+    const close = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    doc.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-qv]');
+      if (!trigger) return;
+      event.preventDefault();
+      open(trigger.dataset.qv, trigger);
+    });
+
+    doc.getElementById('qv-close')?.addEventListener('click', close);
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+    dialog.addEventListener('close', () => {
+      doc.body.style.overflow = '';
+      qty = 1;
+      if (opener && doc.contains(opener)) opener.focus();
+    });
+    dialog.addEventListener('cancel', () => {
+      /* Escape: let the dialog close, then the close handler restores state. */
+      doc.body.style.overflow = '';
+    });
 }

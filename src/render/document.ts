@@ -18,6 +18,12 @@ export interface Seo {
 }
 
 export interface DocumentOptions {
+  /**
+   * True only when the store is explicitly designated a demo (stores.is_demo,
+   * or the `demo` key in its theme). A live store never gets this badge, and a
+   * preview session is signalled by the preview banner, not by this badge.
+   */
+  demo?: boolean;
   seo: Seo;
   theme: StoreTheme | null;
   body: string;
@@ -114,7 +120,7 @@ ${og}
 <a class="skip" href="#main">Skip to content</a>
 ${o.banner ?? ''}
 <div id="app">${o.body}</div>
-${demoBadge()}
+${o.demo ? demoBadge() : ''}
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" data-toast hidden></div>
 ${
   o.templates
@@ -188,13 +194,13 @@ export function missingStorePage(slug: string | null, preview: boolean): string 
   });
 }
 
-export function productNotFoundPage(storeName: string, storeHref: string): string {
+export function productNotFoundPage(storeName: string, storeHref: string, demo = false): string {
   return shellPage({
     title: `Piece not found · ${storeName}`,
     description: `That piece is not part of ${storeName}.`,
     robots: 'noindex, nofollow',
     status: 'missing',
-    demo: true,
+    demo,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">${esc(storeName)}</p>
       <h1 class="page__title">That piece is not in this store</h1>
@@ -206,13 +212,13 @@ export function productNotFoundPage(storeName: string, storeHref: string): strin
   });
 }
 
-export function unavailableStorePage(name: string, status: string): string {
+export function unavailableStorePage(name: string, status: string, demo = false): string {
   return shellPage({
     title: `${name} is not published · Anaxx Commerce`,
     description: `${name} is not accepting visitors yet.`,
     robots: 'noindex, nofollow',
     status: 'unavailable',
-    demo: true,
+    demo,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">${esc(name)}</p>
       <h1 class="page__title">This store is ${esc(status)}</h1>
@@ -222,13 +228,13 @@ export function unavailableStorePage(name: string, status: string): string {
   });
 }
 
-export function errorPage(message: string, storeSlug: string | null): string {
+export function errorPage(message: string, storeSlug: string | null, demo = false): string {
   return shellPage({
     title: 'Storefront unavailable · Anaxx Commerce',
     description: 'The store could not be loaded.',
     robots: 'noindex, nofollow',
     status: 'error',
-    demo: true,
+    demo,
     inner: `<section class="page"><div class="wrap page__inner">
       <p class="eyebrow">Storefront</p>
       <h1 class="page__title">The store did not load</h1>

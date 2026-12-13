@@ -11,7 +11,6 @@ import {
   buildTextUrl,
   normaliseWhatsAppNumber,
 } from './whatsapp';
-import { CONSULT_BAND, PICKUP_BAND } from '../config/bands';
 import { socialLinks, type SocialLink } from './socials';
 import { productHref, storeHref, storeNav, type StoreNav } from './paths';
 
@@ -112,6 +111,8 @@ export interface ViewModel {
   tagline: string | null;
   logoUrl: string | null;
   status: string;
+  /** Explicitly designated demo store (never inferred from name or content). */
+  demo: boolean;
   /** The store's own home path, preview flag preserved. */
   href: string;
   currency: string;
@@ -136,24 +137,21 @@ export interface ViewModel {
   seo: { title: string; description: string; canonical: string; ogImage: string | null };
   counts: { products: number; categories: number; outOfStock: number; unpriced: number };
   /**
-   * Customer-facing pickup copy. The owner's own words when the store row has
-   * them (migration_010 pickup_line / pickup_note), otherwise today's defaults
-   * from config/bands.ts. `source` says which, so the page can decide whether
-   * placeholder copy is allowed to show on a live store.
+   * Customer-facing pickup copy. Only ever the store's OWN public hours
+   * (stores.pickup_note). Empty means the section is not rendered at all: no
+   * static fallback copy, and never the admin-only pickup_line.
    */
   bands: {
-    consult: typeof CONSULT_BAND;
-    pickup: {
-      eyebrow: string;
-      title: string;
-      lede: string;
-      note: string;
-    };
-    pickupSource: 'store' | 'default';
-    consultUrl: string | null;
+    pickup: { hours: string };
+    pickupSource: 'store' | 'none';
   };
   /** Icon-only footer links the store actually has (may be empty). */
   socials: SocialLink[];
+  /**
+   * The store's own about copy (stores.theme.about), plain text. null means the
+   * owner supplied none, and the /about route is neither linked nor served.
+   */
+  about: string | null;
   /**
    * Growth pages: which of them this request is rendering, from the path.
    * null means the landing page (the only page a starter store ever serves).
@@ -343,14 +341,27 @@ export function buildViewModel(
   const title = store.tagline ? `${store.name} · ${store.tagline}` : store.name;
   const description = [store.tagline, lede].filter(Boolean).join(' ').slice(0, 300);
 
-  // Growth-only pages. A starter store has page=null and its nav hrefs stay the
-  // hash anchors, so its document is byte-identical to what it shipped before.
+  // Growth-only pages. A starter store's nav hrefs stay the hash anchors and its
+  // landing page is byte-identical to what it shipped before; the one exception
+  // is a supporting route (/shop, /cart) that must resolve instead of bouncing
+  // a shared link back to the landing.
   const growth = tier === 'growth';
-  const page: StorePage | null = growth ? opts.resolution.page ?? null : null;
+  const requested = opts.resolution.page ?? null;
+  const page: StorePage | null = growth
+    ? requested
+    : requested === 'shop' || requested === 'cart'
+      ? requested
+      : null;
   const categorySlug = page === 'category' ? opts.resolution.categorySlug ?? null : null;
   // A landing page highlights its first few pieces; a category page needs the
   // pieces in that category and nothing else.
   const featured = views.filter((v) => !v.outOfStock).slice(0, 6);
+
+  // About copy is per store, from its theme object. Nothing shared, no filler:
+  // a store that wrote none has no about page at all.
+  const themeSource = readThemeObject(store.theme);
+  const aboutRaw = typeof themeSource.about === 'string' ? themeSource.about.trim() : '';
+  const about = aboutRaw ? aboutRaw.slice(0, 4000) : null;
 
   return {
     slug: store.slug,
@@ -388,46 +399,49 @@ export function buildViewModel(
       unpriced: views.filter((v) => !v.priced).length,
     },
     socials: socialLinks(store as unknown as Record<string, unknown>),
+    about,
     page,
     categorySlug,
     categoryTitle: categorySlug ? categoryLabel(categorySlug) : null,
-    nav: storeNav(store.slug, growth, opts.resolution.preview),
+    nav: storeNav(store.slug, growth, opts.resolution.preview, about !== null),
     featured,
-    bands: {
-      consult: CONSULT_BAND,
-      ...pickupCopy(store),
-      consultUrl: buildTextUrl(
-        store.whatsapp_number,
-        CONSULT_BAND.message.replace('{store}', store.name.trim())
-      ),
-    },
+    demo: isDemoStore(store),
+    bands: pickupCopy(store),
   };
 }
 
 /**
- * Pickup band copy. A store's own pickup_line / pickup_note win; anything blank
- * falls back to PICKUP_BAND, one field at a time, so half-filled copy never
- * renders as an empty heading. When the owner typed a note it replaces the
- * lede-and-note pair with that single sentence rather than printing it thrice.
+ * Is this store explicitly designated a demo?
+ *
+ * The authoritative flags are `stores.is_demo` (added by the migration in the
+ * report; absent today) and the `demo` key in the store theme JSON. A store is
+ * NOT a demo because of its slug, name, product count or missing content, and
+ * `status = 'live'` never becomes a demo by accident.
+ */
+export function isDemoStore(store: Store): boolean {
+  if (store.is_demo === true) return true;
+  if (store.is_demo === false) return false;
+  return readThemeObject(store.theme).demo === true;
+}
+
+/**
+ * Public pickup copy, and only that.
+ *
+ * `stores.pickup_line` is admin free text: it has held the owner's private
+ * notes ("You didn't leave me much to work with, should customers drop by you
+ * school perhaps??"), so it is NEVER read here and never rendered publicly.
+ * The one field this runtime treats as customer-facing is `pickup_note`
+ * (opening/pickup hours). No static fallback copy is returned: a store without
+ * its own hours simply has no pickup section.
  */
 function pickupCopy(store: Store): {
-  pickup: { eyebrow: string; title: string; lede: string; note: string };
-  pickupSource: 'store' | 'default';
+  pickup: { hours: string };
+  pickupSource: 'store' | 'none';
 } {
-  const line = typeof store.pickup_line === 'string' ? store.pickup_line.trim() : '';
-  const note = typeof store.pickup_note === 'string' ? store.pickup_note.trim() : '';
-  if (!line && !note) {
-    return { pickup: { ...PICKUP_BAND }, pickupSource: 'default' };
-  }
-  return {
-    pickup: {
-      eyebrow: PICKUP_BAND.eyebrow,
-      title: line || PICKUP_BAND.title,
-      lede: note || PICKUP_BAND.lede,
-      note: note ? '' : PICKUP_BAND.note,
-    },
-    pickupSource: 'store',
-  };
+  const hours = typeof store.pickup_note === 'string' ? store.pickup_note.trim() : '';
+  return hours
+    ? { pickup: { hours }, pickupSource: 'store' }
+    : { pickup: { hours: '' }, pickupSource: 'none' };
 }
 
 function enquiryLink(p: Product, store: Store): string | null {

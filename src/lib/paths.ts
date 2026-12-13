@@ -61,6 +61,16 @@ export function cartPath(slug: string): string {
   return `${storePath(slug)}/cart`;
 }
 
+/** Growth: the store's own about page. Only linked when the owner wrote one. */
+export function aboutPath(slug: string): string {
+  return `${storePath(slug)}/about`;
+}
+
+/** Growth: the store's contact page (WhatsApp, hours, socials it actually has). */
+export function contactPath(slug: string): string {
+  return `${storePath(slug)}/contact`;
+}
+
 function pageHref(path: string, preview: boolean): string {
   return `${path}${previewQuery(preview)}`;
 }
@@ -72,6 +82,8 @@ export interface StoreNav {
   categories: string;
   cart: string;
   contact: string;
+  /** Growth only, and only when the store supplied about copy. */
+  about: string | null;
   /** true when the hrefs above are real pages, not hash anchors */
   pages: boolean;
 }
@@ -80,7 +92,7 @@ export interface StoreNav {
  * Growth: separate pages. Starter: the hash anchors the single page renders,
  * byte for byte what it shipped before the growth pages existed.
  */
-export function storeNav(slug: string, growth: boolean, preview = false): StoreNav {
+export function storeNav(slug: string, growth: boolean, preview = false, hasAbout = false): StoreNav {
   const home = storeHref(slug, preview);
   if (growth) {
     return {
@@ -88,7 +100,8 @@ export function storeNav(slug: string, growth: boolean, preview = false): StoreN
       shop: pageHref(shopPath(slug), preview),
       categories: pageHref(categoriesPath(slug), preview),
       cart: pageHref(cartPath(slug), preview),
-      contact: home,
+      contact: pageHref(contactPath(slug), preview),
+      about: hasAbout ? pageHref(aboutPath(slug), preview) : null,
       pages: true,
     };
   }
@@ -98,6 +111,7 @@ export function storeNav(slug: string, growth: boolean, preview = false): StoreN
     categories: `${home}#categories`,
     cart: `${home}#cart`,
     contact: `${home}#contact`,
+    about: null,
     pages: false,
   };
 }

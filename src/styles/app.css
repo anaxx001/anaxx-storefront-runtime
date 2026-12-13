@@ -3217,7 +3217,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 60;
+    z-index: 55; /* under drawers (70), quick view and dialogs (200) */
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
     background: color-mix(in srgb, var(--bg, #fff) 96%, transparent);
     backdrop-filter: saturate(1.4) blur(14px);
@@ -3240,8 +3240,10 @@ body {
   /* Growth only: the floating pill, inset from the edges over its own shadow.
      data-tier lives on <html> and only growth documents carry it. */
   [data-tier='growth'] .tabbar {
-    left: 12px;
-    right: 12px;
+    /* the capsule never runs under a notch or the home indicator: each edge
+       takes whichever is larger, the design inset or the device safe area */
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     margin-inline: auto;
     max-width: min(560px, calc(100% - 24px));
@@ -3254,8 +3256,14 @@ body {
     -webkit-backdrop-filter: saturate(1.4) blur(16px);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
   }
+  /* Page clearance: the last block on every growth page, and on the cart the
+     total and the WhatsApp button, must scroll clear of the pill with room to
+     tap it. 96px covers the 58px capsule, its 10px lift and a 28px gap. */
   [data-tier='growth'] body {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  [data-tier='growth'] .cart__foot {
+    margin-bottom: 8px;
   }
 .tab__i {
   position: relative;

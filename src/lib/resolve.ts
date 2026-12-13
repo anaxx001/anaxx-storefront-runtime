@@ -13,7 +13,7 @@ export type Tier = 'starter' | 'growth';
  * The growth-only pages. A starter store never has them: the worker redirects
  * any of these paths back to the landing page (documented, single rule).
  */
-export type StorePage = 'shop' | 'categories' | 'cart' | 'category';
+export type StorePage = 'shop' | 'categories' | 'cart' | 'category' | 'about' | 'contact';
 
 export interface TenantInput {
   hostname: string;
@@ -183,7 +183,7 @@ export function pageFromPath(pathname: string): PageRef | null {
   const parts = pathname.slice(PATH_PREFIX.length).split('/').filter(Boolean);
   if (parts.length < 2) return null;
   const seg = parts[1];
-  if ((seg === 'shop' || seg === 'categories' || seg === 'cart') && parts.length === 2) {
+  if ((seg === 'shop' || seg === 'categories' || seg === 'cart' || seg === 'about' || seg === 'contact') && parts.length === 2) {
     return { page: seg, categorySlug: null };
   }
   if (seg === 'c' && parts.length === 3) {

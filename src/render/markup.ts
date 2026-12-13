@@ -163,7 +163,8 @@ export function header(vm: ViewModel): string {
     <nav class="head__nav" aria-label="Primary">
       <a href="${esc(vm.nav.shop)}">Shop</a>
       ${vm.categories.length ? `<a href="${esc(vm.nav.categories)}">Categories</a>` : ''}
-      <a href="${esc(vm.nav.pages ? vm.nav.home + '#contact' : '#contact')}">Contact</a>
+      ${vm.nav.about ? `<a href="${esc(vm.nav.about)}">About</a>` : ''}
+      <a href="${esc(vm.nav.pages ? vm.nav.contact : '#contact')}">Contact</a>
     </nav>
     <button class="navbtn" type="button" data-nav-open aria-controls="navpanel" aria-expanded="false" aria-label="Open menu">
       <span class="navbtn__bars" aria-hidden="true"></span>
@@ -195,7 +196,8 @@ ${
   <nav class="navpanel__nav" aria-label="Store">
     <a href="${esc(vm.nav.shop)}">Shop<span aria-hidden="true">&#8594;</span></a>
     ${vm.categories.length ? `<a href="${esc(vm.nav.categories)}">Categories<span aria-hidden="true">&#8594;</span></a>` : ''}
-    <a href="${esc(vm.nav.pages ? vm.nav.home + '#contact' : '#contact')}">Contact<span aria-hidden="true">&#8594;</span></a>
+    ${vm.nav.about ? `<a href="${esc(vm.nav.about)}">About<span aria-hidden="true">&#8594;</span></a>` : ''}
+    <a href="${esc(vm.nav.pages ? vm.nav.contact : '#contact')}">Contact<span aria-hidden="true">&#8594;</span></a>
   </nav>
   ${
     contact
@@ -273,7 +275,7 @@ function heroSplit(vm: ViewModel): string {
     </h1>
     <p class="hero__lede">${esc(vm.hero.lede)}</p>
     <div class="hero__actions">
-      <a class="btn btn--solid" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
+      <a class="btn btn--solid" href="${attrUrl(vm.nav.shop)}">Browse every piece</a>
       ${
         cta
           ? `<a class="btn btn--ghost" href="${esc(cta)}" target="_blank" rel="noopener noreferrer">${waIcon(
@@ -321,11 +323,6 @@ export function assurance(vm: ViewModel): string {
             'categories'
           )}, sent to ${vm.name} as one WhatsApp message.`
         : 'This store has not published a WhatsApp number yet, so ordering stays off.',
-    ],
-    [
-      'tag',
-      `Priced in ${vm.currency}`,
-      'Every price on this page is the store’s own, shown in ' + vm.currency + ' with nothing added.',
     ],
     [
       'truck',
@@ -627,51 +624,18 @@ export function categoriesSection(vm: ViewModel): string {
  * gives a zero-customisation store a real page spine between the grid and the
  * ordering panel. No image = the copy alone, never an empty frame.
  */
-export function story(vm: ViewModel): string {
-  if (!vm.counts.products) return '';
-  const img = vm.hero.image || vm.products.find((p) => p.image)?.image || '';
-  const cats = vm.counts.categories;
-  const values: Array<[string, string, string]> = [
-    ['chat', 'One message', 'The cart becomes a single WhatsApp message. No forms, no checkout page.'],
-    ['pin', 'From the store', `Delivery, payment and any question are settled directly with ${vm.name}.`],
-  ];
-  return `<section class="story${img ? '' : ' story--copy'}" id="story" aria-labelledby="story-title">
-  <div class="wrap story__inner">
-    ${
-      img
-        ? `<figure class="story__media"><img src="${attrUrl(
-            img
-          )}" alt="" width="900" height="1125" loading="lazy" decoding="async"><figcaption class="story__cap">${
-            cats > 1 ? `${cats} categories` : 'In the collection'
-          }</figcaption></figure>`
-        : ''
-    }
-    <div class="story__copy">
-      <p class="eyebrow">The store</p>
-      <h2 class="story__title" id="story-title">Nothing hidden, nothing added.</h2>
-      <div class="story__body">
-        <p>${esc(vm.name)} lists ${vm.counts.products} ${
-    vm.counts.products === 1 ? 'piece' : 'pieces'
-  } across ${cats} ${cats === 1 ? 'category' : 'categories'}, all on one page and all at the store’s own prices in ${esc(
-    vm.currency
-  )}.</p>
-        <p>This is the live catalogue, not a mock-up: a piece that sells out says so, and anything new appears here the moment it is published.</p>
-      </div>
-      <div class="story__vals">
-        ${values
-          .map(
-            ([icon, t, d]) =>
-              `<div class="story__val"><span class="story__ico" aria-hidden="true">${ico(
-                icon,
-                16
-              )}</span><div><strong>${esc(t)}</strong><span>${esc(d)}</span></div></div>`
-          )
-          .join('')}
-      </div>
-      <a class="btn btn--ghost story__cta" href="${attrUrl(vm.nav.shop)}">Shop the collection</a>
-    </div>
-  </div>
-</section>`;
+/**
+ * REMOVED FROM THE PUBLIC RENDER.
+ *
+ * This block used to explain the runtime to shoppers: the store label, a price
+ * note, the "live catalogue" line, catalogue statistics, the one-message and
+ * from-the-store lines, and a repeated collection close. None of it was the
+ * store's own copy, so the section is deleted from the page rather than hidden
+ * with CSS. The body below is kept inert and deprecated only so no stale caller
+ * can resurrect it silently.
+ */
+export function story(_vm: ViewModel): string {
+  return '';
 }
 
 /**
@@ -693,56 +657,22 @@ export function contactBand(vm: ViewModel): string {
   const shots = vm.products.filter((p) => p.image);
   const media = vm.hero.image || shots[0]?.image || '';
   const mediaAlt = vm.hero.image ? vm.hero.imageAlt : shots[0]?.alt || vm.name;
-  const cart = vm.features.cart;
-
-  const steps: Array<[string, string]> = url
-    ? [
-        [
-          'Build the bag',
-          cart
-            ? 'Add every piece you want as you browse. The bag keeps them on this device until you send.'
-            : 'Open the piece you want and use the WhatsApp button on its card.',
-        ],
-        [
-          'Send one message',
-          cart
-            ? 'Checkout turns the bag into a single WhatsApp message: every piece, every price, already written.'
-            : 'WhatsApp opens with that piece and its price already written for you.',
-        ],
-        [
-          'Confirm with the store',
-          `Delivery and payment are agreed in that chat with ${vm.name}. No account, no forms, nothing paid online.`,
-        ],
-      ]
-    : [];
 
   return `<section class="closing" id="contact" aria-labelledby="contact-title">
   <div class="wrap">
     <div class="closing__panel${media ? '' : ' closing__panel--flat'}">
       <div class="closing__copy">
-        <p class="eyebrow closing__eyebrow">Ordering</p>
+        <p class="eyebrow closing__eyebrow">Contact</p>
         <h2 class="closing__title" id="contact-title">${
-          url ? 'One message, then it is on its way' : 'This store has no WhatsApp number yet'
+          url ? `Message ${esc(vm.name)}` : 'This store has no WhatsApp number yet'
         }</h2>
         <p class="closing__lede">${
           url
-            ? `Every order goes straight to ${vm.name} as a WhatsApp message. Three steps, no checkout page.`
+            ? `Send your order on WhatsApp. ${esc(
+                vm.name
+              )} confirms availability, delivery and payment in the chat.`
             : 'Ordering stays off until the store adds a WhatsApp number to its profile. The catalogue is still open to browse.'
         }</p>
-        ${
-          steps.length
-            ? `<ol class="steps">${steps
-                .map(
-                  ([title, desc], i) =>
-                    `<li class="steps__i"><span class="steps__n" aria-hidden="true">${
-                      i + 1
-                    }</span><span class="steps__c"><strong>${esc(title)}</strong><span>${esc(
-                      desc
-                    )}</span></span></li>`
-                )
-                .join('')}</ol>`
-            : ''
-        }
         <div class="closing__actions">
           ${
             url
@@ -774,34 +704,25 @@ export function contactBand(vm: ViewModel): string {
 </section>`;
 }
 
+/**
+ * Public information bands.
+ *
+ * Two rules decide this section, and both come straight from the audit:
+ *   - the skin-consultation band is gone. It was a skincare template hardcoded
+ *     into a shared runtime, so a scarf shop was offering consultations.
+ *   - only the store's own public hours (stores.pickup_note) render. The admin
+ *     free-text field that once held an internal note is not read at all, and
+ *     there is no static Port Harcourt address to fall back on.
+ * No content, no section: not an empty heading, not filler.
+ */
 export function bands(vm: ViewModel): string {
-  /*
-   * Placeholder copy is a preview-only thing: a live identity must not sprout
-   * demo copy it never had. The owner's OWN pickup text (migration_010) is not
-   * placeholder, so it is allowed on the live page.
-   */
-  if (!vm.preview && vm.bands.pickupSource !== 'store') return '';
-  const { consult, pickup, consultUrl } = vm.bands;
-  return `<section class="band" id="consult" aria-labelledby="consult-title">
+  const hours = vm.bands.pickupSource === 'store' ? vm.bands.pickup.hours.trim() : '';
+  if (!hours) return '';
+  return `<section class="band" id="pickup" aria-labelledby="pickup-title">
   <div class="wrap band__inner">
-    <p class="eyebrow">${esc(consult.eyebrow)}</p>
-    <h2 class="band__title" id="consult-title">${esc(consult.title)}</h2>
-    <p class="band__lede">${esc(consult.lede)}</p>
-    ${
-      consultUrl
-        ? `<a class="btn btn--ghost" href="${esc(consultUrl)}" target="_blank" rel="noopener noreferrer">${waIcon(
-            16
-          )}<span>${esc(consult.cta)}</span></a>`
-        : ''
-    }
-  </div>
-</section>
-<section class="band" id="pickup" aria-labelledby="pickup-title">
-  <div class="wrap band__inner">
-    <p class="eyebrow">${esc(pickup.eyebrow)}</p>
-    <h2 class="band__title" id="pickup-title">${esc(pickup.title)}</h2>
-    ${pickup.lede ? `<p class="band__lede">${esc(pickup.lede)}</p>` : ''}
-    ${pickup.note ? `<p class="band__note">${esc(pickup.note)}</p>` : ''}
+    <p class="eyebrow">Visit ${esc(vm.name)}</p>
+    <h2 class="band__title" id="pickup-title">Pickup and opening hours</h2>
+    <p class="band__note">${esc(hours)}</p>
   </div>
 </section>`;
 }
@@ -846,7 +767,6 @@ export function footer(vm: ViewModel): string {
   const storeLinks = [
     pieces ? `<a href="${attrUrl(vm.nav.shop)}">Collection</a>` : '',
     vm.categories.length ? `<a href="${attrUrl(vm.nav.categories)}">Categories</a>` : '',
-    pieces ? `<a href="#story">Our story</a>` : '',
     `<a href="#main">Back to top</a>`,
   ].filter(Boolean);
   const storeCol = col('The store', storeLinks);
@@ -924,6 +844,14 @@ export function quickViewShell(): string {
       <h2 class="qv__title" id="qv-title"></h2>
       <p class="qv__price" id="qv-price"></p>
       <p class="qv__desc" id="qv-desc"></p>
+      <div class="qv__buy">
+        <div class="qv__qty" role="group" aria-label="Quantity">
+          <button class="qv__step" type="button" data-qv-step="-1" aria-label="Decrease quantity">&minus;</button>
+          <span class="qv__count" id="qv-count" aria-live="polite">1</span>
+          <button class="qv__step" type="button" data-qv-step="1" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="btn btn--solid qv__add" type="button" id="qv-add" data-add="" hidden disabled>Add to cart</button>
+      </div>
       <a class="btn btn--solid btn--lg qv__cta" id="qv-cta" href="#" target="_blank" rel="noopener noreferrer">${waIcon(
         16
       )}<span>Order on WhatsApp</span></a>
@@ -944,7 +872,7 @@ export function clientData(vm: ViewModel): string {
     id: p.id,
     name: p.name,
     category: p.category,
-    price: p.price,
+    price: p.priced ? p.price : null,
     priceLabel: p.priceLabel,
     priceWasLabel: p.priceWasLabel,
     description: p.description ? p.description.slice(0, 480) : '',
@@ -969,15 +897,36 @@ export function storeBody(vm: ViewModel): string {
     // cart module — badges, add buttons, the wa.me composition — off this node,
     // so a page without it would have dead "add" buttons.
     if (vm.page === 'shop')
-      return pageShell(vm, `${pageHead('Shop', 'The full catalogue', vm.nav.home, `Back to ${vm.name}`, true)}${collection(vm)}${contactBand(vm)}${cartSection(vm)}`);
+      return pageShell(vm, `${pageHead('Shop', 'The full catalogue', vm.nav.home, `Back to ${vm.name}`, true)}${collection(vm)}${cartSection(vm)}`);
     if (vm.page === 'categories')
-      return pageShell(vm, `${pageHead('Categories', 'Browse', vm.nav.home, `Back to ${vm.name}`, true)}${categoryIndexSection(vm)}${contactBand(vm)}${cartSection(vm)}`);
+      return pageShell(vm, `${pageHead('Categories', 'Browse', vm.nav.home, `Back to ${vm.name}`, true)}${categoryIndexSection(vm)}${cartSection(vm)}`);
     if (vm.page === 'category') return pageShell(vm, `${categoryPage(vm)}${cartSection(vm)}`);
-    if (vm.page === 'cart') return pageShell(vm, `${pageHead('Cart', 'Your basket', vm.nav.shop, 'Continue shopping', true)}${cartSection(vm, true)}${contactBand(vm)}`);
+    // Cart: one heading, one way back, the order. No marketing, no contact
+    // band, no page head duplicating the cart's own title.
+    if (vm.page === 'cart') return pageShell(vm, cartSection(vm, true));
+    // About exists only because the owner wrote it; contact always has the
+    // store's WhatsApp number as its real content.
+    if (vm.page === 'about') return pageShell(vm, aboutPage(vm));
+    if (vm.page === 'contact')
+      return pageShell(
+        vm,
+        `${pageHead('Contact', 'Reach the store', vm.nav.home, `Back to ${vm.name}`, true)}${contactBand(vm)}${cartSection(vm)}`
+      );
     // Landing: hero, a few highlights, and doors into the real pages.
-    return pageShell(vm, `${hero(vm)}${ticker(vm)}${assurance(vm)}${featuredSection(vm)}${story(vm)}${contactBand(vm)}${cartSection(vm)}`);
+    return pageShell(vm, `${hero(vm)}${ticker(vm)}${assurance(vm)}${featuredSection(vm)}${contactBand(vm)}${cartSection(vm)}`);
   }
-  return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${story(vm)}${cartSection(
+  // Starter still renders its single page by default, but its supporting
+  // routes resolve too: a shared product link, /shop and /cart must not dead-end
+  // in a redirect. They reuse the same sections as the single page.
+  if (vm.page === 'shop')
+    return pageShell(
+      vm,
+      `${pageHead('Shop', 'The collection', vm.nav.home, `Back to ${vm.name}`)}${collection(vm)}${cartSection(vm)}`
+    );
+  if (vm.page === 'cart') return pageShell(vm, cartSection(vm, true));
+  // Starter home: the compact single page. Story band and its "shop the
+  // collection" close are gone; the collection is the page.
+  return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${cartSection(
     vm
   )}${contactBand(vm)}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
 }
@@ -1005,16 +954,17 @@ export function cartSection(vm: ViewModel, standalone = false): string {
     vm.currency
   )}" data-price-unit="${esc(vm.priceUnit)}" data-base="${esc(storePath(vm.slug))}" data-preview="${vm.preview ? '1' : ''}">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Your basket</p>
-      <h2 class="sec-title sec-title--sm" id="cart-title">Cart</h2>
-      <p class="sec-note">Kept on this device, for ${esc(vm.name)} only.</p>
-    </div>
+    ${
+      standalone
+        ? `<p class="cart__back"><a class="cart__back-link" href="${attrUrl(
+            vm.nav.shop
+          )}">&larr; Continue shopping</a></p>
+    <h1 class="sec-title sec-title--sm cart__title" id="cart-title">Your cart</h1>`
+        : `<h2 class="sec-title sec-title--sm cart__title" id="cart-title">Your cart</h2>`
+    }
     <div class="cart__empty" data-cart-empty>
       <p class="cart__empty-t">Your cart is empty</p>
-      <p class="cart__empty-d">Add pieces from the collection and they gather here. Nothing is charged online: the order goes to ${esc(
-        vm.name
-      )} as one WhatsApp message.</p>
+      <p class="cart__empty-d">Browse ${esc(vm.name)} and add what you want here.</p>
       <a class="btn btn--ghost" href="${attrUrl(vm.nav.shop)}">Browse the collection</a>
     </div>
     <div class="cart__panel" data-cart-panel hidden>
@@ -1167,6 +1117,17 @@ function pageHead(
     <h1 class="sec-title pagehead__title" id="page-title">${esc(title)}</h1>
   </div>
 </section>`;
+}
+
+/** About: the store's own copy, and only when it wrote some. */
+function aboutPage(vm: ViewModel): string {
+  const paras = (vm.about ?? '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p)}</p>`)
+    .join('');
+  return `${pageHead('About', vm.name, vm.nav.home, `Back to ${vm.name}`, true)}<section class="section" id="about"><div class="wrap"><div class="prose">${paras}</div></div></section>${cartSection(vm)}`;
 }
 
 /** Landing highlights: the first few in-stock pieces plus doors to the pages. */

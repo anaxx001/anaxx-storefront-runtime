@@ -1,31 +1,15 @@
 /**
- * STATIC FALLBACK BANDS.
+ * RETIRED.
  *
- * These are NOT store data, and they are deliberately marked as such.
- * `public.stores` has no address / pickup / delivery / consult column (checked
- * against information_schema on 2026-12-11: cloudflare_project, created_at,
- * currency, customer_name, id, live_url, logo_url, name, notes, owner_email,
- * repo_url, slug, status, tagline, theme, tier, updated_at, whatsapp_number).
- * Until a column exists, the copy lives here as a constant. The day one lands,
- * these become a column read and this file goes away.
+ * This file used to hold CONSULT_BAND and PICKUP_BAND: a static skin-consult
+ * block and a hardcoded Port Harcourt pickup address, rendered on preview pages
+ * (and, after a regression, on a live scarves storefront whose cart showed a
+ * skincare consultation prompt). They are deleted, not hidden: a shopper must
+ * never see another store's vertical, another store's address, or copy nobody
+ * typed.
  *
- * They render in PREVIEW only, so no live store's page changes while the copy
- * is still provisional.
+ * Pickup is now the store's own `pickup_note` and nothing else, rendered only
+ * when it is non-empty (see bands() in src/render/markup.ts). A consult section
+ * has no public data source and is not rendered at all.
  */
-export const CONSULT_BAND = {
-  eyebrow: 'Skin consultation',
-  title: 'Ask about your skin concern',
-  lede: 'Not sure which piece suits your skin? Send a message with your concern and the store replies with what fits.',
-  cta: 'Ask about your skin',
-  message: "Hello {store}, I'd like help with a skin concern: ",
-} as const;
-
-export const PICKUP_BAND = {
-  eyebrow: 'Pickup & delivery',
-  title: 'Pickup at Rukpokwu-Eneka Road, Port Harcourt',
-  lede: 'Collect in person at Rukpokwu-Eneka Road, Port Harcourt. Delivery is available; the fee and the coverage area are confirmed with you before you pay.',
-  note: 'Delivery fee and coverage are confirmed per order. No fixed delivery price is shown.',
-} as const;
-
-/** True while the bands above are constants rather than a stores column. */
-export const BANDS_ARE_STATIC = true;
+export const BANDS_ARE_STATIC = false;

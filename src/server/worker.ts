@@ -22,7 +22,7 @@ import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } 
 import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
-import { buildViewModel } from '../lib/view-model';
+import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { esc } from '../render/markup';
 import {
   documentShell,
@@ -40,7 +40,7 @@ import type { Store } from '../lib/types';
 import { storeGate } from '../lib/gate';
 import { locateProduct } from '../lib/view-model';
 import type { ProductView } from '../lib/view-model';
-import { cartPath, categoriesPath, categoryPath, productHref, shopPath, storeHref } from '../lib/paths';
+import { aboutPath, cartPath, categoriesPath, categoryPath, contactPath, productHref, shopPath, storeHref } from '../lib/paths';
 
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -253,7 +253,7 @@ async function renderStore(
     // No catalogue read has happened at this point, by construction. A draft
     // store without ?preview=1 never reaches fetchStoreProducts.
     if (partial) return htmlNoStore('', 404, { 'x-anaxx-products': 'skipped' });
-    return htmlNoStore(unavailableStorePage(store.name, gate.status), 404, {
+    return htmlNoStore(unavailableStorePage(store.name, gate.status, isDemoStore(store)), 404, {
       'x-anaxx-status': gate.status,
       'x-anaxx-products': 'skipped',
     });
@@ -273,14 +273,26 @@ async function renderStore(
      growth path is a 302 back to its landing page (never a 404), so an old
      link, a shared URL or a guess lands somewhere real. The tier marker is the
      one already in use (stores.tier via featuresForTier/resolveTier). */
-  if (res.page && vm.tier !== 'growth') {
+  // Starter: /shop and /cart are real supporting routes now (a shared link or a
+  // cart button must not go nowhere). Categories pages stay growth-only, so
+  // /categories and /c/<cat> keep the documented 302 back to the landing.
+  const starterSupporting = res.page === 'shop' || res.page === 'cart';
+  if (res.page && vm.tier !== 'growth' && !starterSupporting) {
     return new Response(null, {
       status: 302,
       headers: { location: storeHref(store.slug, res.preview), 'cache-control': 'no-store' },
     });
   }
+  // /about exists only when the owner wrote about copy: no empty page, no link.
+  if (res.page === 'about' && !vm.about) {
+    return htmlNoStore(
+      productNotFoundPage(store.name, storeHref(store.slug, res.preview), isDemoStore(store)),
+      404,
+      { 'x-anaxx-store': store.slug, 'x-anaxx-product': 'missing' }
+    );
+  }
   // A growth page is its own canonical URL; the landing page keeps the store's.
-  if (res.page && vm.tier === 'growth') {
+  if (res.page && (vm.tier === 'growth' || starterSupporting)) {
     const path =
       res.page === 'shop'
         ? shopPath(store.slug)
@@ -288,11 +300,23 @@ async function renderStore(
           ? categoriesPath(store.slug)
           : res.page === 'cart'
             ? cartPath(store.slug)
-            : categoryPath(store.slug, res.categorySlug ?? '');
+            : res.page === 'about'
+              ? aboutPath(store.slug)
+              : res.page === 'contact'
+                ? contactPath(store.slug)
+                : categoryPath(store.slug, res.categorySlug ?? '');
     seo.canonical = `${base}${path}`;
     const pageName =
       vm.categoryTitle ??
-      (res.page === 'shop' ? 'Shop' : res.page === 'categories' ? 'Categories' : 'Cart');
+      (res.page === 'shop'
+        ? 'Shop'
+        : res.page === 'categories'
+          ? 'Categories'
+          : res.page === 'cart'
+            ? 'Cart'
+            : res.page === 'about'
+              ? 'About'
+              : 'Contact');
     seo.title = `${pageName} · ${store.name}`.slice(0, 120);
   }
 
@@ -310,7 +334,7 @@ async function renderStore(
     const product = locateProduct(vm, res.productId);
     if (!product || !vm.features.productPage) {
       return htmlNoStore(
-        productNotFoundPage(store.name, storeHref(store.slug, res.preview)),
+        productNotFoundPage(store.name, storeHref(store.slug, res.preview), isDemoStore(store)),
         404,
         {
           'x-anaxx-product': 'missing',
@@ -323,6 +347,7 @@ async function renderStore(
       seo: seoForProduct(store, vm, product, base),
       theme: vm.theme,
       body: productBody(vm, product),
+      demo: vm.demo,
       banner: res.preview
         ? previewBanner(`product · ${esc(product.name)} · ${esc(store.slug)} · ${esc(vm.tier)}`)
         : undefined,
@@ -351,6 +376,7 @@ async function renderStore(
     seo,
     theme: vm.theme,
     body: storeBody(vm),
+    demo: vm.demo,
     banner,
     preview: res.preview,
     status: products.length ? 'ok' : 'empty',

@@ -207,8 +207,8 @@ describe('the bar cannot cover the end of the page', () => {
     const pill = css.slice(css.indexOf("[data-tier='growth'] .tabbar"));
     const block = pill.slice(pill.indexOf('{'), pill.indexOf('}') + 1);
     expect(block).toMatch(/border-radius:\s*999px/);
-    expect(block).toMatch(/left:\s*12px/);
-    expect(block).toMatch(/right:\s*12px/);
+    expect(block).toMatch(/left:\s*max\(12px,\s*env\(safe-area-inset-left/);
+    expect(block).toMatch(/right:\s*max\(12px,\s*env\(safe-area-inset-right/);
     expect(block).toMatch(/bottom:\s*calc\(10px \+ env\(safe-area-inset-bottom/);
     expect(block).toMatch(/max-width:\s*min\(560px, calc\(100% - 24px\)\)/);
     expect(block).toMatch(/box-shadow:\s*0 8px 30px rgba\(0, 0, 0, 0\.35\)/);
@@ -230,7 +230,7 @@ describe('the bar cannot cover the end of the page', () => {
     const block = bodyRule.slice(0, bodyRule.indexOf('}'));
     // 48px tab + 10px capsule padding + the 10px bottom inset, plus air
     expect(block).toMatch(/padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom/);
-    expect(css).toMatch(/padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom/);
+    expect(css).toMatch(/padding-bottom:\s*calc\(96px \+ env\(safe-area-inset-bottom/);
   });
 
   it('marks the active tab with the accent colour, not a filled block', () => {
