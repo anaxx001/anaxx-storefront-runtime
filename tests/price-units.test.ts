@@ -6,7 +6,7 @@
  * from the number alone, so the unit is resolved per STORE:
  *   1. stores.price_unit, when the deployment can read it (server-side only)
  *   2. a declared slug prefix (prisco* -> kobo; velora*, neria*, glow* -> naira)
- *   3. default: kobo (the historical behaviour, fails safe)
+ *   3. default: naira, the amount the admin types (kobo stores are declared)
  */
 
 import { describe, expect, it } from 'vitest';
@@ -64,8 +64,8 @@ describe('resolvePriceUnit', () => {
     expect(resolvePriceUnit({ slug: 'priscofresh-test-2026-12', prices: [250000] }).unit).toBe('minor');
     expect(resolvePriceUnit({ slug: 'velora-hair', prices: [285000] }).unit).toBe('major');
   });
-  it('an unknown store keeps the historical kobo reading', () => {
-    expect(resolvePriceUnit({ slug: 'some-new-shop', prices: [12345] }).unit).toBe('minor');
+  it('an unknown store resolves to naira, what the admin writes', () => {
+    expect(resolvePriceUnit({ slug: 'some-new-shop', prices: [12345] }).unit).toBe('major');
   });
 });
 
