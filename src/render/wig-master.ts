@@ -32,7 +32,7 @@ function hero(vm: ViewModel): string {
   ${image ? `<div class="hero__media"><img src="${url(image)}" alt="${esc(vm.hero.imageAlt)}" fetchpriority="high"></div>` : ''}
   <div class="hero__veil hero__scrim" aria-hidden="true"></div><div class="container hero__content">
     <p class="eyebrow hero__eyebrow">${esc(vm.name)}</p>
-    <h1 class="hero__title" id="hero-title">${lines.slice(0, 2).map((line, i) => `<span class="hero__line hero__line-2">${esc(line)}</span>`).join(' ')}</h1>
+    <h1 class="hero__title" id="hero-title">${lines.slice(0, 2).map((line, i) => `<span class="hero__line${i ? " hero__line-2" : ""}">${esc(line)}</span>`).join(' ')}</h1>
     <p class="hero__support">${esc(vm.hero.lede)}</p>
     <div class="hero__ctas"><a class="btn btn--dark" href="${url(vm.nav.shop)}">Explore the collection</a>${vm.whatsapp.contactUrl ? `<a class="btn btn--ghost" href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a>` : ''}</div>
   </div>
