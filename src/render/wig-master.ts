@@ -22,7 +22,7 @@ function header(vm: ViewModel): string {
   </div>
   <button class="navbtn" type="button" data-nav-open aria-controls="navpanel" aria-expanded="false" aria-label="Open menu"><span class="navbtn__bars"></span></button>
 </div></header>
-<div class="navpanel" id="navpanel" hidden><nav class="mobile-menu__links"><a href="${url(vm.nav.shop)}">Shop</a><a href="${url(vm.nav.categories)}">Collections</a>${vm.nav.about ? '<a href="' + url(vm.nav.about) + '">Our story</a>' : ''}<a href="${url(vm.nav.pages ? vm.nav.contact : '#contact')}">Contact</a></nav></div>`;
+<div class="navpanel" id="navpanel" hidden><nav class="mobile-menu mobile-menu__links"><a href="${url(vm.nav.shop)}">Shop</a><a href="${url(vm.nav.categories)}">Collections</a>${vm.nav.about ? '<a href="' + url(vm.nav.about) + '">Our story</a>' : ''}<a href="${url(vm.nav.pages ? vm.nav.contact : '#contact')}">Contact</a></nav></div>`;
 }
 
 function hero(vm: ViewModel): string {
@@ -43,13 +43,13 @@ function categoryMosaic(vm: ViewModel): string {
   const rows = vm.categories.slice(0, 6).map((cat) => {
     const p = vm.products.find((x) => x.category === cat.category && x.image);
     if (!p?.image) return '';
-    return `<a class="c-tile" href="${url(vm.nav.shop)}" data-scroll-cat="${esc(cat.category)}"><img src="${url(p.image)}" alt="" loading="lazy"><span class="c-tile__veil"></span><span class="c-tile__body"><strong>${esc(cat.category)}</strong><small>${cat.count} pieces</small></span></a>`;
+    return `<a class="c-grid__cell c-tile" href="${url(vm.nav.shop)}" data-scroll-cat="${esc(cat.category)}"><img src="${url(p.image)}" alt="" loading="lazy"><span class="c-tile__shade"></span><span class="c-tile__body"><strong>${esc(cat.category)}</strong><small>${cat.count} pieces</small></span></a>`;
   }).filter(Boolean);
   if (!rows.length) return '';
   return `<section class="section" aria-labelledby="categories-title"><div class="container"><div class="section-head"><p class="eyebrow">Discover</p><h2 id="categories-title">Shop by collection</h2></div><div class="c-grid">${rows.join('')}</div></div></section>`;
 }
 
-function card(p: ProductView): string {
+function card(p: ProductView, vm: ViewModel): string {
   return `<article class="p-card" data-card data-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-name="${esc(p.name.toLowerCase())}" data-price-label="${esc(p.priceLabel)}" data-stock="${p.outOfStock ? 'out' : 'in'}">
   <div class="p-card__visual"><a class="p-card__media" href="${url(p.href)}">${p.image ? `<img src="${url(p.image)}" alt="${esc(p.alt)}" loading="lazy">` : ''}</a>
   <div class="p-card__badges">${p.outOfStock ? '<span class="badge badge--out">Sold out</span>' : p.discount ? `<span class="badge badge--sale">-${p.discount}%</span>` : ''}</div>
@@ -57,13 +57,11 @@ function card(p: ProductView): string {
   <div class="p-card__body"><p class="p-card__cat">${esc(p.category)}</p><h3 class="p-card__name"><a href="${url(p.href)}">${esc(p.name)}</a></h3>
   <p class="p-card__price"><strong>${esc(p.priceLabel)}</strong>${p.priceWasLabel ? ` <s>${esc(p.priceWasLabel)}</s>` : ''}</p>
   <p class="p-card__stock">${esc(p.stockLabel)}</p>
-  <button class="p-card__quick" type="button" data-add="${esc(p.id)}" data-name="${esc(p.name)}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-price-label="${esc(p.priceLabel)}" ${p.outOfStock || !vmCartEnabled ? 'disabled' : ''}>Add to bag</button>
+  <button class="p-card__quick" type="button" data-add="${esc(p.id)}" data-name="${esc(p.name)}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-price-label="${esc(p.priceLabel)}" ${p.outOfStock || !vm.features.cart ? 'disabled' : ''}>Add to bag</button>
   ${p.orderUrl ? `<a class="p-card__wa" href="${esc(p.orderUrl)}" target="_blank" rel="noopener noreferrer">${wa(14)} Ask on WhatsApp</a>` : ''}</div></article>`;
 }
-const vmCartEnabled = true;
-
 function productGrid(vm: ViewModel, products: ProductView[], title: string, id: string): string {
-  return `<section class="section picks" id="${id}"><div class="container"><div class="section-head"><div><p class="eyebrow">A curated edit</p><h2>${esc(title)}</h2></div><a class="link-underline" href="${url(vm.nav.shop)}">View all</a></div><div class="p-grid">${products.map(card).join('')}</div></div></section>`;
+  return `<section class="section picks" id="${id}"><div class="container"><div class="section-head"><div><p class="eyebrow">A curated edit</p><h2>${esc(title)}</h2></div><a class="link-underline" href="${url(vm.nav.shop)}">View all</a></div><div class="p-grid">${products.map((p) => card(p, vm)).join('')}</div></div></section>`;
 }
 
 function ticker(vm: ViewModel): string {
