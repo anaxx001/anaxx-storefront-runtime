@@ -84,3 +84,17 @@ export function wigMasterHome(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl ? `<section class="section home-note" id="contact"><div class="container"><p class="eyebrow">Personal service</p><h2>Find your perfect look.</h2><p>Have a question about a piece? Speak directly with ${esc(vm.name)} and get help choosing.</p><a class="btn btn--dark" href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">${wa(16)} Chat on WhatsApp</a></div></section>` : '';
   return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${categoryMosaic(vm)}${productGrid(vm, picks, 'The latest edit', 'featured')}${story(vm)}${contact}</main>${footer(vm)}<nav class="mobile-dock" aria-label="Quick navigation"><a href="${url(vm.nav.shop)}">Shop</a><a href="${url(vm.nav.categories)}">Collections</a>${vm.features.cart ? `<a href="${url(vm.nav.cart)}" data-cart-open>Bag <span data-cart-count hidden>0</span></a>` : ''}${vm.whatsapp.contactUrl ? `<a href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}</nav>`;
 }
+
+export function wigMasterPage(vm: ViewModel): string {
+  let content = '';
+  if (vm.page === 'shop') {
+    content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The complete edit</p><h1>Shop the collection</h1><p>Explore every piece from ${esc(vm.name)}.</p></div><div class="p-grid">${vm.products.map((p) => card(p, vm)).join('')}</div></section>`;
+  } else if (vm.page === 'categories') {
+    content = `<section class="section container"><div class="section-head"><p class="eyebrow">Browse</p><h1>Our collections</h1></div>${categoryMosaic(vm)}</section>`;
+  } else if (vm.page === 'about') {
+    content = story(vm);
+  } else if (vm.page === 'contact') {
+    content = `<section class="section home-note container"><p class="eyebrow">Get in touch</p><h1>We would love to hear from you.</h1><p>Speak directly with ${esc(vm.name)} about the collection, availability and orders.</p>${vm.whatsapp.contactUrl ? `<a class="btn btn--dark" href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">${wa(16)} Chat on WhatsApp</a>` : ''}</section>`;
+  }
+  return `${header(vm)}<main id="main">${content}</main>${footer(vm)}<nav class="mobile-dock" aria-label="Quick navigation"><a href="${url(vm.nav.shop)}">Shop</a><a href="${url(vm.nav.categories)}">Collections</a><a href="${url(vm.nav.cart)}" data-cart-open>Bag <span data-cart-count hidden>0</span></a>${vm.whatsapp.contactUrl ? `<a href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}</nav>`;
+}
