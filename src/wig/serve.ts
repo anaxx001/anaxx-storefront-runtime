@@ -296,14 +296,22 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
      Same rule as the page: wig marker + growth tier, or nothing. */
   const preview = url.searchParams.get('preview') === '1';
   const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
-  const store = fixture ?? (await fetchStoreBySlug(slug));
+  /* A draft store is invisible to the publishable key, so a preview-flagged
+     data fetch uses the same service credential the page path uses
+     (previewCredential in worker.ts): same rule, fail closed without it. */
+  const svc =
+    preview && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
+      ? env.SUPABASE_SERVICE_KEY.trim()
+      : undefined;
+  const auth = svc ? { key: svc } : undefined;
+  const store = fixture ?? (await fetchStoreBySlug(slug, auth));
 
   if (!store) return notFound('No such store.');
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
   if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
 
-  const products = fixture ? FIXTURE_PRODUCTS : await fetchStoreProducts(store.id);
-  const categories = fixture ? FIXTURE_CATEGORIES : await fetchStoreCategories(store.id);
+  const products = fixture ? FIXTURE_PRODUCTS : await fetchStoreProducts(store.id, auth);
+  const categories = fixture ? FIXTURE_CATEGORIES : await fetchStoreCategories(store.id, auth);
   const bridge = buildWigBridge({ store, products, categories, mount });
 
   return json(dataName === 'store' ? bridge.store : bridge.catalogue, {
