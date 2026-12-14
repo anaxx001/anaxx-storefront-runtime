@@ -70,7 +70,7 @@ const wigFonts = await readFile(path.join(root, 'public', 'assets', 'wig-fonts.c
  * vendored files under /assets/fonts, while WIG_FONTS_CSS above is already
  * inlined with the correct paths. Strip duplicate font-face blocks here. */
 const wigMasterCss = await readFile(path.join(root, 'public', 'assets', 'wig-master.css'), 'utf8');
-const wigMasterCssForRuntime = wigMasterCss.replace(/@font-face\\s*\\{[^}]*\\}/g, '');
+const wigMasterCssForRuntime = wigMasterCss.replace(/@font-face\s*\{[^}]*\}/g, '');
 await writeFile(path.join(dist, 'assets', 'wig-master.css'), wigMasterCssForRuntime);
 
 await writeFile(
