@@ -57,6 +57,9 @@ describe('Starter vs Growth feature map', () => {
     const r = resolveTier({ slug: 'neria-skin-growth', dbTier: null });
     expect(r.tier).toBe('growth');
     expect(r.source).toBe('map');
+    const selected = resolveTier({ slug: 'new-wig-store', dbTier: null, theme: { preset: 'navy-amber', template: 'wig-master' } });
+    expect(selected.tier).toBe('growth');
+    expect(selected.source).toBe('map');
   });
 });
 
