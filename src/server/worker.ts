@@ -270,7 +270,10 @@ async function renderStore(
      (it never touches history or the URL), so its landing page is the whole
      storefront; every other store, and every other store's pages, keep the
      runtime path below, untouched. */
-  if (isWigGrowthTenant(store) && !res.page) {
+  if (isWigGrowthTenant(store)) {
+    // The template's own client router owns every path under the store
+    // (/, /shop, /product/<slug>, /collections, /cart …), so every request for
+    // a wig-growth tenant gets the template's shell and the router decides.
     return await wigPageResponse(env, store, url.origin);
   }
 

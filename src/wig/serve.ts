@@ -56,7 +56,27 @@ export function rewriteTreeRefs(text: string, mount: string): string {
   return text.replace(TREE_REF, `$1${mount}/$2/`);
 }
 
+/**
+ * THE second and last substitution.
+ *
+ * The template's client router reads location.pathname and its route table is
+ * rooted at "/". On the shared runtime a store lives at /s/<slug>, so without a
+ * basename the router matches nothing and paints its own NotFound. This inserts
+ * one prop (basename) into the Router element in app/pages.js, in memory, on the
+ * way out. The file on disk is not modified: bytes and sha256 stay identical.
+ */
+export function applyBasename(text: string, basename: string): string {
+  return text.replace(
+    /(\bRouter,\s*\{\s*)future:/,
+    (_m, head: string) => `${head}basename: ${JSON.stringify(basename)}, future:`
+  );
+}
+
 const MOUNT_RE = /^\/tpl\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
+
+export function publicPathFor(slug: string): string {
+  return `/s/${slug}`;
+}
 
 export function mountFor(slug: string): string {
   return `/tpl/${slug}`;
@@ -142,7 +162,8 @@ async function readTreeAsset(
   env: WigEnv,
   rest: string,
   mount: string,
-  origin: string
+  origin: string,
+  basename?: string
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
   const upstream = new Request(new URL(`/${WIG_TREE}/${rest}`, origin).toString(), { method: 'GET' });
@@ -159,8 +180,9 @@ async function readTreeAsset(
     return new Response(res.body, { status: 200, headers });
   }
 
-  const text = await res.text();
-  return new Response(rewriteTreeRefs(text, mount), { status: 200, headers });
+  let text = rewriteTreeRefs(await res.text(), mount);
+  if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
+  return new Response(text, { status: 200, headers });
 }
 
 /* -------------------------------------------------------------------- data */
@@ -242,7 +264,7 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
   }
 
   if (!dataName) {
-    const asset = await readTreeAsset(env, rest, mount, url.origin);
+    const asset = await readTreeAsset(env, rest, mount, url.origin, publicPathFor(slug));
     return asset ?? notFound('No such template file.');
   }
 
