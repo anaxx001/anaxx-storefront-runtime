@@ -240,9 +240,12 @@ export function wigMasterCard(p: ProductView, vm: ViewModel, index = 0): string 
       : ''
   }</div><div class="p-card__body"><p class="p-card__cat">${esc(p.category)}</p><h3 class="p-card__name"><a href="${url(
     p.href
-  )}">${esc(p.name)}</a></h3><div class="p-card__price"><strong>${esc(p.priceLabel)}</strong>${
-    p.priceWasLabel ? `<s>${esc(p.priceWasLabel)}</s>` : ''
-  }</div><span class="p-card__stock">${esc(p.stockLabel)}</span>${
+  )}">${esc(p.name)}</a></h3><div class="p-card__price"><strong>${esc(p.priceLabel)}</strong></div>${
+    /* The master stacks the was-price under the current one (18px + 18px on the
+       reference). .p-card__price is a flex row, so the was-price has to be a
+       sibling below it rather than a child, or it collapses onto one line. */
+    p.priceWasLabel ? `<div class="p-card__was"><s>${esc(p.priceWasLabel)}</s></div>` : ''
+  }<span class="p-card__stock">${esc(p.stockLabel)}</span>${
     vm.features.cart
       ? `<button type="button" class="p-card__quick" data-add="${esc(p.id)}" data-name="${esc(
           p.name
