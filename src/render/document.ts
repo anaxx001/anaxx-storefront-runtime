@@ -98,7 +98,7 @@ export function documentShell(o: DocumentOptions): string {
   // so this hook and its font set only ever appear in a document that asked for
   // them. The typefaces are vendored in public/fonts; the @font-face rules are
   // inlined here so an opt-in store pays no extra round trip before first paint.
-  const wig = t?.wigMaster === true;
+  const wig = t?.wigMaster === true && o.tier === 'growth';
   const wigAttr = wig ? ' data-wig="master"' : '';
   const wigFonts = wig ? `<style data-wig-fonts>${WIG_FONTS_CSS}</style>` : '';
   const wigStylesheet = wig ? '<link rel="stylesheet" href="/assets/wig-master.css">' : '';
