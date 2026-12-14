@@ -1,4 +1,5 @@
 import { initials } from '../lib/format';
+import { wigMasterHome } from './wig-master';
 import { categoryHref, productHref, storeHref, storePath } from '../lib/paths';
 import { socialIcon } from '../lib/socials';
 import { CONTACT_FOR_PRICE, slugifyCategory, type ViewModel, type ProductView } from '../lib/view-model';
@@ -890,6 +891,11 @@ function pageShell(vm: ViewModel, main: string): string {
 }
 
 export function storeBody(vm: ViewModel): string {
+  // The approved Wig Growth master is a complete, separately scoped storefront layout.
+  // It consumes the same Supabase-backed ViewModel and cart/client data as the standard runtime.
+  if (vm.theme.wigMaster && vm.nav.pages && !vm.page) {
+    return `${wigMasterHome(vm)}${cartSection(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+  }
   // Growth stores: one page per job. Starter stores: exactly the single page
   // they shipped before these routes existed (vm.page is always null there).
   if (vm.nav.pages) {
