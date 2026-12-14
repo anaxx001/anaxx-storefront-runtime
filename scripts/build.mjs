@@ -13,7 +13,7 @@
  */
 
 import { build } from 'esbuild';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -30,6 +30,17 @@ const BASE = 'https://anaxx-storefront-preview.pages.dev';
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 const t0 = Date.now();
+
+/** Name of the copied Wig Growth template tree inside dist/ (see src/wig/serve.ts). */
+const WIG_TREE = 'wig-growth';
+
+async function countFiles(dir) {
+  let n = 0;
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    n += entry.isDirectory() ? await countFiles(path.join(dir, entry.name)) : 1;
+  }
+  return n;
+}
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'assets', 'fonts'), { recursive: true });
@@ -172,6 +183,21 @@ sitemap += '</urlset>\n';
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap);
 
 await writeFile(path.join(dist, '_headers'), headersFor({ clientFile, cssFile }));
+
+/* 3b. Wig Growth master template --------------------------------------
+ * public/wig-growth/ is the approved template, copied verbatim. The worker
+ * serves it file for file for a store whose theme carries the wig marker at
+ * growth tier (src/wig/serve.ts); nothing here reads or rewrites it, so the
+ * sha256 in its own MANIFEST.json still holds after a build.
+ */
+const wigTree = path.join(root, 'public', 'wig-growth');
+if (existsSync(wigTree)) {
+  await cp(wigTree, path.join(dist, WIG_TREE), { recursive: true });
+  const wigFiles = await countFiles(path.join(dist, WIG_TREE));
+  console.log(`wig-growth: ${wigFiles} template files copied verbatim`);
+} else {
+  console.warn('wig-growth: public/wig-growth missing, wig growth stores fall back to the renderer');
+}
 
 // Pages needs a file at the project root. The worker answers every real
 // request first; this is only a courtesy if the worker is ever bypassed.

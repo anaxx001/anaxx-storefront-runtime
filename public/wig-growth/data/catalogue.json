@@ -1,0 +1,188 @@
+{
+  "categories": [
+    {
+      "id": "lace",
+      "name": "Lace wigs",
+      "image": "/images/p-bodywave-lacefront.jpg",
+      "caption": "From soft waves to straight lengths"
+    },
+    {
+      "id": "glueless",
+      "name": "Glueless",
+      "image": "/images/p-glueless-bob.jpg",
+      "caption": "Easy, adhesive-free wear"
+    },
+    {
+      "id": "bundles",
+      "name": "Bundles",
+      "image": "/images/p-bundles-straight.jpg",
+      "caption": "Build a custom look"
+    },
+    {
+      "id": "closures",
+      "name": "Closures",
+      "image": "/images/p-closure-hd.jpg",
+      "caption": "Finishing pieces"
+    }
+  ],
+  "products": [
+    {
+      "id": "soft-wave",
+      "name": "Sculpted Body Wave",
+      "price": 158000,
+      "salePrice": 138000,
+      "featured": true,
+      "isNew": true,
+      "category": "lace",
+      "collections": ["Soft volume", "Occasion"],
+      "description": "Loose, flowing waves with a natural side sweep. Choose your length and cap fit for a more personal finish.",
+      "images": [
+        "/images/p-bodywave-lacefront.jpg",
+        {
+          "src": "/images/wave-detail.jpg",
+          "alt": "Close detail of body wave ends"
+        }
+      ],
+      "stock": 6,
+      "specs": {
+        "Hair type": "Human hair",
+        "Texture": "Body wave",
+        "Lace type": "HD lace",
+        "Construction": "13 × 4 frontal",
+        "Colour": "Natural black",
+        "Density": "180%"
+      },
+      "variants": [
+        {
+          "id": "length",
+          "name": "Length",
+          "options": [
+            { "label": "18 inches" },
+            { "label": "22 inches", "priceDelta": 24000 },
+            { "label": "26 inches", "available": false }
+          ]
+        },
+        {
+          "id": "cap",
+          "name": "Cap size",
+          "options": [
+            { "label": "Medium" },
+            { "label": "Large", "priceDelta": 5000 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glass-bob",
+      "name": "The Glass Bob",
+      "price": 86500,
+      "category": "glueless",
+      "collections": ["Easy fit"],
+      "description": "A short, sharp cut with a smooth centre part and softly turned ends.",
+      "images": ["/images/p-glueless-bob.jpg"],
+      "stock": 4,
+      "featured": true,
+      "specs": {
+        "Hair type": "Synthetic",
+        "Texture": "Straight",
+        "Length": "12 inches",
+        "Cap size": "Adjustable"
+      }
+    },
+    {
+      "id": "deep-curl",
+      "name": "Cloud Curl",
+      "price": 149000,
+      "category": "glueless",
+      "collections": ["Easy fit", "Soft volume"],
+      "description": "Full, springy curls with an adjustable band for glueless wear.",
+      "images": ["/images/p-glueless-deepwave.jpg"],
+      "stock": 2,
+      "featured": true,
+      "specs": {
+        "Texture": "Deep wave",
+        "Density": "200%",
+        "Length": "20 inches"
+      },
+      "variants": [
+        {
+          "id": "finish",
+          "name": "Finish",
+          "required": false,
+          "options": [{ "label": "Pre-styled", "priceDelta": 8000 }]
+        }
+      ]
+    },
+    {
+      "id": "sleek",
+      "name": "Silk Straight Frontal",
+      "price": 169000,
+      "category": "lace",
+      "collections": ["Occasion"],
+      "description": "A sleek middle part and even, glossy lengths with a fine lace front.",
+      "images": ["/images/p-straight-lacefront.jpg"],
+      "stock": 7,
+      "featured": true,
+      "specs": {
+        "Texture": "Straight",
+        "Hair type": "Human hair",
+        "Length": "24 inches",
+        "Colour": "Black"
+      }
+    },
+    {
+      "id": "glam",
+      "name": "Contour HD Lace",
+      "price": 185000,
+      "category": "lace",
+      "collections": ["Soft volume"],
+      "description": "A soft centre part framed by loose waves.",
+      "images": ["/images/p-hd-lace-wavy.jpg"],
+      "stock": 5,
+      "isNew": true,
+      "specs": { "Texture": "Body wave", "Lace type": "HD lace" }
+    },
+    {
+      "id": "wave-bundles",
+      "name": "Wave Bundle Set",
+      "price": 105000,
+      "category": "bundles",
+      "collections": ["Soft volume"],
+      "description": "A set of three textured bundles for a custom install.",
+      "images": ["/images/p-bundles-bodywave.jpg"],
+      "stock": 3,
+      "specs": { "Texture": "Body wave", "Pieces": "3" }
+    },
+    {
+      "id": "smooth-bundles",
+      "name": "Straight Bundle Set",
+      "price": 97000,
+      "category": "bundles",
+      "collections": ["Occasion"],
+      "description": "Coordinated straight wefts with a soft sheen.",
+      "images": ["/images/p-bundles-straight.jpg"],
+      "stock": 8,
+      "specs": { "Texture": "Straight" }
+    },
+    {
+      "id": "closure-hd",
+      "name": "Invisible Part Closure",
+      "price": 58000,
+      "category": "closures",
+      "description": "Fine lace for a discreet centre part.",
+      "images": ["/images/p-closure-hd.jpg"],
+      "stock": 4,
+      "specs": { "Lace type": "HD lace", "Closure style": "5 × 5" }
+    },
+    {
+      "id": "straight-closure",
+      "name": "Silk Part Closure",
+      "price": 46500,
+      "category": "closures",
+      "description": "Straight hair with a defined part on a compact base.",
+      "images": ["/images/p-closure-straight.jpg"],
+      "stock": 0,
+      "specs": { "Texture": "Straight" }
+    }
+  ]
+}
