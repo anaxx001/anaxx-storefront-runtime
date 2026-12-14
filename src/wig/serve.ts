@@ -74,6 +74,28 @@ export function applyBasename(text: string, basename: string): string {
 
 const MOUNT_RE = /^\/tpl\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
 
+/* The third substitution, for the mobile menu drawer. The approved template appends the store's categories to the drawer as flat links after Contact, which reads as noise once a store has six categories. In memory only, the categories are grouped under a non-link Collections heading; the drawer's own stagger and close behaviour are untouched. The file on disk stays byte-identical. */
+export function applyMenuGroups(text: string): string {
+  const start = text.indexOf('mobile-menu__links');
+  const end = text.indexOf('mobile-menu__foot', start);
+  if (start === -1 || end === -1) return text;
+  const head = text.slice(0, start);
+  let body = text.slice(start, end);
+  body = body.replace(
+    /\.\.\.categories\.map\(\(c\) => \(\{\s*label: c\.name,\s*to: `\/shop\?category=\$\{c\.id\}`,\s*\}\)\),/,
+    '...(categories.length ? [{ label: "Collections", to: "/collections", head: 1 }, ...categories.map((c) => ({ label: c.name, to: `/shop?category=${c.id}` }))] : []),'
+  );
+  body = body.replace(
+    /"li",\s*\{\s*style: \{/,
+    '"li",\n                    {\n                      className: r.head ? "mobile-menu__group" : undefined,\n                      style: {'
+  );
+  body = body.replace(
+    /children: s\.jsx\(M, \{\s*to: r\.to,\s*onClick: t,/,
+    'children: r.head\n                          ? r.label\n                          : s.jsx(M, {\n                        to: r.to,\n                        onClick: t,'
+  );
+  return head + body + text.slice(end);
+}
+
 export function publicPathFor(slug: string): string {
   return `/s/${slug}`;
 }
@@ -135,6 +157,7 @@ const LAYER_DIR = 'wig-layer';
 const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
   '__layer/motion.js': 'motion.js',
+  '__layer/pin.css': 'pin.css',
 };
 
 const BODY_CLASS = 'anaxx-m';
@@ -144,7 +167,7 @@ export function injectLayer(html: string, mount: string): string {
     const rest = (attrs ?? '').replace(/\sclass\s*=\s*"[^"]*"/i, '');
     return `<html${rest} class="${BODY_CLASS}">`;
   });
-  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />`;
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />`;
   const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
   return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
 }
@@ -182,6 +205,7 @@ async function readTreeAsset(
 
   let text = rewriteTreeRefs(await res.text(), mount);
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
+  if (rest === 'app/growth.js') text = applyMenuGroups(text);
   return new Response(text, { status: 200, headers });
 }
 

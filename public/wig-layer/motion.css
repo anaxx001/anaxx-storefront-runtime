@@ -150,3 +150,20 @@ html.anaxx-m .anaxx-tap.anaxx-press {
     box-shadow: none !important;
   }
 }
+
+/* the header must stay put: the template hides it on scroll-down (.site-header.is-hidden) and that read as it fading in and out. */
+.site-header.is-hidden { transform: none !important; }
+
+/* the drawer's category group heading, added in memory by serve.ts */
+.mobile-menu__group {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 1.1rem 0 0.2rem;
+  margin-top: 0.4rem;
+  list-style: none;
+  cursor: default;
+}

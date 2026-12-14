@@ -1,0 +1,14 @@
+/* post-launch fixes, kept separate from motion.css so no stale edge cache can serve the old layer: 1) the header must stay put (the template hides it on scroll-down via .is-hidden), 2) the drawer category group heading. */
+.site-header.is-hidden { transform: none !important; }
+.mobile-menu__group {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 1.1rem 0 0.2rem;
+  margin-top: 0.4rem;
+  list-style: none;
+  cursor: default;
+}
