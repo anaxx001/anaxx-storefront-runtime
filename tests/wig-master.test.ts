@@ -51,6 +51,8 @@ describe('the wig growth master template', () => {
     expect(wig).toContain('V-Cormorant');
     expect(wig).toContain('V-Dmsans');
     expect(wig).toContain('/assets/fonts/cormorant-400-normal.woff2');
+    expect(wig).toContain('/assets/wig-master.css');
+    expect(wig).toContain('data-wig-theme');
   });
 
   it('scopes the token layer to a growth wig document, so starter never sees it', () => {
