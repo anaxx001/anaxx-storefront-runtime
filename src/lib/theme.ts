@@ -614,12 +614,16 @@ export function resolveTier(opts: {
   slug: string;
   dbTier?: string | null;
   override?: Tier | null;
+  theme?: unknown;
 }): { tier: Tier; source: 'override' | 'database' | 'map' | 'default' } {
   if (opts.override === 'growth' || opts.override === 'starter') {
     return { tier: opts.override, source: 'override' };
   }
   const db = (opts.dbTier || '').toLowerCase();
   if (db === 'growth' || db === 'starter') return { tier: db, source: 'database' };
+  // The Wig Growth master marker is an explicit template selection made by
+  // the owner. It also supplies the tier when the anon role cannot read stores.tier.
+  if (isWigMaster(opts.theme)) return { tier: 'growth', source: 'map' };
   if (TIER_MAP[opts.slug]) return { tier: TIER_MAP[opts.slug], source: 'map' };
   return { tier: DEFAULT_TIER, source: 'default' };
 }
