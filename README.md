@@ -21,6 +21,7 @@ Deployed preview: <https://anaxx-storefront-preview.pages.dev>
 - **Tenant resolution at request time** from the hostname, the path or a preview query parameter.
 - **Per-store theming** driven by `stores.theme`, written into CSS custom properties on `<html>`.
 - **Tier-gated features** from a single feature map (`starter` | `growth`), never duplicated markup.
+- **Opt-in Wig Growth master storefront** for Growth wig stores: `stores.theme.template = "wig-master"` selects the master composition and its scoped stylesheet; store identity, catalogue, images, prices and WhatsApp details still come from that store's Supabase rows. Other Starter and Growth stores keep the standard renderer.
 - **Real static files** for `robots.txt` and `sitemap.xml` (generated at build time from live stores).
 - **Tiny client bundle** (~4.6 KB raw) that upgrades tier features (filter, sort, quick view) and
   repairs images that failed to load. It is an enhancement, never a requirement: with JS off, every
