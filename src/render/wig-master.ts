@@ -1,4 +1,4 @@
-import type { ViewModel, ProductView } from '../lib/view-model';
+import { slugifyCategory, type ViewModel, type ProductView } from '../lib/view-model';
 
 const esc = (value: unknown): string =>
   String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -87,7 +87,10 @@ export function wigMasterHome(vm: ViewModel): string {
 
 export function wigMasterPage(vm: ViewModel): string {
   let content = '';
-  if (vm.page === 'shop') {
+  if (vm.page === 'category') {
+    const list = vm.products.filter((p) => slugifyCategory(p.category) === vm.categorySlug);
+    content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The collection</p><h1>${esc(vm.categoryTitle || 'Collection')}</h1><p>${list.length} ${list.length === 1 ? 'piece' : 'pieces'} in this collection.</p></div><div class="p-grid">${list.map((p) => card(p, vm)).join('')}</div></section>`;
+  } else if (vm.page === 'shop') {
     content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The complete edit</p><h1>Shop the collection</h1><p>Explore every piece from ${esc(vm.name)}.</p></div><div class="p-grid">${vm.products.map((p) => card(p, vm)).join('')}</div></section>`;
   } else if (vm.page === 'categories') {
     content = `<section class="section container"><div class="section-head"><p class="eyebrow">Browse</p><h1>Our collections</h1></div>${categoryMosaic(vm)}</section>`;
