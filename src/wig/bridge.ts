@@ -29,7 +29,7 @@
  * presence.") and the sample catalogue are never emitted: every string here
  * comes from the store row, its products, or the neutral label table below.
  */
-import { parsePalette, isHex } from '../lib/theme';
+import { parsePalette, presetFor, isHex } from '../lib/theme';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
 /**
@@ -122,6 +122,13 @@ function pick(palette: Record<string, string>, keys: readonly string[]): unknown
   return undefined;
 }
 
+function resolvedPalette(themeRaw: unknown): Record<string, string> {
+  const p = parsePalette(themeRaw);
+  const preset = presetFor(p);
+  if (!preset) return p;
+  return { ...preset.tokens, ...p };
+}
+
 export function wigPalette(themeRaw: unknown): {
   primary: string;
   secondary: string;
@@ -130,7 +137,7 @@ export function wigPalette(themeRaw: unknown): {
   heading: string;
   body: string;
 } {
-  const p = parsePalette(themeRaw);
+  const p = resolvedPalette(themeRaw);
   return {
     primary: hex(pick(p, ['primary', 'ink', 'forest', 'forestDeep', 'navy', 'espresso', 'text']), NEUTRAL.primary),
     secondary: hex(pick(p, ['secondary', 'accent', 'champagne', 'amber', 'blush', 'sage']), NEUTRAL.secondary),
