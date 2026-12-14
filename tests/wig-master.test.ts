@@ -90,7 +90,10 @@ describe('the wig growth master template', () => {
     const vm = buildViewModel(store, products, { resolution });
     const html = wigMasterHome(vm);
     expect(vm.tier).toBe('growth');
-    for (const selector of ['site-header', 'hero--bleed', 'marquee', 'c-grid', 'p-card', 'story', 'site-footer', 'mobile-dock']) {
+    // The contract is the reference DOM at https://anaxx-wig-growth.pages.dev/,
+    // captured at 390 and 1366: it has class="hero is-loaded" and no hero--bleed
+    // modifier anywhere in base.css / boutique.css / master.css.
+    for (const selector of ['class="announce"', 'class="site-header"', 'class="hero is-loaded"', 'marquee', 'c-grid', 'c-tile', 'p-card', 'story split-promo', 'class="site-footer"', 'class="mobile-dock"', 'class="mobile-menu"', 'class="search-overlay"']) {
       expect(html).toContain(selector);
     }
     expect(html).toContain('New Wig Store');

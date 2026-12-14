@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import type { DOMWindow } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { buildViewModel } from '../src/lib/view-model';
 import { storeBody } from '../src/render/markup';
@@ -152,7 +153,7 @@ function tap(el: Element) {
   el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
-function state(win: Window) {
+function state(win: Window | DOMWindow) {
   const doc = win.document;
   const panel = doc.getElementById('navpanel')!;
   const btn = doc.querySelector('[data-nav-open]')!;

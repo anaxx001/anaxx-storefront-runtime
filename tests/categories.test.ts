@@ -20,6 +20,7 @@ import {
   slugifyCategory,
 } from '../src/lib/view-model';
 import { filterItems, matchesCategory } from '../src/lib/filter';
+import type { Filterable } from '../src/lib/filter';
 import type { Product, Store, StoreCategory } from '../src/lib/types';
 
 function product(over: Partial<Product> = {}): Product {
@@ -149,7 +150,7 @@ describe('a store with category rows', () => {
     const rows = [row('Wigs', 10), row('Bundles', 20)];
     const listed = applyCategoryRows(products, rows);
     const chip = buildCategoryList(listed, rows)[0];
-    const shown = filterItems(listed, { category: chip.category });
+    const shown = filterItems(listed as unknown as readonly Filterable[], { category: chip.category });
     expect(shown).toHaveLength(chip.count);
     expect(shown.every((p) => matchesCategory(p, chip.category))).toBe(true);
   });

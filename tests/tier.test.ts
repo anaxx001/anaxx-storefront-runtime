@@ -60,7 +60,18 @@ describe('Starter vs Growth feature map', () => {
     const selected = resolveTier({ slug: 'new-wig-store', dbTier: null, theme: { preset: 'navy-amber', template: 'wig-master' } });
     expect(selected.tier).toBe('growth');
     expect(selected.source).toBe('map');
-    const starter = buildViewModel({ ...store, tier: 'starter', theme: { preset: 'navy-amber', template: 'wig-master' } } as unknown as Store, products, { resolution });
+    // Its own fixtures: the shared store/products live in a later describe block.
+    const wigStore = {
+      id: 's-wig', name: 'Wig Store', slug: 'new-wig-store', tagline: 'x', logo_url: null,
+      theme: { preset: 'navy-amber', template: 'wig-master' }, tier: 'starter',
+      currency: 'NGN', whatsapp_number: '07031234567', status: 'live',
+    } as unknown as Store;
+    const wigProducts = [
+      { id: 'w1', store_id: 's-wig', name: 'Silk Straight Wig', description: null, price: 200000,
+        price_was: null, currency: 'NGN', category: 'Wigs', image_url: null, images: [],
+        stock_status: 'in_stock', is_visible: true, sort_order: 1 },
+    ] as unknown as Product[];
+    const starter = buildViewModel(wigStore, wigProducts, { resolution });
     expect(starter.tier).toBe('starter');
     expect(starter.theme.wigMaster).toBe(false);
     expect(starter.theme.displayFont).not.toContain('V-Cormorant');

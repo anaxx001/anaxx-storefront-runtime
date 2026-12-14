@@ -17,6 +17,7 @@ import worker from '../src/server/worker';
 import { buildViewModel, isDemoStore } from '../src/lib/view-model';
 import { storeBody } from '../src/render/markup';
 import { buildCartMessage, buildCartUrl } from '../src/lib/cart';
+import type { CartLine } from '../src/lib/cart';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -85,7 +86,7 @@ const products = (): Product[] =>
       is_visible: false,
       sort_order: 3,
     },
-  ] as Product[];
+  ] as unknown as Product[];
 
 function stub(dbTier: string | null, overrides: Partial<Store> = {}) {
   vi.stubGlobal(
@@ -321,7 +322,7 @@ describe('a draft store on a live route', () => {
 });
 
 describe('the WhatsApp order', () => {
-  const lines = [
+  const lines = <CartLine[]><unknown>[
     { id: 'p1', name: 'Adaeze Bone Straight', price: 285000, priceLabel: null, qty: 2 },
     { id: 'p2', name: 'Closure Frontal', price: 114000, priceLabel: null, qty: 1 },
   ];
