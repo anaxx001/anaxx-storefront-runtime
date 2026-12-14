@@ -73,6 +73,62 @@ export function isWigGrowthTenant(store: Store): boolean {
   return tier === 'growth';
 }
 
+/* ------------------------------------------------------------- the title */
+
+/**
+ * THE single documented title substitution.
+ *
+ * The approved index.html ships a placeholder <title>Hair boutique</title> and
+ * no og:title. A store must not carry another store's (or the sample's) name in
+ * its tab, and the copied file may not be edited, so the page response is
+ * retitled on the way out: the <title> element's text, and the content of any
+ * og:title / twitter:title meta, are replaced with the store's own name. One
+ * substitution, applied to the HTML body only, never to a file on disk. The
+ * name is HTML-escaped once, so a store called "A & B" cannot break the head.
+ */
+const TITLE_EL = /<title>[\s\S]*?<\/title>/i;
+const TITLE_META =
+  /(<meta\s+(?:property|name)\s*=\s*"(?:og:title|twitter:title)"[^>]*?content\s*=\s*")[^"]*(")/gi;
+
+export function storeTitle(html: string, name: string): string {
+  const safe = name
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  return html
+    .replace(TITLE_EL, `<title>${safe}</title>`)
+    .replace(TITLE_META, `$1${safe}$2`);
+}
+
+/* ------------------------------------------------- touch-motion layer */
+
+/**
+ * The additive motion layer lives in public/wig-layer/ (motion.css, motion.js)
+ * and is copied to dist/wig-layer/ by the build. It is injected here, after the
+ * template's own three stylesheets, together with one class on <html>. Nothing
+ * is written into the copied tree: the layer is one <link> and one <script> in
+ * the response, so deleting the link removes it and the template is untouched.
+ */
+const LAYER_DIR = 'wig-layer';
+
+const LAYER: Record<string, string> = {
+  '__layer/motion.css': 'motion.css',
+  '__layer/motion.js': 'motion.js',
+};
+
+const BODY_CLASS = 'anaxx-m';
+
+export function injectLayer(html: string, mount: string): string {
+  const withClass = html.replace(/<html(\s[^>]*)?>/i, (whole, attrs?: string) => {
+    const rest = (attrs ?? '').replace(/\sclass\s*=\s*"[^"]*"/i, '');
+    return `<html${rest} class="${BODY_CLASS}">`;
+  });
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />`;
+  const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
+  return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
+}
+
 /* ------------------------------------------------------------------ assets */
 
 const TEXT_EXT = new Set(['.html', '.js', '.css']);
@@ -168,6 +224,23 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
 
   const dataName = rest === 'data/store.json' ? 'store' : rest === 'data/catalogue.json' ? 'catalogue' : null;
 
+  /* The motion layer's own two files, mounted per store so the whole layer is
+     reachable (and removable) through one path: /tpl/<slug>/__layer/… */
+  const layerFile = LAYER[rest];
+  if (layerFile) {
+    const upstream = new Request(new URL(`/${LAYER_DIR}/${layerFile}`, url.origin).toString(), { method: 'GET' });
+    const res = await env.ASSETS.fetch(upstream);
+    if (!res.ok) return notFound('The motion layer is not in this build.');
+    return new Response(await res.text(), {
+      status: 200,
+      headers: {
+        'content-type': layerFile.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-anaxx-layer': 'wig-motion',
+      },
+    });
+  }
+
   if (!dataName) {
     const asset = await readTreeAsset(env, rest, mount, url.origin);
     return asset ?? notFound('No such template file.');
@@ -203,13 +276,14 @@ export async function wigPageResponse(env: WigEnv, store: Store, origin: string)
       headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
-  return new Response(rewriteTreeRefs(await res.text(), mount), {
+  return new Response(injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount), {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       // Observable on purpose: this page did not come from the runtime renderer.
       'x-anaxx-render': 'wig-growth-template',
+      'x-anaxx-layer': 'wig-motion',
       'x-anaxx-store': store.slug,
     },
   });

@@ -199,6 +199,15 @@ if (existsSync(wigTree)) {
   console.warn('wig-growth: public/wig-growth missing, wig growth stores fall back to the renderer');
 }
 
+/* The additive touch-motion layer. Its own two files, served from
+ * /tpl/<slug>/__layer/ by src/wig/serve.ts and injected after the template's
+ * own stylesheets. Nothing here touches the copied tree. */
+const wigLayer = path.join(root, 'public', 'wig-layer');
+if (existsSync(wigLayer)) {
+  await cp(wigLayer, path.join(dist, 'wig-layer'), { recursive: true });
+  console.log(`wig-layer: ${await countFiles(path.join(dist, 'wig-layer'))} motion files copied`);
+}
+
 // Pages needs a file at the project root. The worker answers every real
 // request first; this is only a courtesy if the worker is ever bypassed.
 await writeFile(

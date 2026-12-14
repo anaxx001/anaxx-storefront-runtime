@@ -484,11 +484,20 @@ export default {
     if (wig) return wig;
 
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
-       row, and the template routes in memory, so one path is the whole site. */
+       row. The template routes from location.pathname (React Router), so it
+       renders its own route table at a store's host root; the fixture is
+       therefore served on its own subdomain, exactly like a real store, with
+       /s/<slug> kept as an alias for path-based previews. */
     const fixturePath = `/s/${FIXTURE_SLUG}`;
+    const fixtureHost =
+      env.WIG_FIXTURE === 'true' &&
+      (url.hostname === `${FIXTURE_SLUG}.localhost` ||
+        url.hostname.startsWith(`${FIXTURE_SLUG}.localhost:`) ||
+        url.hostname.startsWith(`${FIXTURE_SLUG}.`));
     if (
       env.WIG_FIXTURE === 'true' &&
-      (pathname === fixturePath ||
+      (fixtureHost ||
+        pathname === fixturePath ||
         pathname.startsWith(`${fixturePath}/`) ||
         searchParams.get(QUERY_STORE) === FIXTURE_SLUG)
     ) {
