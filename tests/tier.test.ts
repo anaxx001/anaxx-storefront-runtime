@@ -63,6 +63,7 @@ describe('Starter vs Growth feature map', () => {
     const starter = buildViewModel({ ...store, tier: 'starter', theme: { preset: 'navy-amber', template: 'wig-master' } } as unknown as Store, products, { resolution });
     expect(starter.tier).toBe('starter');
     expect(starter.theme.wigMaster).toBe(false);
+    expect(starter.theme.displayFont).not.toContain('V-Cormorant');
   });
 });
 
