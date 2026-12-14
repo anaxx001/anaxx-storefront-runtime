@@ -124,7 +124,12 @@ ${og}
 <meta name="twitter:description" content="${esc(o.seo.description)}">
 <link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
 ${wigFonts}
-<style>${CRITICAL_CSS}</style>
+${/* The master ships a complete stylesheet of its own, exactly like the
+     approved template does. The shared critical CSS is written for the default
+     storefront and its element-level rules (#app p, #app h2, …) outrank the
+     master's class-level ones, so on a wig document it silently resized the
+     hero eyebrow, card category and marquee text. Wig documents get the master
+     sheet only. */ ''}${wig ? '' : `<style>${CRITICAL_CSS}</style>`}
 ${wigStylesheet}
 ${wigTokens}
 <script defer src="${CLIENT_SCRIPT}"></script>
