@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildTheme, isWigMaster, WIG_BODY_FONT, WIG_DISPLAY_FONT } from '../src/lib/theme';
 import { documentShell } from '../src/render/document';
 import { CRITICAL_CSS } from '../src/render/critical-css.generated';
+import { buildViewModel } from '../src/lib/view-model';
+import { wigMasterHome } from '../src/render/wig-master';
+import type { Store, Product } from '../src/lib/types';
+import type { Resolution } from '../src/lib/resolve';
 
 const base = { ink: '#291c1b', cream: '#faf6f0', accent: '#c5a16b', accentDeep: '#a8854f', sand: '#e9dfd3' };
 
@@ -65,4 +69,32 @@ describe('the wig growth master template', () => {
       expect(selector).toContain("[data-tier='growth']");
     }
   });
+
+  it('renders the master storefront composition from the store view model', () => {
+    const resolution: Resolution = {
+      slug: 'new-wig-store', source: 'path', preview: false, tierOverride: null,
+      host: 'anaxx-storefront-preview.pages.dev', malformed: false, reason: null,
+    };
+    const store = {
+      id: 'store-1', name: 'New Wig Store', slug: 'new-wig-store',
+      tagline: 'Luxury hair, made effortless', logo_url: null,
+      theme: { preset: 'navy-amber', template: 'wig-master' },
+      currency: 'NGN', whatsapp_number: '08031234567', status: 'live', tier: null,
+    } as unknown as Store;
+    const products = [{
+      id: 'wig-1', name: 'Silk Straight Wig', description: 'Premium human hair',
+      price: 150000, price_was: null, currency: 'NGN', category: 'Wigs',
+      image_url: 'https://images.example/wig.jpg', images: [], stock_status: 'in_stock',
+      is_visible: true, sort_order: 1,
+    }] as unknown as Product[];
+    const vm = buildViewModel(store, products, { resolution });
+    const html = wigMasterHome(vm);
+    expect(vm.tier).toBe('growth');
+    for (const selector of ['site-header', 'hero--bleed', 'marquee', 'c-grid', 'p-card', 'story', 'site-footer', 'mobile-dock']) {
+      expect(html).toContain(selector);
+    }
+    expect(html).toContain('New Wig Store');
+    expect(html).toContain('Silk Straight Wig');
+  });
+
 });
