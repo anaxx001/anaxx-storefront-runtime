@@ -60,6 +60,9 @@ describe('Starter vs Growth feature map', () => {
     const selected = resolveTier({ slug: 'new-wig-store', dbTier: null, theme: { preset: 'navy-amber', template: 'wig-master' } });
     expect(selected.tier).toBe('growth');
     expect(selected.source).toBe('map');
+    const starter = buildViewModel({ ...store, tier: 'starter', theme: { preset: 'navy-amber', template: 'wig-master' } } as unknown as Store, products, { resolution });
+    expect(starter.tier).toBe('starter');
+    expect(starter.theme.wigMaster).toBe(false);
   });
 });
 
