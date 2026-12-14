@@ -185,7 +185,25 @@ export function needsPaletteLayer(themeRaw: unknown): boolean {
   const hasHex = ['ink', 'cream', 'ivory', 'bg', 'accent', 'champagne', 'amber', 'navy', 'forest'].some(
     (k) => isHex(palette[k])
   );
-  return hasHex;
+  if (!hasHex) return false;
+  /* A store already sitting on the template's own three anchors (a store whose
+     colours ARE the template's palette, e.g. the sand-espresso row) has nothing
+     to remap: deriving would move its rose and beige a shade and show up as a
+     diff for no reason. Leave it untouched. */
+  const { ink, cream, accent } = paletteTokens(themeRaw);
+  return !(
+    sameAnchor(ink, T.ink) &&
+    sameAnchor(cream, T.ivory) &&
+    sameAnchor(accent, T.champagne)
+  );
+}
+
+/** True when a store token is the template's own anchor, within a jnd. */
+function sameAnchor(a: string, b: string): boolean {
+  if (!isHex(a)) return false;
+  const x = rgb(a);
+  const y = rgb(b);
+  return Math.abs(x[0] - y[0]) <= 7 && Math.abs(x[1] - y[1]) <= 7 && Math.abs(x[2] - y[2]) <= 7;
 }
 
 /**

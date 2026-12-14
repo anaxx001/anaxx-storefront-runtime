@@ -39,6 +39,12 @@ describe('the palette layer', () => {
     expect(needsPaletteLayer(AJEH)).toBe(true);
     expect(needsPaletteLayer(PRESET)).toBe(false);
     expect(needsPaletteLayer({ ink: '#000000', cream: '#fcf4f8', accent: '#a04c79' })).toBe(false);
+
+    // a store already on the template's own anchors has nothing to remap, so its
+    // page stays byte-identical (the sand-espresso row is exactly this)
+    expect(
+      needsPaletteLayer({ ink: '#291c1b', cream: '#faf6f0', accent: '#c5a16b', template: 'wig-master' })
+    ).toBe(false);
   });
 
   it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
