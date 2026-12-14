@@ -281,7 +281,7 @@ export function buildViewModel(
     const marker = String(standardTheme[key] ?? '').trim().toLowerCase();
     if (['wig', 'wigs', 'wig-master', 'wigmaster'].includes(marker)) delete standardTheme[key];
   }
-  if (standardTheme.wig_master === true) delete standardTheme.wig_master;
+  if (String(standardTheme.wig_master ?? '').trim().toLowerCase() === 'true') delete standardTheme.wig_master;
   const theme = tier === 'growth'
     ? buildTheme(store.theme)
     : buildTheme(Object.keys(rawTheme).length ? standardTheme : store.theme);
