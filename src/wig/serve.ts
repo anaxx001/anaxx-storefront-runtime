@@ -31,6 +31,7 @@
 import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
+import { paletteLayerCss } from './palette';
 import type { Product, Store, StoreCategory } from '../lib/types';
 import { buildWigBridge, placeholderImage, type WigBridgeOutput } from './bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE, isFixtureSlug } from './fixture';
@@ -154,6 +155,9 @@ export function storeTitle(html: string, name: string): string {
  */
 const LAYER_DIR = 'wig-layer';
 
+/** The generated per-store palette sheet (see palette.ts). */
+const PALETTE_PATH = '__layer/palette.css';
+
 const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
   '__layer/motion.js': 'motion.js',
@@ -162,12 +166,27 @@ const LAYER: Record<string, string> = {
 
 const BODY_CLASS = 'anaxx-m';
 
-export function injectLayer(html: string, mount: string): string {
+/**
+ * The palette layer is the same shape of injection: one more <link>, after the
+ * motion layer and therefore after the template's own three stylesheets. It is
+ * present only when the store needs it (explicit hex theme, see
+ * palette.ts needsPaletteLayer), so a preset store's response is unchanged.
+ *
+ * `paletteHref` is the resolved href, not a flag, because the sheet itself sits
+ * behind the same gate as the rest of the store: a draft store opened with
+ * ?preview=1 has to link it with the preview flag carried, or the browser's own
+ * request for it is refused and the page renders in the template's palette
+ * again (exactly the regression this layer exists to end).
+ */
+export function injectLayer(html: string, mount: string, paletteHref: string | null = null): string {
   const withClass = html.replace(/<html(\s[^>]*)?>/i, (whole, attrs?: string) => {
     const rest = (attrs ?? '').replace(/\sclass\s*=\s*"[^"]*"/i, '');
     return `<html${rest} class="${BODY_CLASS}">`;
   });
-  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />`;
+  const paletteLink = paletteHref
+    ? `\n    <link rel="stylesheet" href="${paletteHref}" />`
+    : '';
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}`;
   const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
   return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
 }
@@ -278,6 +297,33 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
 
   const dataName = rest === 'data/store.json' ? 'store' : rest === 'data/catalogue.json' ? 'catalogue' : null;
 
+  /* The palette layer. Unlike motion.css it is not a file in the build: it is
+     derived per store from the store's own theme, so it is generated here under
+     exactly the same gate as the page and the two data URLs (wig marker +
+     growth tier, status through the preview flag). A preset store gets a 404 and
+     its page never links it, so its response is byte-identical to before. */
+  if (rest === PALETTE_PATH) {
+    const preview = url.searchParams.get('preview') === '1';
+    const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
+    const store = fixture ?? (await fetchStoreBySlug(slug));
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
+    const css = paletteLayerCss(store.theme);
+    if (!css) return notFound('This store needs no palette layer.');
+    return new Response(css, {
+      status: 200,
+      headers: {
+        'content-type': 'text/css; charset=utf-8',
+        // One minute: an admin colour change has to reach the storefront, but a
+        // storefront that is being scrolled must not re-request it.
+        'cache-control': 'public, max-age=60',
+        'x-anaxx-layer': 'wig-palette',
+        'x-anaxx-store': store.slug,
+      },
+    });
+  }
+
   /* The motion layer's own two files, mounted per store so the whole layer is
      reachable (and removable) through one path: /tpl/<slug>/__layer/… */
   const layerFile = LAYER[rest];
@@ -352,7 +398,12 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
 }
 
 /** The store's page: the template's own index.html, repointed at its mount. */
-export async function wigPageResponse(env: WigEnv, store: Store, origin: string): Promise<Response> {
+export async function wigPageResponse(
+  env: WigEnv,
+  store: Store,
+  origin: string,
+  preview = false
+): Promise<Response> {
   const mount = mountFor(store.slug);
   const res = await env.ASSETS.fetch(new Request(new URL(`/${WIG_TREE}/index.html`, origin).toString(), { method: 'GET' }));
   if (!res.ok) {
@@ -361,17 +412,27 @@ export async function wigPageResponse(env: WigEnv, store: Store, origin: string)
       headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
-  return new Response(injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount), {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      // Observable on purpose: this page did not come from the runtime renderer.
-      'x-anaxx-render': 'wig-growth-template',
-      'x-anaxx-layer': 'wig-motion',
-      'x-anaxx-store': store.slug,
-    },
-  });
+  /* The palette layer, only for a store whose theme is explicit hex tokens: a
+     preset already renders the palette it was designed with. The preview flag
+     travels with the href so a draft store's own sheet request is allowed. */
+  const paletteHref =
+    paletteLayerCss(store.theme) === null
+      ? null
+      : `${mount}/__layer/palette.css${preview ? '?preview=1' : ''}`;
+  return new Response(
+    injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref),
+    {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        // Observable on purpose: this page did not come from the runtime renderer.
+        'x-anaxx-render': 'wig-growth-template',
+        'x-anaxx-layer': 'wig-motion',
+        'x-anaxx-store': store.slug,
+      },
+    }
+  );
 }
 
 export { placeholderImage };

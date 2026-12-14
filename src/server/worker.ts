@@ -274,7 +274,7 @@ async function renderStore(
     // The template's own client router owns every path under the store
     // (/, /shop, /product/<slug>, /collections, /cart …), so every request for
     // a wig-growth tenant gets the template's shell and the router decides.
-    return await wigPageResponse(env, store, url.origin);
+    return await wigPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 
   /* 4. only now read the catalogue */
@@ -504,7 +504,7 @@ export default {
         pathname.startsWith(`${fixturePath}/`) ||
         searchParams.get(QUERY_STORE) === FIXTURE_SLUG)
     ) {
-      return await wigPageResponse(env, FIXTURE_STORE, url.origin);
+      return await wigPageResponse(env, FIXTURE_STORE, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
     }
 
     // Local dev / tests: http://localhost:8788 behaves like the base domain.

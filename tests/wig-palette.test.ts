@@ -1,0 +1,137 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  TEMPLATE_PALETTE,
+  derivePalette,
+  needsPaletteLayer,
+  paletteLayerCss,
+} from '../src/wig/palette';
+import { injectLayer } from '../src/wig/serve';
+import { contrast } from '../src/lib/theme';
+
+/** The store from the live incident: its own black ink, pink cream, plum accent. */
+const AJEH = { ink: '#000000', cream: '#fcf4f8', accent: '#a04c79', template: 'wig-master' };
+
+/** A preset store: it already renders the palette it was designed with. */
+const PRESET = { preset: 'sand-espresso', template: 'wig' };
+
+function templateRoot(): string {
+  const css = readFileSync('public/wig-growth/assets/base.css', 'utf8');
+  const start = css.indexOf(':root{');
+  return css.slice(start, css.indexOf('}', start));
+}
+
+describe('the palette layer', () => {
+  it('holds the template own decorative palette, and the template still says so', () => {
+    const root = templateRoot();
+    expect(root).toContain(`--espresso: ${TEMPLATE_PALETTE.espresso}`);
+    expect(root).toContain(`--espresso-soft: ${TEMPLATE_PALETTE.espressoSoft}`);
+    expect(root).toContain(`--ivory: ${TEMPLATE_PALETTE.ivory}`);
+    expect(root).toContain(`--champagne: ${TEMPLATE_PALETTE.champagne}`);
+    expect(root).toContain(`--champagne-deep: ${TEMPLATE_PALETTE.champagneDeep}`);
+    expect(root).toContain(`--rose: ${TEMPLATE_PALETTE.rose}`);
+    expect(root).toContain(`--beige: ${TEMPLATE_PALETTE.beige}`);
+    expect(root).toContain(`--ink: ${TEMPLATE_PALETTE.ink}`);
+    expect(root).toContain(`--ink-muted: ${TEMPLATE_PALETTE.inkMuted}`);
+  });
+
+  it('is added for an explicit hex theme and not for a preset', () => {
+    expect(needsPaletteLayer(AJEH)).toBe(true);
+    expect(needsPaletteLayer(PRESET)).toBe(false);
+    expect(needsPaletteLayer({ ink: '#000000', cream: '#fcf4f8', accent: '#a04c79' })).toBe(false);
+  });
+
+  it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
+    const vars = derivePalette(AJEH);
+
+    // dark roles
+    expect(vars['--espresso']).toBe('#000000');
+    expect(vars['--ink']).toBe('#000000');
+    expect(vars['--ink-muted']).toBe('#494748'); // the template's own 31% step along ink→cream
+    expect(vars['--espresso-soft']).not.toBe('#000000'); // held off pure ink, as the template does
+
+    // light roles
+    expect(vars['--ivory']).toBe('#fcf4f8');
+    expect(vars['--white']).not.toBe(TEMPLATE_PALETTE.white);
+    expect(vars['--beige']).not.toBe(TEMPLATE_PALETTE.beige);
+
+    // gold roles → the accent, never the champagne
+    expect(vars['--champagne']).toBe('#a04c79');
+    expect(vars['--champagne']).not.toBe(TEMPLATE_PALETTE.champagne);
+    expect(vars['--champagne-deep']).not.toBe(TEMPLATE_PALETTE.champagneDeep);
+    expect(vars['--champagne-deep']).not.toBe(vars['--champagne']); // deep is deeper
+
+    // hairlines and shadows carry the store ink, not the template brown
+    expect(vars['--line']).toBe('rgba(0, 0, 0, 0.12)');
+    expect(vars['--line-strong']).toBe('rgba(0, 0, 0, 0.24)');
+    expect(vars['--line-invert']).toBe('rgba(252, 244, 248, 0.22)');
+    expect(vars['--shadow-soft']).toContain('rgba(0, 0, 0, 0.35)');
+
+    // the layering is right: the deep accent keeps the cream legible on it
+    expect(contrast(vars['--champagne-deep'] as string, '#fcf4f8')).toBeGreaterThanOrEqual(4.5);
+    // and the accent reads as the accent, not as a copy of ink or cream
+    expect(contrast(vars['--champagne'] as string, '#000000')).toBeGreaterThan(2);
+  });
+
+  it('keeps the template lightness relationships on the store ramp', () => {
+    const template = derivePalette(AJEH);
+    // ordering dark → light must survive: espresso/ink < ink-muted < beige < ivory
+    const lum = (v: string) => contrast(v, '#000000');
+
+    // an ink-muted between ink and cream
+    expect(lum(template['--ink-muted'] as string)).toBeGreaterThan(lum('#000000'));
+    expect(lum(template['--ink-muted'] as string)).toBeLessThan(lum('#fcf4f8'));
+    // beige between ink-muted and ivory
+    expect(lum(template['--beige'] as string)).toBeGreaterThan(lum(template['--ink-muted'] as string));
+  });
+
+  it('emits one stylesheet that a store page can actually load', () => {
+    const css = paletteLayerCss(AJEH);
+    expect(css).toBeTruthy();
+    expect(css).toContain(':root {');
+    expect(css).toContain('--champagne: #a04c79;');
+    expect(css).toContain('--ivory: #fcf4f8;');
+    expect(css).toContain('--espresso: #000000;');
+    // no template gold survives in the sheet
+    expect(css!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
+    expect(css!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagneDeep);
+
+    expect(paletteLayerCss(PRESET)).toBeNull();
+    expect(paletteLayerCss({ ink: '#000' })).toBeNull();
+  });
+
+  it('links the layer after the template stylesheets, and only when asked', () => {
+    const html = [
+      '<html lang="en">',
+      '<head>',
+      '  <link rel="stylesheet" href="/tpl/ajeh-me/assets/base.css" />',
+      '  <link rel="stylesheet" href="/tpl/ajeh-me/assets/boutique.css" />',
+      '  <link rel="stylesheet" href="/tpl/ajeh-me/assets/master.css" />',
+      '  <title>Hair boutique</title>',
+      '</head>',
+      '<body></body>',
+      '</html>',
+    ].join('\n');
+
+    const withPalette = injectLayer(html, '/tpl/ajeh-me', '/tpl/ajeh-me/__layer/palette.css');
+    const paletteAt = withPalette.indexOf('/__layer/palette.css');
+    expect(paletteAt).toBeGreaterThan(0);
+    // after every template sheet, so it wins on source order at equal specificity
+    expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/assets/base.css'));
+    expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/assets/boutique.css'));
+    expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/assets/master.css'));
+    // and after the motion layer, which was already the last link
+    expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/__layer/pin.css'));
+
+    const without = injectLayer(html, '/tpl/velora-hair-growth', null);
+    expect(without).not.toContain('palette.css');
+    expect(without).toContain('/__layer/motion.css');
+  });
+
+  it('leaves a preset store byte-identical: no link, no sheet', () => {
+    expect(needsPaletteLayer(PRESET)).toBe(false);
+    expect(paletteLayerCss(PRESET)).toBeNull();
+    // the preset's own resolution is untouched by this change
+    expect(derivePalette(PRESET)).toBeTruthy(); // derivation still computable, just not applied
+  });
+});

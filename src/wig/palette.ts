@@ -1,0 +1,229 @@
+/**
+ * The palette layer: makes the approved Wig Growth master template obey the
+ * store's own three colour tokens.
+ *
+ * The problem it fixes
+ * --------------------
+ * The template ships one baked-in palette of its own decorative colours
+ * (champagne gold, champagne-deep, espresso, espresso-soft, ivory, beige, rose,
+ * the ink/line pair and the warm shadow) in public/wig-growth/assets/base.css.
+ * Those custom properties are the template's, not a store's, so a store that
+ * stored its own hex theme (ink / cream / accent) used to render its colours in
+ * the places it set and the template's gold plus espresso everywhere else: a
+ * "custom palette mix".
+ *
+ * What this module does
+ * ---------------------
+ * It derives the template's whole decorative palette from the store's three
+ * tokens, and returns it as one small stylesheet served at
+ * /tpl/<slug>/__layer/palette.css and linked AFTER the template's own three
+ * sheets, so it wins on source order at equal specificity. The template files
+ * themselves are never touched (byte-identical, see tests/wig-tree.test.ts).
+ *
+ * The mapping, in the brief's own words: accent for the gold/champagne roles,
+ * ink for the dark roles, cream for the light roles, with the lightness
+ * relationship of each role preserved. The relationship is not guessed: every
+ * fraction below is measured off the template's own two anchors (espresso
+ * #291c1b dark, ivory #faf6f0 light) at module load, so if the template's
+ * palette ever changes the derivation follows it.
+ *
+ * Who gets the layer
+ * ------------------
+ * Only a store whose theme carries explicit hex tokens. A named design preset
+ * already resolves to the palette it was designed with (src/lib/theme.ts
+ * DESIGN_PRESETS) and renders correctly today, so it is left byte-for-byte
+ * alone. See needsPaletteLayer().
+ */
+
+import { parsePalette, presetFor, isHex, isWigMaster, mix, buildTheme } from '../lib/theme';
+
+/**
+ * The template's own decorative palette, copied here as constants so the
+ * derivation can be measured against it. tests/wig-palette.test.ts reads
+ * public/wig-growth/assets/base.css and fails if these ever drift from it.
+ */
+export const TEMPLATE_PALETTE = {
+  espresso: '#291c1b',
+  espressoSoft: '#3a2a28',
+  ivory: '#faf6f0',
+  champagne: '#c5a16b',
+  champagneDeep: '#a8854f',
+  rose: '#c99b9b',
+  beige: '#e9dfd3',
+  ink: '#282321',
+  inkMuted: '#6b5f59',
+  white: '#ffffff',
+} as const;
+
+/** The template's alphas for its line and shadow roles. */
+const ALPHA = { line: 0.12, lineStrong: 0.24, lineInvert: 0.22, shadowSoft: 0.35, shadowCard: 0.45 };
+
+/* ── colour maths (local, so this module has no other dependency) ───────── */
+
+function rgb(hex: string): [number, number, number] {
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function rgba(hex: string, a: number): string {
+  const [r, g, b] = rgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
+/**
+ * Where `source` sits between the template's dark anchor and its light anchor.
+ * 0 = the espresso end, 1 = the ivory end. Averaged over the three channels so
+ * a warm or cool cast does not skew the position.
+ */
+function between(source: string, dark: string, light: string): number {
+  const s = rgb(source);
+  const d = rgb(dark);
+  const l = rgb(light);
+  const ts = [0, 1, 2].map((i) => (s[i]! - d[i]!) / (l[i]! - d[i]!));
+  const t = ts.reduce((a, b) => a + b, 0) / 3;
+  return Math.max(0, Math.min(1, t));
+}
+
+/** How far `source` sits from the accent end toward the dark end (0..1). */
+function shadeOf(source: string, accent: string, dark: string): number {
+  const s = rgb(source);
+  const a = rgb(accent);
+  const d = rgb(dark);
+  const ts = [0, 1, 2].map((i) => (s[i]! - a[i]!) / (d[i]! - a[i]!));
+  const t = ts.reduce((x, y) => x + y, 0) / 3;
+  return Math.max(0, Math.min(1, t));
+}
+
+/* ── measured relationships (computed once, from the template itself) ──── */
+
+const T = TEMPLATE_PALETTE;
+
+/** espresso-soft sits this far above espresso toward ivory (0.07). */
+const T_SOFT = between(T.espressoSoft, T.espresso, T.ivory);
+/** the template's ink-muted sits this far along the ink→ivory ramp (0.31). */
+const T_MUTED = between(T.inkMuted, T.ink, T.ivory);
+/** beige sits this far along the same ramp (0.92). */
+const T_BEIGE = between(T.beige, T.ink, T.ivory);
+/** champagne-deep is champagne this far toward espresso (0.18). */
+const T_DEEP = shadeOf(T.champagneDeep, T.champagne, T.espresso);
+/**
+ * rose is the template's soft blush: a light tint of the accent, not a hue of
+ * its own. 0.55 is the tint that keeps it as far from ivory as the template's
+ * rose is (it must stay visible as a --wash at 39%).
+ */
+const T_ROSE = 0.55;
+
+export interface PaletteTokens {
+  ink: string;
+  cream: string;
+  accent: string;
+  accentDeep: string;
+}
+
+/**
+ * The store's three tokens, whatever keys it stored them under, resolved the
+ * same way the renderer resolves them (buildTheme), so the layer can never
+ * disagree with the tokens the store's own CSS variables already carry.
+ */
+export function paletteTokens(themeRaw: unknown): PaletteTokens {
+  const t = buildTheme(themeRaw);
+  return { ink: t.ink, cream: t.bg, accent: t.accent, accentDeep: t.accentDeep };
+}
+
+/**
+ * The template's decorative variables, derived from the store's tokens.
+ * Every key here exists in the template's own :root; nothing new is invented.
+ */
+export function derivePalette(themeRaw: unknown): Record<string, string> {
+  const { ink, cream, accent, accentDeep } = paletteTokens(themeRaw);
+  const safe = (c: string, fallback: string) => (isHex(c) ? c : fallback);
+  const I = safe(ink, '#000000');
+  const C = safe(cream, '#ffffff');
+  const A = safe(accent, I);
+  const D = safe(accentDeep, mix(A, I, T_DEEP));
+
+  return {
+    /* dark roles → the store's ink, held off pure ink where the template
+       holds its own soft dark off pure black */
+    '--espresso': I,
+    '--espresso-soft': mix(I, C, T_SOFT),
+    '--ink': I,
+    '--ink-muted': mix(I, C, T_MUTED),
+
+    /* light roles → the store's cream; white stays the brightest surface */
+    '--ivory': C,
+    '--white': mix(C, '#ffffff', 0.72),
+    '--beige': mix(I, C, T_BEIGE),
+
+    /* gold / champagne / rose → the store's accent and its own deep + tint */
+    '--champagne': A,
+    '--champagne-deep': D,
+    '--rose': mix(A, C, T_ROSE),
+
+    /* hairlines and shadows keep the template's alphas, tinted with the tokens
+       so no warm brown rule survives on a cool or plum store */
+    '--line': rgba(I, ALPHA.line),
+    '--line-strong': rgba(I, ALPHA.lineStrong),
+    '--line-invert': rgba(C, ALPHA.lineInvert),
+    '--shadow-soft': `0 18px 50px -24px ${rgba(I, ALPHA.shadowSoft)}`,
+    '--shadow-card': `0 12px 34px -22px ${rgba(I, ALPHA.shadowCard)}`,
+  };
+}
+
+/**
+ * True only for a wig-master store whose theme is explicit hex tokens.
+ *
+ * A preset store (theme = { preset: 'sand-espresso' }) already renders the
+ * palette it was designed with: it resolves through DESIGN_PRESETS, not through
+ * the template's champagne, and it is left exactly as it is today.
+ */
+export function needsPaletteLayer(themeRaw: unknown): boolean {
+  if (!isWigMaster(themeRaw)) return false;
+  const palette = parsePalette(themeRaw);
+  if (presetFor(palette)) return false;
+  const hasHex = ['ink', 'cream', 'ivory', 'bg', 'accent', 'champagne', 'amber', 'navy', 'forest'].some(
+    (k) => isHex(palette[k])
+  );
+  return hasHex;
+}
+
+/**
+ * The stylesheet itself. One :root block remapping the template's decorative
+ * variables, plus the one place the template hardcodes a gold (its field focus
+ * glow) restated against the accent. Scoped to :root on purpose: the template
+ * reads these properties from the root element, so nothing else needs scoping.
+ */
+export function paletteLayerCss(themeRaw: unknown): string | null {
+  if (!needsPaletteLayer(themeRaw)) return null;
+  const vars = derivePalette(themeRaw);
+  const body = Object.entries(vars)
+    .map(([k, v]) => `  ${k}: ${v};`)
+    .join('\n');
+  const accent = vars['--champagne'] as string;
+  return `/*
+ * ANAXX palette layer: the approved Wig Growth template's decorative palette,
+ * derived from this store's own ink / cream / accent tokens.
+ *
+ * Served at /tpl/<slug>/__layer/palette.css and linked after the template's
+ * three stylesheets, so these declarations win by source order. The template
+ * files under public/wig-growth/ are untouched; removing this one <link> puts
+ * the template's own champagne + espresso palette back.
+ *
+ * Roles: accent → champagne / champagne-deep / rose, ink → espresso / ink /
+ * the dark half, cream → ivory / white / beige. Lightness relationships are the
+ * template's own, measured from its two anchors.
+ */
+
+:root {
+${body}
+}
+
+/* the template's one hardcoded gold: the field focus glow */
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  box-shadow: 0 0 0 3px ${rgba(accent, 0.18)};
+}
+`;
+}
