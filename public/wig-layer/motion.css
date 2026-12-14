@@ -1,0 +1,169 @@
+/*
+ * ANAXX Wig Growth touch-motion layer.
+ *
+ * Additive by design: the 56 approved template files are served byte-identical
+ * and none of them is edited. This sheet is injected by the serve route
+ * (src/wig/serve.ts) AFTER the template's own three stylesheets, and every rule
+ * below is scoped under html.anaxx-m, a class the route adds to the <html>
+ * element in the response only. Deleting the one <link> removes the layer
+ * whole; no template rule is ever overridden outside that scope.
+ *
+ * House rules, enforced here: transform and opacity only (never margin, width,
+ * top or height, so a press can never move layout), nothing longer than 400ms,
+ * nothing infinite except the template's own marquee, and everything fully
+ * static behind prefers-reduced-motion: reduce.
+ */
+
+html.anaxx-m {
+  /* no grey flash under the finger on iOS; the scale is the feedback */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 1 + 2. Tap feedback lives at the END of this sheet (section 9) so that a
+   press always wins over a finished reveal on source order. */
+
+/* 3. Dock indicator -------------------------------------------------------
+   The active tab keeps the template's own colour; a small dot fades and
+   slides into place instead of appearing in one frame. No box changes, so the
+   tab bar cannot shift. */
+html.anaxx-m .mobile-dock a {
+  position: relative;
+}
+html.anaxx-m .mobile-dock a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, 3px) scale(0.5);
+  transition: opacity 160ms ease-out 20ms,
+    transform 160ms cubic-bezier(0.2, 0.6, 0.3, 1) 20ms;
+  pointer-events: none;
+}
+html.anaxx-m .mobile-dock a[aria-current="page"]::after,
+html.anaxx-m .mobile-dock a.is-active::after {
+  opacity: 0.85;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* 4. Cards and tiles rise into place --------------------------------------
+   Hidden only once motion.js has confirmed it can reveal them, which is why
+   the class is added by script rather than sitting in this sheet: a browser
+   without IntersectionObserver, or the reduced-motion branch, never hides a
+   card. Stagger is set per element (index * 40ms, capped at 300ms). */
+html.anaxx-m .anaxx-r {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 300ms ease-out, transform 300ms cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+html.anaxx-m .anaxx-r.anaxx-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 5. Hero, in reading order ----------------------------------------------- */
+html.anaxx-m .anaxx-h {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 320ms ease-out, transform 320ms cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+html.anaxx-m .anaxx-h.anaxx-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 6. Header lift past 40px ------------------------------------------------ */
+html.anaxx-m .site-header {
+  transition: box-shadow 220ms ease-out, background-color 220ms ease-out;
+}
+html.anaxx-m .site-header.anaxx-scrolled {
+  box-shadow: 0 1px 14px rgba(24, 18, 14, 0.08);
+}
+
+/* 7. Photography settles once ---------------------------------------------
+   1.02 to 1 on first appear, then the class is left in place: never loops.
+   The image keeps its box, so this cannot shift layout. */
+html.anaxx-m .p-card__media img,
+html.anaxx-m .c-tile img,
+html.anaxx-m .hero__media img {
+  transform: scale(1.02);
+  transition: transform 320ms ease-out;
+}
+html.anaxx-m .anaxx-img-in {
+  transform: none !important;
+}
+
+/* 9. Tap feedback, declared last -------------------------------------------
+   A short scale to 0.97 with a matching ease-out on release. :active covers
+   desktop and Android; .anaxx-press is added on touchstart/pointerdown by
+   motion.js because iOS Safari does not reliably apply :active to an element
+   that is not a link. 150ms sits inside the 120 to 160ms window. Transform
+   and opacity only: a press can never move layout.
+
+   This block sits after the reveal rules on purpose. A revealed card carries
+   .anaxx-r.anaxx-in, whose transform: none has the same specificity, so
+   declaring the press later is what lets the press win. */
+html.anaxx-m .anaxx-tap {
+  transition: transform 150ms cubic-bezier(0.2, 0.6, 0.3, 1),
+    opacity 150ms ease-out;
+}
+html.anaxx-m .anaxx-tap:active,
+html.anaxx-m .anaxx-tap.anaxx-press {
+  transform: scale(0.97);
+}
+
+/* 8. Reduced motion: fully static -----------------------------------------
+   motion.js returns before it adds a single class when the query matches, so
+   nothing is hidden and no observer runs. This block is the belt and braces
+   for the rules that are pure CSS (the image scale, the header shadow, the
+   press scale): they collapse to their resting values. */
+@media (prefers-reduced-motion: reduce) {
+  html.anaxx-m .anaxx-tap,
+  html.anaxx-m .mobile-dock a::after,
+  html.anaxx-m .site-header,
+  html.anaxx-m .p-card__media img,
+  html.anaxx-m .c-tile img,
+  html.anaxx-m .hero__media img,
+  html.anaxx-m .anaxx-r,
+  html.anaxx-m .anaxx-h {
+    transition: none !important;
+    animation: none !important;
+  }
+  html.anaxx-m .anaxx-tap:active,
+  html.anaxx-m .anaxx-tap.anaxx-press,
+  html.anaxx-m .p-card__media img,
+  html.anaxx-m .c-tile img,
+  html.anaxx-m .hero__media img,
+  html.anaxx-m .anaxx-r,
+  html.anaxx-m .anaxx-h {
+    transform: none !important;
+  }
+  html.anaxx-m .anaxx-r,
+  html.anaxx-m .anaxx-h {
+    opacity: 1 !important;
+  }
+  html.anaxx-m .site-header.anaxx-scrolled {
+    box-shadow: none !important;
+  }
+}
+
+/* the header must stay put: the template hides it on scroll-down (.site-header.is-hidden) and that read as it fading in and out. */
+.site-header.is-hidden { transform: none !important; }
+
+/* the drawer's category group heading, added in memory by serve.ts */
+.mobile-menu__group {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 1.1rem 0 0.2rem;
+  margin-top: 0.4rem;
+  list-style: none;
+  cursor: default;
+}

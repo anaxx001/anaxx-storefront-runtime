@@ -23,6 +23,8 @@ import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreT
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
+import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
+import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
   documentShell,
@@ -46,6 +48,8 @@ export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   /** Cloudflare Pages secret. Present only when configured; never emitted. */
   SUPABASE_SERVICE_KEY?: string;
+  /** Local preview only (scripts/_preview.mjs). Serves the wig fixture store. */
+  WIG_FIXTURE?: string;
 }
 
 const STATIC = [/^\/assets\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/favicon\.(svg|ico)$/, /^\/_headers$/];
@@ -230,6 +234,7 @@ function absolute(url: string, _base: string, logo: string | null): string {
 
 async function renderStore(
   request: Request,
+  env: Env,
   res: Resolution,
   url: URL,
   partial: boolean,
@@ -259,7 +264,20 @@ async function renderStore(
     });
   }
 
-  /* 3. only now read the catalogue */
+  /* 3. the wig growth master template renders this store, file for file.
+     Recognition is the single rule in src/wig/serve.ts: the tree's template
+     marker in the store's theme AND growth tier. The template routes in memory
+     (it never touches history or the URL), so its landing page is the whole
+     storefront; every other store, and every other store's pages, keep the
+     runtime path below, untouched. */
+  if (isWigGrowthTenant(store)) {
+    // The template's own client router owns every path under the store
+    // (/, /shop, /product/<slug>, /collections, /cart …), so every request for
+    // a wig-growth tenant gets the template's shell and the router decides.
+    return await wigPageResponse(env, store, url.origin);
+  }
+
+  /* 4. only now read the catalogue */
   const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
   /* The store's own category list (migration_011). Optional: when the table is
      absent this comes back empty and the view model derives categories from the
@@ -461,6 +479,34 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
+    /* Wig Growth master template. /tpl/<slug>/… is the mounted copy of the
+       approved files plus the two data URLs the template itself fetches; it
+       returns null for every other path, so nothing below changes for any
+       store or for the runtime's own assets. */
+    const wig = await wigRoute(request, url, env);
+    if (wig) return wig;
+
+    /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
+       row. The template routes from location.pathname (React Router), so it
+       renders its own route table at a store's host root; the fixture is
+       therefore served on its own subdomain, exactly like a real store, with
+       /s/<slug> kept as an alias for path-based previews. */
+    const fixturePath = `/s/${FIXTURE_SLUG}`;
+    const fixtureHost =
+      env.WIG_FIXTURE === 'true' &&
+      (url.hostname === `${FIXTURE_SLUG}.localhost` ||
+        url.hostname.startsWith(`${FIXTURE_SLUG}.localhost:`) ||
+        url.hostname.startsWith(`${FIXTURE_SLUG}.`));
+    if (
+      env.WIG_FIXTURE === 'true' &&
+      (fixtureHost ||
+        pathname === fixturePath ||
+        pathname.startsWith(`${fixturePath}/`) ||
+        searchParams.get(QUERY_STORE) === FIXTURE_SLUG)
+    ) {
+      return await wigPageResponse(env, FIXTURE_STORE, url.origin);
+    }
+
     // Local dev / tests: http://localhost:8788 behaves like the base domain.
     const hostname = url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? BASE_DOMAINS[0] : url.hostname;
 
@@ -484,7 +530,7 @@ export default {
           typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
             ? env.SUPABASE_SERVICE_KEY.trim()
             : undefined;
-        return await renderStore(request, res, url, partial, key, tierKey);
+        return await renderStore(request, env, res, url, partial, key, tierKey);
       }
 
       // No tenant: the index, or anything else is a 404.

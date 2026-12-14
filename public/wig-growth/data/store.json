@@ -1,0 +1,96 @@
+{
+  "id": "sample-studio",
+  "preview": true,
+  "name": "The Hair Edit",
+  "wordmark": "The Edit",
+  "submark": "Hair studio",
+  "logo": "/assets/strand.svg",
+  "tagline": "Find your signature texture.",
+  "description": "A small edit of wigs, bundles and finishing pieces, organised by texture and fit.",
+  "theme": {
+    "primary": "#643622",
+    "secondary": "#d79e74",
+    "background": "#fffaf5",
+    "surface": "#ffffff",
+    "heading": "editorial",
+    "body": "studio"
+  },
+  "whatsapp": "",
+  "email": "",
+  "socials": {},
+  "location": "",
+  "hours": "",
+  "currency": "NGN",
+  "locale": "en-NG",
+  "contact": "For help choosing a length or cap size, include the piece you like and your preferred fit.",
+  "announcements": [
+    "Sample collection · Preview only",
+    "Explore the new texture edit"
+  ],
+  "hero": {
+    "eyebrow": "The texture collection",
+    "lines": ["Soft waves.", "Bold presence."],
+    "description": "Explore wigs and extensions, from sleek lengths to full curls.",
+    "image": "/images/campaign.jpg",
+    "alt": "Long glossy waves swept to one side",
+    "position": "55% top",
+    "button": "Shop the edit"
+  },
+  "benefits": [
+    "Texture guide",
+    "Flexible lengths",
+    "Delivery advice",
+    "Styling support"
+  ],
+  "featuredTitle": "Studio favourites",
+  "promotion": {
+    "title": "A lighter way to wear your hair",
+    "body": "Discover the ease of a glueless fit, from a sharp bob to soft, defined curls.",
+    "image": "/images/p-glueless-bob.jpg",
+    "alt": "Precision cut bob in natural light",
+    "collection": "Easy fit",
+    "button": "Explore easy fit"
+  },
+  "about": {
+    "title": "Hair for real routines",
+    "image": "/images/hero-campaign.jpg",
+    "alt": "Cascading waves in evening light",
+    "paragraphs": [
+      "A new style should fit your routine as well as it fits you. Our edit starts with the way you like to wear your hair: a quick glueless fit, carefully styled lace or a custom unit.",
+      "Look through the texture, length and construction notes on each piece before choosing your finish."
+    ]
+  },
+  "faq": [
+    {
+      "question": "How do I choose a cap size?",
+      "answer": "Measure around your hairline, just above your ears and across the nape. Confirm your measurement with the studio before ordering."
+    },
+    {
+      "question": "How do I order?",
+      "answer": "Choose your options and add each piece to your bag. Review the summary at checkout. When ordering is enabled, send the prepared WhatsApp message to request confirmation."
+    },
+    {
+      "question": "Can I compare textures?",
+      "answer": "Open the shop filters to narrow the collection by texture, or use Quick view to inspect a piece without leaving the catalogue."
+    }
+  ],
+  "delivery": "Confirm dispatch time and delivery fees for your location before placing an order. Delivery is not included in the subtotal.",
+  "policies": [
+    {
+      "id": "returns",
+      "title": "Returns & exchanges",
+      "body": "Check the fit and finish before cutting lace or applying products. Confirm exchange eligibility with the studio before purchase."
+    },
+    {
+      "id": "care",
+      "title": "Hair care",
+      "body": "Follow the instructions for your specific fibre. Detangle gently from the ends, and check heat suitability before styling."
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy",
+      "body": "Your bag is saved on this device. Checkout prepares your contact and delivery details in a message. Opening WhatsApp passes those details to WhatsApp. Send the message to share it with the store."
+    }
+  ],
+  "footer": "Sample studio · Products, prices and policies are illustrative."
+}
