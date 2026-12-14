@@ -28,7 +28,7 @@
  * a store's identity, and those are gated (see wigRoute).
  */
 
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
@@ -110,6 +110,31 @@ export function mountFor(slug: string): string {
  * theme JSON (template marker) AND it is at growth tier. Anything else, however
  * close, keeps the runtime's existing render path.
  */
+/**
+ * THE one store lookup for everything under /tpl/<slug>/.
+ *
+ * Every URL here (page data, palette sheet, script) has to resolve the store row
+ * exactly the way the page route does, or a draft store renders its page while
+ * its own stylesheet 404s. The rule, in one place:
+ *
+ *   - a preview-flagged request reads with the deployment's service credential
+ *     (previewCredential in worker.ts: no secret, no preview, fails closed),
+ *   - stores.tier is read with that same service credential, because the
+ *     publishable key cannot see the column and isWigGrowthTenant needs it,
+ *   - no credential, no preview: publishable read, exactly as before.
+ */
+async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise<Store | null> {
+  const svc =
+    typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
+  const key = preview && svc ? svc : undefined;
+  let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
+  if (store && !store.tier && svc) {
+    const tier = await fetchStoreTier(slug, { key: svc });
+    if (tier) store = { ...store, tier };
+  }
+  return store;
+}
+
 export function isWigGrowthTenant(store: Store): boolean {
   if (!isWigMaster(store.theme)) return false;
   const { tier } = resolveTier({ slug: store.slug, dbTier: store.tier });
@@ -305,7 +330,7 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
   if (rest === PALETTE_PATH) {
     const preview = url.searchParams.get('preview') === '1';
     const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
-    const store = fixture ?? (await fetchStoreBySlug(slug));
+    const store = fixture ?? (await lookupStore(env, slug, preview));
     if (!store) return notFound('No such store.');
     if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
     if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
@@ -373,15 +398,11 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
      Same rule as the page: wig marker + growth tier, or nothing. */
   const preview = url.searchParams.get('preview') === '1';
   const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
-  /* A draft store is invisible to the publishable key, so a preview-flagged
-     data fetch uses the same service credential the page path uses
-     (previewCredential in worker.ts): same rule, fail closed without it. */
-  const svc =
+  const store = fixture ?? (await lookupStore(env, slug, preview));
+  const auth =
     preview && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
-      ? env.SUPABASE_SERVICE_KEY.trim()
+      ? { key: env.SUPABASE_SERVICE_KEY.trim() }
       : undefined;
-  const auth = svc ? { key: svc } : undefined;
-  const store = fixture ?? (await fetchStoreBySlug(slug, auth));
 
   if (!store) return notFound('No such store.');
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
