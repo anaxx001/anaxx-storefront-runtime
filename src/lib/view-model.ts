@@ -267,13 +267,16 @@ export function buildViewModel(
   products: Product[],
   opts: { resolution: Resolution; tierOverride?: Tier | null; categories?: StoreCategory[] }
 ): ViewModel {
-  const theme = buildTheme(store.theme);
+  const parsedTheme = buildTheme(store.theme);
   const { tier, source } = resolveTier({
     slug: store.slug,
     dbTier: store.tier,
     override: opts.tierOverride ?? opts.resolution.tierOverride,
     theme: store.theme,
   });
+  // A saved master marker cannot leak its unscoped stylesheet or fonts into a
+  // store that has explicitly been downgraded to Starter.
+  const theme = tier === 'growth' ? parsedTheme : { ...parsedTheme, wigMaster: false };
   const features = featuresForTier(tier);
   const currency = store.currency || 'NGN';
   // What the stored price numbers mean for THIS store: naira or kobo.
