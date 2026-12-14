@@ -1,4 +1,5 @@
 import { slugifyCategory, type ViewModel, type ProductView } from '../lib/view-model';
+import { categoryHref } from '../lib/paths';
 
 const esc = (value: unknown): string =>
   String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -43,7 +44,7 @@ function categoryMosaic(vm: ViewModel): string {
   const rows = vm.categories.slice(0, 6).map((cat) => {
     const p = vm.products.find((x) => x.category === cat.category && x.image);
     if (!p?.image) return '';
-    return `<a class="c-grid__cell c-tile" href="${url(vm.nav.shop)}" data-scroll-cat="${esc(cat.category)}"><img src="${url(p.image)}" alt="" loading="lazy"><span class="c-tile__shade"></span><span class="c-tile__body"><strong>${esc(cat.category)}</strong><small>${cat.count} pieces</small></span></a>`;
+    return `<a class="c-grid__cell c-tile" href="${url(categoryHref(vm.slug, cat.slug, true, vm.preview))}"><img src="${url(p.image)}" alt="" loading="lazy"><span class="c-tile__shade"></span><span class="c-tile__body"><strong>${esc(cat.category)}</strong><small>${cat.count} pieces</small></span></a>`;
   }).filter(Boolean);
   if (!rows.length) return '';
   return `<section class="section" aria-labelledby="categories-title"><div class="container"><div class="section-head"><p class="eyebrow">Discover</p><h2 id="categories-title">Shop by collection</h2></div><div class="c-grid">${rows.join('')}</div></div></section>`;
