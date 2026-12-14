@@ -1,140 +1,114 @@
 /**
- * Local fixture render: a Wig Growth store and a Starter store, rendered through
- * the real worker render path (buildViewModel -> storeBody -> documentShell).
- *
- * It never touches Supabase: the rows below are hard-coded, the images are SVGs
- * written to /tmp/preview/img, and the branding differs from the reference on
- * purpose so a screenshot can only match on structure and styling, never on
- * copied content.
+ * Local visual fixture: renders the wig master storefront and a starter store
+ * to HTML files under public/, so a headless browser can screenshot them at
+ * 390 and 1366. No database, no network: rows are literals in this file.
  */
-import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { buildViewModel } from '../src/lib/view-model';
+import { buildTheme } from '../src/lib/theme';
 import { storeBody } from '../src/render/markup';
 import { documentShell } from '../src/render/document';
-import { buildTheme } from '../src/lib/theme';
+import type { Product, Store } from '../src/lib/types';
 
-const OUT = '/tmp/preview';
-mkdirSync(`${OUT}/img`, { recursive: true });
-
-function svg(file: string, a: string, b: string, label: string, tall = true) {
-  const w = tall ? 900 : 900;
-  const h = tall ? 1200 : 700;
-  writeFileSync(
-    `${OUT}/img/${file}`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-<rect width="${w}" height="${h}" fill="url(#g)"/>
-<circle cx="${w / 2}" cy="${h * 0.42}" r="${w * 0.22}" fill="#ffffff" opacity="0.16"/>
-<text x="50%" y="${h - 90}" text-anchor="middle" font-family="Georgia,serif" font-size="64" fill="#ffffff" opacity="0.86">${label}</text>
-</svg>`
-  );
-}
-
-svg('hero.svg', '#3a2a24', '#c9a98b', 'hero');
-svg('p1.svg', '#efe4d6', '#cbb49c', 'p1');
-svg('p2.svg', '#e6d8c6', '#b99d82', 'p2');
-svg('p3.svg', '#f2ece2', '#d3bfa7', 'p3');
-svg('p4.svg', '#e9dccb', '#c0a488', 'p4');
-svg('p5.svg', '#f4ece1', '#d8c3ab', 'p5');
-svg('p6.svg', '#ece1d0', '#c6ab90', 'p6');
-svg('c1.svg', '#3a2a24', '#8d6a52', 'c1', false);
-svg('c2.svg', '#8d6a52', '#d9c2a6', 'c2', false);
-svg('c3.svg', '#c9a98b', '#efe4d6', 'c3', false);
+const base = {
+  status: 'live',
+  is_demo: false,
+  currency: 'NGN',
+  locale: 'en-NG',
+  whatsapp_number: '08031234567',
+  email: 'hello@example.com',
+  socials: [],
+};
 
 const wigStore = {
-  id: 'fx-wig', name: 'Velora Hair Studio', slug: 'velora-hair-studio',
-  tagline: 'Hand-tied units, quietly luxurious',
+  ...base,
+  id: 's-fixture-wig',
+  slug: 'emeka-luxe-hair',
+  name: 'Emeka Luxe Hair',
+  tagline: 'Hand-finished units for everyday wear',
+  description:
+    'A small studio in Port Harcourt finishing ready-to-wear units. Every piece is steamed, plucked and cut by hand before it leaves us.',
   logo_url: null,
-  description: 'A small atelier in Port Harcourt making wigs and closures to order.',
-  theme: { preset: 'espresso-champagne', template: 'wig-master' },
-  currency: 'NGN', whatsapp_number: '2349012345678', status: 'live', tier: 'growth',
-  socials: { instagram: 'https://instagram.com/velora.hair', tiktok: 'https://tiktok.com/@velora.hair' },
-};
-
-const P = (i: number, name: string, price: number, was: number | null, cat: string, stock = 'in_stock') => ({
-  store_id: 'fx-wig', id: `fx-${i}`, name, description: 'Hand-tied, pre-plucked.', price, price_was: was,
-  currency: 'NGN', category: cat, image_url: `img/p${i}.svg`, images: [`img/p${i}.svg`],
-  stock_status: stock, is_visible: true, sort_order: i,
-});
-
-const wigProducts = [
-  P(1, 'Adaeze Straight 26"', 42000000, 52000000, 'Wigs'),
-  P(2, 'Omalicha Body Wave 24"', 36000000, null, 'Wigs'),
-  P(3, 'Ihuoma Closure 5x5', 15000000, 18500000, 'Closures'),
-  P(4, 'Chidinma Bundle Set', 9900000, null, 'Bundles'),
-  P(5, 'Nneka Curly Frontal 22"', 48000000, null, 'Wigs', 'out_of_stock'),
-  P(6, 'Amarachi Deep Wave 20"', 27500000, 31000000, 'Wigs'),
-];
+  theme: { preset: 'plum-rose', template: 'wig-master', wig_master: true },
+  tier: 'growth',
+} as unknown as Store;
 
 const starterStore = {
-  id: 'fx-start', name: 'Labubu Starter', slug: 'labubu-starter',
-  tagline: 'A fresh store', logo_url: null, description: null,
-  theme: null, currency: 'NGN', whatsapp_number: '2348140458027', status: 'live', tier: 'starter',
-};
+  ...base,
+  id: 's-fixture-starter',
+  slug: 'sun-threads',
+  name: 'Sun Threads',
+  tagline: 'Scarves and wraps',
+  description: 'Lightweight scarves for warm days.',
+  logo_url: null,
+  theme: { preset: 'navy-amber' },
+  tier: 'starter',
+} as unknown as Store;
 
-const res = (page: string | null, slug: string) => ({
-  slug, source: 'path' as const, preview: false, tierOverride: null,
-  host: 'anaxx-storefront-preview.pages.dev', malformed: false, reason: null, page,
-});
+const cats = ['Ready-to-wear', 'Bundles', 'Closures', 'Accessories'];
+const names = [
+  'Adaeze Bone Straight 20"',
+  'Nneka Body Wave 24"',
+  'Amara Deep Curly 18"',
+  'Ifeoma Silky Straight 26"',
+  'Zara Kinky Curly 22"',
+  'Chidinma Loose Wave 20"',
+  'Bundle Deal: 3 x 18"',
+  'HD Lace Closure 5x5',
+];
+const img = (n: number) => `https://picsum.photos/seed/anaxx${n}/640/800`;
 
-function renderHtml(vm: ReturnType<typeof buildViewModel>, canonical: string) {
+const wigProducts = names.map((name, i) => ({
+  id: `w-${i + 1}`,
+  store_id: 's-fixture-wig',
+  name,
+  description: null,
+  price: 185000 + i * 24000,
+  price_was: i % 3 === 0 ? 240000 + i * 24000 : null,
+  currency: 'NGN',
+  category: cats[i % cats.length],
+  image_url: img(i + 1),
+  images: [img(i + 1), img(i + 40)],
+  stock_status: i === 5 ? 'out_of_stock' : 'in_stock',
+  is_visible: true,
+  sort_order: i,
+})) as unknown as Product[];
+
+const starterProducts = [
+  { id: 'p1', store_id: 's-fixture-starter', name: 'Linen Wrap', description: null, price: 18000, price_was: null, currency: 'NGN', category: 'Wraps', image_url: img(70), images: [img(70)], stock_status: 'in_stock', is_visible: true, sort_order: 0 },
+  { id: 'p2', store_id: 's-fixture-starter', name: 'Cotton Scarf', description: null, price: 12000, price_was: null, currency: 'NGN', category: 'Scarves', image_url: img(71), images: [img(71)], stock_status: 'in_stock', is_visible: true, sort_order: 1 },
+] as unknown as Product[];
+
+const resolution = { resolution: 'ok', tier: 'growth' } as const;
+
+function doc(vm: ReturnType<typeof buildViewModel>): string {
+  const store = vm.slug === 'emeka-luxe-hair' ? wigStore : starterStore;
   return documentShell({
     seo: {
-      title: vm.name,
-      description: vm.tagline ?? vm.name,
-      canonical,
+      title: `${vm.name} · ${vm.tagline || 'Store'}`,
+      description: vm.hero.lede || '',
+      canonical: `http://127.0.0.1:8899/`,
       image: null,
-      robots: 'index,follow',
+      robots: 'noindex',
     },
-    theme: vm.theme,
-    tier: vm.tier,
+    theme: buildTheme((store as unknown as { theme: unknown }).theme),
     body: storeBody(vm),
+    tier: vm.tier,
   });
 }
 
-const pages: Array<{ file: string; page: string | null }> = [
-  { file: 'home.html', page: null },
-  { file: 'shop.html', page: 'shop' },
-  { file: 'collections.html', page: 'categories' },
-  { file: 'contact.html', page: 'contact' },
-];
-
-const report: Record<string, unknown> = {};
-for (const { file, page } of pages) {
-  const vm = buildViewModel(wigStore as never, wigProducts as never, { resolution: res(page, 'velora-hair-studio') as never });
-  const html = renderHtml(vm, `https://example.test/s/velora-hair-studio/${file.replace('.html', '')}`);
-  writeFileSync(`${OUT}/${file}`, html);
-  report[file] = {
-    tier: vm.tier, page: vm.page, wig: (vm.theme as { wigMaster?: boolean }).wigMaster ?? false,
-    bytes: html.length, hasHeroImg: html.includes('hero__media'),
-  };
+function tokens(t: ReturnType<typeof buildTheme>): string {
+  return `--espresso:${t.ink};--espresso-soft:${t.inkSoft};--champagne:${t.accent};--champagne-deep:${t.accentDeep};--rose:${t.accent};--beige:${t.surface};--ivory:${t.bg};--white:${t.surface};--paper:${t.bg};--wash:${t.heroBg};--ink:${t.ink};--ink-muted:${t.inkSoft};--line:${t.line};--line-strong:${t.lineStrong};--radius:${t.radius};--font-display:${t.displayFont};--font-body:${t.bodyFont}`;
 }
 
-// Same store, no hero and no product photos: the designed fallback path.
-const bareVm = buildViewModel(
-  { ...wigStore, id: 'fx-bare', slug: 'velora-bare' } as never,
-  wigProducts.map((p) => ({ ...p, image_url: null, images: null })) as never,
-  { resolution: res(null, 'velora-bare') as never }
-);
-writeFileSync(`${OUT}/bare.html`, renderHtml(bareVm, 'https://example.test/s/velora-bare'));
-report['bare.html'] = {
-  tier: bareVm.tier, wig: (bareVm.theme as { wigMaster?: boolean }).wigMaster ?? false,
-  bytes: (await readFileSync(`${OUT}/bare.html`)).length,
-};
+const wigVm = buildViewModel(wigStore, wigProducts, { resolution } as never);
+const starterVm = buildViewModel(starterStore, starterProducts, {
+  resolution: { resolution: 'ok', tier: 'starter' },
+} as never);
 
-// Starter store: must not inherit the master layout.
-const startVm = buildViewModel(starterStore as never, [
-  { store_id: 'fx-start', id: 's-1', name: 'Bone Straight 30"', description: 'A bundle.', price: 28500000,
-    price_was: null, currency: 'NGN', category: 'Bundles', image_url: 'img/p4.svg', images: null,
-    stock_status: 'in_stock', is_visible: true, sort_order: 1 },
-] as never, { resolution: res(null, 'labubu-starter') as never });
-const startHtml = renderHtml(startVm, 'https://example.test/s/labubu-starter');
-writeFileSync(`${OUT}/starter.html`, startHtml);
-report['starter.html'] = {
-  tier: startVm.tier, wig: (startVm.theme as { wigMaster?: boolean }).wigMaster ?? false,
-  hasMasterHeader: startHtml.includes('class="site-header"'),
-  hasMasterHero: startHtml.includes('class="hero is-loaded"'),
-  hasDock: startHtml.includes('class="mobile-dock"'),
-};
+console.log('wig wigMaster =', wigVm.theme.wigMaster, 'tier', wigVm.tier, 'features', JSON.stringify(wigVm.features));
+console.log('starter wigMaster =', starterVm.theme.wigMaster, 'tier', starterVm.tier);
 
-console.log(JSON.stringify(report, null, 2));
+writeFileSync('public/__fixture-wig.html', doc(wigVm));
+writeFileSync('public/__fixture-starter.html', doc(starterVm));
+console.log('wrote public/__fixture-wig.html and public/__fixture-starter.html');
