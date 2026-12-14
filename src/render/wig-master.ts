@@ -65,6 +65,22 @@ function productGrid(vm: ViewModel, products: ProductView[], title: string, id: 
   return `<section class="section picks" id="${id}"><div class="container"><div class="section-head"><div><p class="eyebrow">A curated edit</p><h2>${esc(title)}</h2></div><a class="link-underline" href="${url(vm.nav.shop)}">View all</a></div><div class="p-grid">${products.map((p) => card(p, vm)).join('')}</div></div></section>`;
 }
 
+function masterToolbar(vm: ViewModel): string {
+  const chips = [
+    `<button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All <span>${vm.counts.products}</span></button>`,
+    ...vm.categories.map((cat) => `<button type="button" class="chip" data-filter="${esc(cat.category)}" aria-pressed="false">${esc(cat.category)} <span>${cat.count}</span></button>`),
+  ].join('');
+  return `<div class="growth-filters">
+    <label class="sr-only" for="search">Search the collection</label>
+    <input id="search" type="search" data-search placeholder="Search pieces or collections" autocomplete="off">
+    <div class="growth-shopbar"><div class="chips" role="group" aria-label="Filter by collection">${chips}</div>
+      <label class="shop__sort">Sort <select id="sort"><option value="featured">Featured</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name A to Z</option></select></label>
+    </div>
+    <button class="growth-filter-reset" type="button" data-clear-filters>Clear filters</button>
+    <p id="grid-status" role="status" aria-live="polite">Showing all ${vm.counts.products} pieces</p>
+  </div>`;
+}
+
 function ticker(vm: ViewModel): string {
   const facts = [vm.whatsapp.contactUrl ? 'Personal service, one message away' : 'Explore the collection', 'Thoughtfully selected pieces', `${vm.counts.products} pieces available`, `Prices in ${vm.currency}`];
   return `<div class="marquee" aria-label="Store highlights"><ul>${[...facts, ...facts].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -92,7 +108,7 @@ export function wigMasterPage(vm: ViewModel): string {
     const list = vm.products.filter((p) => slugifyCategory(p.category) === vm.categorySlug);
     content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The collection</p><h1>${esc(vm.categoryTitle || 'Collection')}</h1><p>${list.length} ${list.length === 1 ? 'piece' : 'pieces'} in this collection.</p></div><div class="p-grid">${list.map((p) => card(p, vm)).join('')}</div></section>`;
   } else if (vm.page === 'shop') {
-    content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The complete edit</p><h1>Shop the collection</h1><p>Explore every piece from ${esc(vm.name)}.</p></div><div class="p-grid">${vm.products.map((p) => card(p, vm)).join('')}</div></section>`;
+    content = `<section class="section shop container"><div class="section-head"><p class="eyebrow">The complete edit</p><h1>Shop the collection</h1><p>Explore every piece from ${esc(vm.name)}.</p></div>${masterToolbar(vm)}<div class="p-grid" id="product-grid">${vm.products.map((p) => card(p, vm)).join('')}<div class="nores" id="no-results" hidden>No pieces match these filters.</div></div></section>`;
   } else if (vm.page === 'categories') {
     content = `<section class="section container"><div class="section-head"><p class="eyebrow">Browse</p><h1>Our collections</h1></div>${categoryMosaic(vm)}</section>`;
   } else if (vm.page === 'about') {
