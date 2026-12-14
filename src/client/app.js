@@ -817,6 +817,34 @@ function luxReveal() {
   }
 }
 
+/* ── 9b. product gallery (wig growth master, opt-in) ─────────────────────
+ * Tap a thumbnail to swap the main photo. The markup only exists in a document
+ * that carries data-wig="master" + data-tier="growth", so on every other store
+ * this finds nothing and returns. No fade, no layout change: the main image is
+ * the same box, only its src and the active thumb change.
+ */
+function pdGallery() {
+  const shots = doc.querySelector('.pd__shots');
+  if (!shots) return;
+  const img = shots.querySelector('.pd__img');
+  if (!img) return;
+  shots.addEventListener('click', (event) => {
+    const thumb = event.target.closest('[data-pdimg]');
+    if (!thumb) return;
+    event.preventDefault();
+    const src = thumb.getAttribute('data-pdimg');
+    if (!src || img.getAttribute('src') === src) return;
+    img.setAttribute('src', src);
+    const all = shots.querySelectorAll('.pd__thumb');
+    for (const b of all) {
+      const on = b === thumb;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    }
+  });
+}
+
 function boot() {
   watchImages();
   growth();
@@ -827,6 +855,7 @@ function boot() {
   tabbarActive();
   headFit();
   luxReveal();
+  pdGallery();
   retry();
   window.addEventListener('resize', headFit, { passive: true });
 }

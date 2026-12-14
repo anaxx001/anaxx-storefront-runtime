@@ -122,5 +122,5 @@ export function gallery(p: Product): string[] {
   };
   if (Array.isArray(p.images)) p.images.forEach(add);
   add(p.image_url);
-  return out;
+  return out.slice(0, 5);
 }

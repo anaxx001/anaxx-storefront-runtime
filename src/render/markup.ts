@@ -1000,6 +1000,39 @@ function detailPrice(p: ProductView, vm: ViewModel): string {
     </div>`;
 }
 
+/**
+ * Photos for a product page.
+ *
+ * The multi-photo gallery is an opt-in of the Wig Growth master: a document
+ * only carries data-wig="master" + data-tier="growth" when that store's own
+ * theme names the master template, so hasGallery() is false on every starter
+ * document, every skincare document and every wig store that has not opted in.
+ * Those pages keep their exact previous markup: one pd__img, no wrapper, no
+ * thumbs, not a byte of difference.
+ *
+ * A product with only image_url loads as images.length === 1 (gallery() seeds
+ * the array from image_url), so it also renders exactly as before.
+ */
+function hasGallery(vm: ViewModel, p: ProductView): boolean {
+  if (!(vm.theme.wigMaster === true && vm.tier === 'growth')) return false;
+  return Array.isArray(p.images) && p.images.length > 1;
+}
+
+function productThumbs(p: ProductView): string {
+  const shots = p.images.slice(0, 5);
+  const items = shots
+    .map((src, i) => {
+      const on = i === 0;
+      return `<li><button class="pd__thumb${on ? ' is-active' : ''}" type="button" data-pdimg="${attrUrl(
+        src
+      )}"${on ? ' aria-current="true"' : ''} aria-label="Show photo ${i + 1} of ${
+        shots.length
+      }"><img src="${attrUrl(src)}" alt="" width="120" height="160" loading="lazy" decoding="async"></button></li>`;
+    })
+    .join('');
+  return `<ul class="pd__thumbs" aria-label="Photos of ${esc(p.name)}">${items}</ul></div>`;
+}
+
 export function productBody(vm: ViewModel, p: ProductView): string {
   // Growth product pages return to the shop page; starter keeps its anchor.
   const back = vm.nav.pages ? vm.nav.shop : `${vm.href}#collection`;
@@ -1011,7 +1044,7 @@ export function productBody(vm: ViewModel, p: ProductView): string {
       <a class="pd__back" href="${attrUrl(back)}">&larr; Back to ${esc(vm.name)}</a>
     </nav>
     <div class="pd__grid">
-      <figure class="pd__media">
+      ${hasGallery(vm, p) ? '<div class="pd__shots">' : ''}<figure class="pd__media">
         ${
           p.image
             ? `<img class="pd__img" src="${attrUrl(p.image)}" alt="${esc(
@@ -1028,7 +1061,7 @@ export function productBody(vm: ViewModel, p: ProductView): string {
               ? '<p class="pd__flag pd__flag--low">Low stock</p>'
               : ''
         }
-      </figure>
+      </figure>${hasGallery(vm, p) ? productThumbs(p) : ''}
       <div class="pd__body">
         <p class="eyebrow pd__cat">${esc(p.category)}</p>
         <h1 class="pd__title" id="pd-title">${esc(p.name)}</h1>

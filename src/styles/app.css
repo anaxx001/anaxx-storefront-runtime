@@ -3851,3 +3851,61 @@ body {
 [data-tier='growth'][data-wig='master'] h1 { letter-spacing: -0.004em; }
 [data-tier='growth'][data-wig='master'] .eyebrow,
 [data-tier='growth'][data-wig='master'] .kicker { letter-spacing: 0.16em; text-transform: uppercase; }
+
+/* Wig Growth master: product photo gallery (up to 5)
+ * Every rule below sits behind [data-tier='growth'][data-wig='master'], the
+ * pair of hooks only an opted-in master document carries, so a starter or a
+ * skincare page has no gallery element and no rule that could match one.
+ * The wrapper only exists when a product has 2+ photos; a one-photo product
+ * keeps the bare .pd__media box and its 3/4 frame.
+ */
+[data-tier='growth'][data-wig='master'] .pd__shots {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumbs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 68px;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumbs::-webkit-scrollbar {
+  display: none;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumb {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line, #e6e2da);
+  border-radius: calc(var(--radius, 4px));
+  background: var(--surface, #fff);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 180ms linear, border-color 180ms linear;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumb:hover,
+[data-tier='growth'][data-wig='master'] .pd__thumb.is-active {
+  opacity: 1;
+}
+[data-tier='growth'][data-wig='master'] .pd__thumb.is-active {
+  border-color: color-mix(in srgb, var(--accent, #c5a16b) 62%, var(--line, #e6e2da));
+}
+@media (min-width: 860px) {
+  [data-tier='growth'][data-wig='master'] .pd__thumbs {
+    grid-auto-columns: 78px;
+  }
+}
