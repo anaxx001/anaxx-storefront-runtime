@@ -3,7 +3,7 @@ import { buildTheme, isWigMaster, WIG_BODY_FONT, WIG_DISPLAY_FONT } from '../src
 import { documentShell } from '../src/render/document';
 import { CRITICAL_CSS } from '../src/render/critical-css.generated';
 import { buildViewModel } from '../src/lib/view-model';
-import { wigMasterHome } from '../src/render/wig-master';
+import { wigMasterHome, wigMasterPage } from '../src/render/wig-master';
 import type { Store, Product } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -95,6 +95,13 @@ describe('the wig growth master template', () => {
     }
     expect(html).toContain('New Wig Store');
     expect(html).toContain('Silk Straight Wig');
+    const shopVm = buildViewModel(store, products, {
+      resolution: { ...resolution, page: 'shop' },
+    });
+    const shop = wigMasterPage(shopVm);
+    expect(shop).toContain('id="product-grid"');
+    expect(shop).toContain('data-search');
+    expect(shop).toContain('data-filter="Wigs"');
   });
 
 });
