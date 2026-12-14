@@ -4,6 +4,7 @@ import type { ViewModel } from '../lib/view-model';
 import { BASE_DOMAINS } from '../config/runtime';
 import { CRITICAL_CSS } from './critical-css.generated';
 import { CLIENT_SCRIPT } from './asset-manifest.generated';
+import { WIG_FONTS_CSS } from './wig-fonts.generated';
 
 /* Injected at build time (scripts/build.mjs) so the first paint needs no CSS
    request. The full sheet then loads async and takes over. */
@@ -93,8 +94,15 @@ export function documentShell(o: DocumentOptions): string {
   // must-revalidate, and the cacheable copy is content-addressed
   // (CRITICAL_CSS_FILE in the generated asset manifest).
   const tierAttr = o.tier === 'growth' ? ' data-tier="growth"' : '';
+  // The Wig Growth master template is opt-in per store (its own theme names it),
+  // so this hook and its font set only ever appear in a document that asked for
+  // them. The typefaces are vendored in public/fonts; the @font-face rules are
+  // inlined here so an opt-in store pays no extra round trip before first paint.
+  const wig = t?.wigMaster === true;
+  const wigAttr = wig ? ' data-wig="master"' : '';
+  const wigFonts = wig ? `<style data-wig-fonts>${WIG_FONTS_CSS}</style>` : '';
   return `<!doctype html>
-<html lang="en"${style}${tierAttr}>
+<html lang="en"${style}${tierAttr}${wigAttr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -113,6 +121,7 @@ ${og}
 <meta name="twitter:title" content="${esc(o.seo.title)}">
 <meta name="twitter:description" content="${esc(o.seo.description)}">
 <link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
+${wigFonts}
 <style>${CRITICAL_CSS}</style>
 <script defer src="${CLIENT_SCRIPT}"></script>
 </head>

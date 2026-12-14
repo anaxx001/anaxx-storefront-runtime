@@ -3818,3 +3818,36 @@ body {
     font-size: max(15px, 0.94rem) !important;
   }
 }
+
+/* Wig Growth master template (opt-in, per store)
+ * A document carries data-wig="master" only when that store's own theme names
+ * the master template (src/lib/theme.ts:isWigMaster), so nothing here can reach
+ * a Starter store or any skincare store. Values are read from the approved
+ * master build, not approximated: 340ms on cubic-bezier(.22,1,.36,1), 62px
+ * header, 1320px page, a 1.15rem to 3rem gutter, the master's vertical rhythm.
+ *
+ * Typefaces come from the palette layer (buildTheme sets --font-display and
+ * --font-body to the master families) because those ride on the inline style
+ * attribute, which outranks a stylesheet rule at equal specificity.
+ */
+[data-tier='growth'][data-wig='master'] {
+  --wrap: 1320px;
+  --gutter: clamp(1.15rem, 5vw, 3rem);
+  --head-h: 62px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 340ms;
+  --dur-fast: 180ms;
+  --section-y: clamp(66px, 9.2vw, 120px);
+  --fs-body: 0.938rem;
+  --fs-body-sm: 0.813rem;
+  --fs-eyebrow: 0.688rem;
+}
+
+@media (min-width: 860px) {
+  [data-tier='growth'][data-wig='master'] { --head-h: 78px; }
+}
+
+[data-tier='growth'][data-wig='master'] h1 { letter-spacing: -0.004em; }
+[data-tier='growth'][data-wig='master'] .eyebrow,
+[data-tier='growth'][data-wig='master'] .kicker { letter-spacing: 0.16em; text-transform: uppercase; }

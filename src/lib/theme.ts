@@ -31,10 +31,40 @@ export interface StoreTheme {
   heroBtnBg: string;
   heroBtnFg: string;
   lineStrong: string;
+  /**
+   * True only when the store's own theme opts into the Wig Growth master
+   * template (see isWigMaster). Everything it changes is inside the document
+   * shell and the store's own tokens, so no other store is affected.
+   */
+  wigMaster: boolean;
 }
 
 const SERIF = "'Anaxx Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 const SANS = "'Anaxx Sans', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+
+/**
+ * Wig Growth master template. The typefaces and corner language are copied
+ * from the approved ANAXX WIGS HAIR GROWTH master build, whose woff2 files are
+ * vendored at public/fonts (SIL OFL, see public/fonts/FONTS.md) and whose
+ * @font-face rules ship inline for opt-in stores only (public/assets/wig-fonts.css
+ * -> WIG_FONTS_CSS). Scoped on purpose: a store opts in via its own theme JSON.
+ */
+export const WIG_DISPLAY_FONT =
+  "'V-Cormorant', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
+export const WIG_BODY_FONT =
+  "'V-Dmsans', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+
+/** Marks that opt a store into the master template. Never a client or brand name. */
+const WIG_MARKS = new Set(['wig', 'wigs', 'wig-master', 'wigmaster']);
+
+export function isWigMaster(themeRaw: unknown): boolean {
+  const p = parsePalette(themeRaw);
+  for (const key of ['template', 'vertical', 'preset', 'design', 'wig_master'] as const) {
+    const v = (p[key] || '').trim().toLowerCase();
+    if (WIG_MARKS.has(v) || v === 'true' && key === 'wig_master') return true;
+  }
+  return false;
+}
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
@@ -313,6 +343,7 @@ type BaseTheme = Omit<
   | 'displayTracking'
   | 'displayTransform'
   | 'displayWeight'
+  | 'wigMaster'
 >;
 
 function familyBase(themeRaw: unknown): BaseTheme {
@@ -453,6 +484,7 @@ function harden(base: BaseTheme & Skin): StoreTheme {
     heroBtnBg: base.heroInk,
     heroBtnFg: base.ink,
     lineStrong: base.line,
+    wigMaster: false,
   };
   const on: string[] = [t.bg, t.surface];
   t.heroInk = readable(t.heroInk, [t.heroBg], 4.6, contrast(t.heroBg, '#000000') > contrast(t.heroBg, '#ffffff') ? '#000000' : '#ffffff');
@@ -469,7 +501,18 @@ function harden(base: BaseTheme & Skin): StoreTheme {
 }
 
 export function buildTheme(themeRaw: unknown): StoreTheme {
-  return harden(buildBase(themeRaw));
+  const t = harden(buildBase(themeRaw));
+  if (isWigMaster(themeRaw)) {
+    // The master's own type and corners. Colours are untouched: they still come
+    // from the store's palette, so a wig store keeps its own ink and accent.
+    t.wigMaster = true;
+    t.displayFont = WIG_DISPLAY_FONT;
+    t.bodyFont = WIG_BODY_FONT;
+    t.radius = '10px';
+    t.displayTracking = '0.004em';
+    t.displayTransform = 'none';
+  }
+  return t;
 }
 
 /** CSS custom properties for the <html> element (server-rendered, no FOUC). */
