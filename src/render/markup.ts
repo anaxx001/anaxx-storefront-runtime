@@ -895,7 +895,8 @@ export function storeBody(vm: ViewModel): string {
   // It consumes the same Supabase-backed ViewModel and cart/client data as the standard runtime.
   if (vm.theme.wigMaster && vm.nav.pages) {
     const layout = vm.page ? wigMasterPage(vm) : wigMasterHome(vm);
-    return `${layout}${cartSection(vm, vm.page === 'cart')}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+    if (vm.page === 'cart') return `${layout.replace('<!--WIG_CART_SLOT-->', cartSection(vm, true))}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
+    return `${layout}${cartSection(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
   }
   // Growth stores: one page per job. Starter stores: exactly the single page
   // they shipped before these routes existed (vm.page is always null there).
