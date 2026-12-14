@@ -93,6 +93,8 @@ export function wigMasterPage(vm: ViewModel): string {
     content = `<section class="section container"><div class="section-head"><p class="eyebrow">Browse</p><h1>Our collections</h1></div>${categoryMosaic(vm)}</section>`;
   } else if (vm.page === 'about') {
     content = story(vm);
+  } else if (vm.page === 'cart') {
+    content = '<!--WIG_CART_SLOT-->';
   } else if (vm.page === 'contact') {
     content = `<section class="section home-note container"><p class="eyebrow">Get in touch</p><h1>We would love to hear from you.</h1><p>Speak directly with ${esc(vm.name)} about the collection, availability and orders.</p>${vm.whatsapp.contactUrl ? `<a class="btn btn--dark" href="${esc(vm.whatsapp.contactUrl)}" target="_blank" rel="noopener noreferrer">${wa(16)} Chat on WhatsApp</a>` : ''}</section>`;
   }
