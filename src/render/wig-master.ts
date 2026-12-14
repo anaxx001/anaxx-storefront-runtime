@@ -26,7 +26,7 @@ function header(vm: ViewModel): string {
 }
 
 function hero(vm: ViewModel): string {
-  const lines = vm.tagline?.trim() ? vm.tagline.trim().split(/\s+/) : [vm.name];
+  const lines = vm.hero.lines.length ? vm.hero.lines : [vm.name];
   const image = vm.hero.image;
   return `<section class="hero hero--bleed" aria-labelledby="hero-title">
   ${image ? `<div class="hero__media"><img src="${url(image)}" alt="${esc(vm.hero.imageAlt)}" fetchpriority="high"></div>` : ''}
