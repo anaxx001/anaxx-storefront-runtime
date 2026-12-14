@@ -302,6 +302,17 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
     // model.js appends the flag to its two data loads. Fail closed: no
     // service credential, no flag, same rule as the data route.
     let scriptPreview = url.searchParams.get('preview') === '1';
+    // The page's own URL rides along as Referer on the browser's script and
+    // fetch requests: a page opened with ?preview=1 sends script requests
+    // whose Referer carries the flag, even though the fetches themselves do
+    // not. That is the reliable signal; the store lookup below is the
+    // belt-and-braces path for clients that strip Referer.
+    if (!scriptPreview && rest === 'app/model.js') {
+      try {
+        const ref = request.headers.get('referer');
+        if (ref && new URL(ref).searchParams.get('preview') === '1') scriptPreview = true;
+      } catch { /* malformed referer, ignore */ }
+    }
     if (!scriptPreview && rest === 'app/model.js' && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()) {
       try {
         const st = await fetchStoreBySlug(slug, { key: env.SUPABASE_SERVICE_KEY.trim() });
