@@ -186,7 +186,8 @@ async function readTreeAsset(
   rest: string,
   mount: string,
   origin: string,
-  basename?: string
+  basename?: string,
+  previewFlag?: boolean
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
   const upstream = new Request(new URL(`/${WIG_TREE}/${rest}`, origin).toString(), { method: 'GET' });
@@ -204,6 +205,13 @@ async function readTreeAsset(
   }
 
   let text = rewriteTreeRefs(await res.text(), mount);
+  // THE preview-flag substitution: the template's model.js loads its two data
+  // URLs with no query, so a draft store's page fetched with the preview flag
+  // still sends flagless data fetches and the bridge refuses them. When the
+  // PAGE request carried the flag, the served model.js carries it forward on
+  // its two load() calls. In memory only.
+  if (previewFlag && rest === 'app/model.js')
+    text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
   return new Response(text, { status: 200, headers });
@@ -288,7 +296,19 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
   }
 
   if (!dataName) {
-    const asset = await readTreeAsset(env, rest, mount, url.origin, publicPathFor(slug));
+    // A draft store's script must self-carry the preview flag: the client's
+    // model.js fetches arrive with no query of their own, so the flag cannot
+    // come from them. Look the store up once; if it is not live, the served
+    // model.js appends the flag to its two data loads. Fail closed: no
+    // service credential, no flag, same rule as the data route.
+    let scriptPreview = url.searchParams.get('preview') === '1';
+    if (!scriptPreview && rest === 'app/model.js' && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()) {
+      try {
+        const st = await fetchStoreBySlug(slug, { key: env.SUPABASE_SERVICE_KEY.trim() });
+        if (st && st.status !== 'live') scriptPreview = true;
+      } catch { /* fail closed */ }
+    }
+    const asset = await readTreeAsset(env, rest, mount, url.origin, publicPathFor(slug), scriptPreview);
     return asset ?? notFound('No such template file.');
   }
 
