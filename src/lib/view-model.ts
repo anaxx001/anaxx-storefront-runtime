@@ -272,6 +272,7 @@ export function buildViewModel(
     slug: store.slug,
     dbTier: store.tier,
     override: opts.tierOverride ?? opts.resolution.tierOverride,
+    theme: store.theme,
   });
   const features = featuresForTier(tier);
   const currency = store.currency || 'NGN';
