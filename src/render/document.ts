@@ -101,6 +101,8 @@ export function documentShell(o: DocumentOptions): string {
   const wig = t?.wigMaster === true;
   const wigAttr = wig ? ' data-wig="master"' : '';
   const wigFonts = wig ? `<style data-wig-fonts>${WIG_FONTS_CSS}</style>` : '';
+  const wigStylesheet = wig ? '<link rel="stylesheet" href="/assets/wig-master.css">' : '';
+  const wigTokens = wig && t ? `<style data-wig-theme>:root{--espresso:${esc(t.ink)};--espresso-soft:${esc(t.inkSoft)};--champagne:${esc(t.accent)};--champagne-deep:${esc(t.accentDeep)};--rose:${esc(t.accent)};--beige:${esc(t.surface)};--ivory:${esc(t.bg)};--white:${esc(t.surface)};--paper:${esc(t.bg)};--wash:${esc(t.heroBg)};--ink:${esc(t.ink)};--ink-muted:${esc(t.inkSoft)};--line:${esc(t.line)};--line-strong:${esc(t.lineStrong)};--radius:${esc(t.radius)};--font-display:${esc(t.displayFont)};--font-body:${esc(t.bodyFont)}}</style>` : '';
   return `<!doctype html>
 <html lang="en"${style}${tierAttr}${wigAttr}>
 <head>
@@ -123,6 +125,8 @@ ${og}
 <link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
 ${wigFonts}
 <style>${CRITICAL_CSS}</style>
+${wigStylesheet}
+${wigTokens}
 <script defer src="${CLIENT_SCRIPT}"></script>
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
