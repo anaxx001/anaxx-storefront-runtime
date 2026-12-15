@@ -485,5 +485,10 @@ export async function skinGrowthPageResponse(
  */
 export function injectSkinLayer(html: string, mount: string): string {
   const link = `<link rel="stylesheet" href="${mount}/__layer/skin.css" />`;
-  return html.replace(/<\/head>/i, `    ${link}\n  </head>`);
+  /* Interior reading pages carry no dock and no floating WhatsApp button, so the
+     copy is not covered. The flag is set from the served URL on first paint and
+     kept in step with client-side navigation, which is what the template's
+     router does between pages. */
+  const marker = `<script>(function(){var INNER=/^\\/(about|our-story|our-philosophy|philosophy|contact|faq|faqs|privacy|terms|returns|delivery|policies|shipping|pages)(\\/|$)/;function set(){var parts=location.pathname.split('/s/');var rest=parts.length>1?('/'+parts[1].split('/').slice(1).join('/')):location.pathname;document.documentElement.setAttribute('data-ax-inner',INNER.test(rest)?'1':'0');}set();var p=history.pushState;history.pushState=function(){var r=p.apply(this,arguments);set();return r};var q=history.replaceState;history.replaceState=function(){var r=q.apply(this,arguments);set();return r};addEventListener('popstate',set);})();</script>`;
+  return html.replace(/<\/head>/i, `    ${link}\n    ${marker}\n  </head>`);
 }

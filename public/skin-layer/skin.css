@@ -11,3 +11,36 @@
     display: none !important;
   }
 }
+
+
+/* ── post-launch fixes ────────────────────────────────────────────────────
+ * 1) The mobile dock must never move. The template eases it in with a
+ *    transform, which reads as the bar sliding away on a slow scroll; pinning
+ *    the position and killing the transform makes it stable at every width.
+ * 2) Interior reading pages (about / philosophy / contact / faq / policies)
+ *    are not shopping surfaces: the dock and the floating WhatsApp button are
+ *    hidden there, so they stop covering the copy. The server marks those
+ *    routes on <html> (data-ax-inner), so this needs no JS at runtime.
+ * 3) Round store logo, never a box.
+ */
+.mobile-tabbar {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-ax-inner="1"] .mobile-tabbar,
+html[data-ax-inner="1"] .wa-float {
+  display: none !important;
+}
+
+img.logo,
+.logo img,
+.brand__logo,
+[class*="logo"] img {
+  border-radius: 50%;
+  object-fit: cover;
+}
