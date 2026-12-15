@@ -417,6 +417,9 @@ export async function skinGrowthPageResponse(
   let html = rewriteTreeRefs(await res.text(), assetMount);
   html = html.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
   html = storeTitle(html, store.name || 'Store');
+  // The template's canonical and og:url still name the sample tenant's domain.
+  // Every one of them becomes this store's own public page.
+  html = html.split('https://aureum-skin.example.com').join(`${origin}${skinPublicPathFor(store.slug)}`);
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   html = html.replace(
     /(<meta\s+(?:property|name)\s*=\s*"og:site_name"[^>]*?content\s*=\s*")[^"]*(")/i,

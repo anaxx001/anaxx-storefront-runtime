@@ -439,6 +439,9 @@ describe('the store page', () => {
     expect(res.headers.get('x-anaxx-store')).toBe(SLUG);
     const html = await res.text();
     expect(html).toContain('<title>Neria Skin</title>');
+    // the sample tenant's domain never becomes this store's canonical URL
+    expect(html).not.toContain('aureum-skin.example.com');
+    expect(html).toContain('canonical" href="https://anaxx-storefront-preview.pages.dev/s/neria-skin/"');
     expect(html).not.toMatch(/AUREUM/);
     expect(html).toContain(`${MOUNT}/__layer/skin.css`);
     expect(html).toContain(`${MOUNT}/assets/`);
