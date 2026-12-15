@@ -246,6 +246,18 @@ if (existsSync(skinTree)) {
 } else {
   console.warn('skin-growth: public/skin-growth missing, skincare stores fall back to the renderer');
 }
+/* public/skin-starter/ is the approved skincare STARTER build output, copied
+ * verbatim and served file for file by src/wig/skin-starter.ts. Its own tree,
+ * its own marker and starter tier; growth stores never reach it. */
+const skinStarterTree = path.join(root, 'public', 'skin-starter');
+if (existsSync(skinStarterTree)) {
+  await cp(skinStarterTree, path.join(dist, 'skin-starter'), { recursive: true });
+  const skinStarterFiles = await countFiles(path.join(dist, 'skin-starter'));
+  console.log(`skin-starter: ${skinStarterFiles} template files copied verbatim`);
+} else {
+  console.warn('skin-starter: public/skin-starter missing, starter skincare stores fall back to the renderer');
+}
+
 
 /* The skincare template's one additive stylesheet (its mobile cart dedupe),
  * served from /tpl-skin/<slug>/__layer/ by src/wig/skin.ts. */

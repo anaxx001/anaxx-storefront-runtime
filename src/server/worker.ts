@@ -30,6 +30,7 @@ import {
   wigStarterRoute,
 } from '../wig/starter';
 import { isSkinGrowthTenant, skinGrowthPageResponse, skinGrowthRoute } from '../wig/skin';
+import { isSkinStarterTenant, skinStarterPageResponse, skinStarterRoute } from '../wig/skin-starter';
 import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
@@ -301,6 +302,14 @@ async function renderStore(
     return await skinGrowthPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 
+  /* 3d. the SKINCARE STARTER template, same contract, its own marker and starter
+     tier only (src/wig/skin-starter.ts). Its compiled router owns every path
+     under the store, so every request gets the template's shell. Checked after
+     the growth rules, so no growth store can reach it. */
+  if (isSkinStarterTenant(store)) {
+    return await skinStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
   /* 4. only now read the catalogue */
   const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
   /* The store's own category list (migration_011). Optional: when the table is
@@ -523,6 +532,12 @@ export default {
        Returns null for every other path. */
     const skin = await skinGrowthRoute(request, url, env);
     if (skin) return skin;
+
+    /* Skincare Starter template. /tpl-skin-starter/<slug>/... is its own
+       namespace: the mounted copy of the approved build plus the in-memory
+       per-store rewrite. Returns null for every other path. */
+    const skinStarter = await skinStarterRoute(request, url, env);
+    if (skinStarter) return skinStarter;
 
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
        row. The template routes from location.pathname (React Router), so it

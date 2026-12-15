@@ -30,6 +30,7 @@ import type { Product, Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
 import { skinPalette } from './skin-palette';
+import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_TREE = 'skin-growth';
@@ -252,6 +253,23 @@ const SKIN_LAYER: Record<string, string> = {
   '__layer/skin.css': 'skin.css',
 };
 
+/**
+ * The approved master's entry imported only globals.css and never tokens.css,
+ * so its built stylesheet uses 33 custom properties it never defines: the hero
+ * heading's var(--text-hero) and var(--serif) resolve to nothing and the browser
+ * paints it at 16px Times New Roman. The copied files stay byte-identical on
+ * disk (port rule), so the token layer is appended in memory here, followed by
+ * the reveal repair: the template hides every section behind .reveal{opacity:0}
+ * until its IntersectionObserver fires, and sections mounted after that snapshot
+ * never became visible. Both are the template's own values, restated in memory.
+ */
+export function repairSkinCss(text: string): string {
+  let out = text;
+  if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
+  out += `\n${SKIN_REVEAL_CSS}`;
+  return out;
+}
+
 async function readSkinAsset(
   env: WigEnv,
   rest: string,
@@ -275,6 +293,7 @@ async function readSkinAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  if (extOf(rest) === '.css') text = repairSkinCss(text);
   if (isBundle(rest)) text = applySkinBundle(text, store, bridgeUrl);
   return new Response(text, { status: 200, headers });
 }

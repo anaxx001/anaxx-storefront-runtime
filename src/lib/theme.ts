@@ -98,6 +98,20 @@ export function isSkinGrowth(themeRaw: unknown): boolean {
   return false;
 }
 
+/**
+ * The skincare STARTER template's own marker. Disjoint from every other mark,
+ * so no two templates can claim one store. The marker alone is not enough: the
+ * serve rule also requires starter tier (isSkinStarterTenant, skin-starter.ts).
+ */
+export function isSkinStarter(themeRaw: unknown): boolean {
+  const p = parsePalette(themeRaw);
+  for (const key of ['template', 'vertical', 'design'] as const) {
+    const v = (p[key] || '').trim().toLowerCase();
+    if (v === 'skin-starter' || v === 'skinstarter') return true;
+  }
+  return false;
+}
+
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export function isHex(v: unknown): v is string {
