@@ -21,7 +21,15 @@
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
 import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
-import { featuresForTier, tierFromMap } from '../lib/theme';
+import {
+  featuresForTier,
+  isSkinGrowth,
+  isSkinStarter,
+  isWigMaster,
+  isWigStarter,
+  resolveTier,
+  tierFromMap,
+} from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
 import {
@@ -308,6 +316,31 @@ async function renderStore(
      the growth rules, so no growth store can reach it. */
   if (isSkinStarterTenant(store)) {
     return await skinStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
+  /* A recognized master marker with the wrong package tier must never fall
+     through to the generic renderer. That looked like a template reverting
+     after a design save, but was actually an invalid marker/tier combination. */
+  const requiredTemplateTier = isWigStarter(store.theme) || isSkinStarter(store.theme)
+    ? 'starter'
+    : isWigMaster(store.theme) || isSkinGrowth(store.theme)
+      ? 'growth'
+      : null;
+  const assignedTier = resolveTier({ slug: store.slug, dbTier: store.tier }).tier;
+  if (requiredTemplateTier && assignedTier !== requiredTemplateTier) {
+    return new Response(
+      `Store template configuration error: this template requires the ${requiredTemplateTier} package, but this store is assigned to ${assignedTier}.`,
+      {
+        status: 409,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-anaxx-template-error': 'tier-mismatch',
+          'x-anaxx-required-tier': requiredTemplateTier,
+          'x-anaxx-store': store.slug,
+        },
+      }
+    );
   }
 
   /* 4. only now read the catalogue */
