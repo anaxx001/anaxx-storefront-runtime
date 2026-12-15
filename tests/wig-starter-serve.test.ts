@@ -134,8 +134,17 @@ describe('the starter layer', () => {
     const html = '<html><head><link rel="stylesheet" href="/x/a.css" /></head><body></body></html>';
     const out = injectStarterLayers(html, '/tpl-starter/starter-qa-test', store);
     expect(out.indexOf('__layer/starter.css')).toBeGreaterThan(out.indexOf('/x/a.css'));
+    expect(out.indexOf('__layer/pin.css')).toBeGreaterThan(out.indexOf('__layer/starter.css'));
     expect(out.indexOf('__layer/wishlist.js')).toBeLessThan(out.indexOf('</head>'));
     expect(out).toContain('<script defer');
+  });
+
+  it('carries the owner pin fix, so the starter header cannot fade on scroll', () => {
+    const pin = readFileSync(join(process.cwd(), 'public/wig-layer/pin.css'), 'utf8');
+    expect(pin).toContain('.site-header.is-hidden');
+    const html = '<html><head></head><body></body></html>';
+    const out = injectStarterLayers(html, '/tpl-starter/starter-qa-test', store);
+    expect(out).toContain('/tpl-starter/starter-qa-test/__layer/pin.css');
   });
 
   it('stores the wishlist client side only, under this store own key', () => {

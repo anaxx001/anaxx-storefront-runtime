@@ -511,6 +511,10 @@ export function injectStarterLayers(html: string, mount: string, store: Store): 
   const links = [
     `<link rel="stylesheet" href="${mount}/__layer/starter.css" />`,
     palette ? `<link rel="stylesheet" href="${mount}/__layer/palette.css" />` : '',
+    /* The owner's own post-launch fix, shared with the growth template: the
+       header must stay pinned instead of fading on scroll-down. Served from
+       public/wig-layer/pin.css through the mount, last so it wins. */
+    `<link rel="stylesheet" href="${mount}/__layer/pin.css" />`,
   ]
     .filter(Boolean)
     .join('\n    ');
