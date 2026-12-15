@@ -98,6 +98,11 @@ describe('deployed runtime refuses the draft on every public path', () => {
   it('a live store still renders 200', async () => {
     const res = await fetch(`${DEPLOYED}/s/velora-hair-growth`);
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain('card__now');
+    /* velora-hair-growth is a wig-growth tenant: since the file-for-file port
+       merged, it renders the template's own shell, not the runtime card
+       markup. The template shell marks itself in the response. */
+    const text = await res.text();
+    expect(text).toContain('id="root"');
+    expect(text).not.toContain('card__now');
   });
 });

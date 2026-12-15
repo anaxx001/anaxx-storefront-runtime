@@ -28,9 +28,10 @@
  * a store's identity, and those are gated (see wigRoute).
  */
 
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
+import { paletteLayerCss } from './palette';
 import type { Product, Store, StoreCategory } from '../lib/types';
 import { buildWigBridge, placeholderImage, type WigBridgeOutput } from './bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE, isFixtureSlug } from './fixture';
@@ -109,6 +110,31 @@ export function mountFor(slug: string): string {
  * theme JSON (template marker) AND it is at growth tier. Anything else, however
  * close, keeps the runtime's existing render path.
  */
+/**
+ * THE one store lookup for everything under /tpl/<slug>/.
+ *
+ * Every URL here (page data, palette sheet, script) has to resolve the store row
+ * exactly the way the page route does, or a draft store renders its page while
+ * its own stylesheet 404s. The rule, in one place:
+ *
+ *   - a preview-flagged request reads with the deployment's service credential
+ *     (previewCredential in worker.ts: no secret, no preview, fails closed),
+ *   - stores.tier is read with that same service credential, because the
+ *     publishable key cannot see the column and isWigGrowthTenant needs it,
+ *   - no credential, no preview: publishable read, exactly as before.
+ */
+async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise<Store | null> {
+  const svc =
+    typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
+  const key = preview && svc ? svc : undefined;
+  let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
+  if (store && !store.tier && svc) {
+    const tier = await fetchStoreTier(slug, { key: svc });
+    if (tier) store = { ...store, tier };
+  }
+  return store;
+}
+
 export function isWigGrowthTenant(store: Store): boolean {
   if (!isWigMaster(store.theme)) return false;
   const { tier } = resolveTier({ slug: store.slug, dbTier: store.tier });
@@ -154,6 +180,9 @@ export function storeTitle(html: string, name: string): string {
  */
 const LAYER_DIR = 'wig-layer';
 
+/** The generated per-store palette sheet (see palette.ts). */
+const PALETTE_PATH = '__layer/palette.css';
+
 const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
   '__layer/motion.js': 'motion.js',
@@ -162,12 +191,27 @@ const LAYER: Record<string, string> = {
 
 const BODY_CLASS = 'anaxx-m';
 
-export function injectLayer(html: string, mount: string): string {
+/**
+ * The palette layer is the same shape of injection: one more <link>, after the
+ * motion layer and therefore after the template's own three stylesheets. It is
+ * present only when the store needs it (explicit hex theme, see
+ * palette.ts needsPaletteLayer), so a preset store's response is unchanged.
+ *
+ * `paletteHref` is the resolved href, not a flag, because the sheet itself sits
+ * behind the same gate as the rest of the store: a draft store opened with
+ * ?preview=1 has to link it with the preview flag carried, or the browser's own
+ * request for it is refused and the page renders in the template's palette
+ * again (exactly the regression this layer exists to end).
+ */
+export function injectLayer(html: string, mount: string, paletteHref: string | null = null): string {
   const withClass = html.replace(/<html(\s[^>]*)?>/i, (whole, attrs?: string) => {
     const rest = (attrs ?? '').replace(/\sclass\s*=\s*"[^"]*"/i, '');
     return `<html${rest} class="${BODY_CLASS}">`;
   });
-  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />`;
+  const paletteLink = paletteHref
+    ? `\n    <link rel="stylesheet" href="${paletteHref}" />`
+    : '';
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}`;
   const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
   return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
 }
@@ -186,7 +230,8 @@ async function readTreeAsset(
   rest: string,
   mount: string,
   origin: string,
-  basename?: string
+  basename?: string,
+  previewFlag?: boolean
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
   const upstream = new Request(new URL(`/${WIG_TREE}/${rest}`, origin).toString(), { method: 'GET' });
@@ -204,6 +249,13 @@ async function readTreeAsset(
   }
 
   let text = rewriteTreeRefs(await res.text(), mount);
+  // THE preview-flag substitution: the template's model.js loads its two data
+  // URLs with no query, so a draft store's page fetched with the preview flag
+  // still sends flagless data fetches and the bridge refuses them. When the
+  // PAGE request carried the flag, the served model.js carries it forward on
+  // its two load() calls. In memory only.
+  if (previewFlag && rest === 'app/model.js')
+    text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
   return new Response(text, { status: 200, headers });
@@ -270,6 +322,33 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
 
   const dataName = rest === 'data/store.json' ? 'store' : rest === 'data/catalogue.json' ? 'catalogue' : null;
 
+  /* The palette layer. Unlike motion.css it is not a file in the build: it is
+     derived per store from the store's own theme, so it is generated here under
+     exactly the same gate as the page and the two data URLs (wig marker +
+     growth tier, status through the preview flag). A preset store gets a 404 and
+     its page never links it, so its response is byte-identical to before. */
+  if (rest === PALETTE_PATH) {
+    const preview = url.searchParams.get('preview') === '1';
+    const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
+    const store = fixture ?? (await lookupStore(env, slug, preview));
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
+    const css = paletteLayerCss(store.theme);
+    if (!css) return notFound('This store needs no palette layer.');
+    return new Response(css, {
+      status: 200,
+      headers: {
+        'content-type': 'text/css; charset=utf-8',
+        // One minute: an admin colour change has to reach the storefront, but a
+        // storefront that is being scrolled must not re-request it.
+        'cache-control': 'public, max-age=60',
+        'x-anaxx-layer': 'wig-palette',
+        'x-anaxx-store': store.slug,
+      },
+    });
+  }
+
   /* The motion layer's own two files, mounted per store so the whole layer is
      reachable (and removable) through one path: /tpl/<slug>/__layer/… */
   const layerFile = LAYER[rest];
@@ -288,7 +367,30 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
   }
 
   if (!dataName) {
-    const asset = await readTreeAsset(env, rest, mount, url.origin, publicPathFor(slug));
+    // A draft store's script must self-carry the preview flag: the client's
+    // model.js fetches arrive with no query of their own, so the flag cannot
+    // come from them. Look the store up once; if it is not live, the served
+    // model.js appends the flag to its two data loads. Fail closed: no
+    // service credential, no flag, same rule as the data route.
+    let scriptPreview = url.searchParams.get('preview') === '1';
+    // The page's own URL rides along as Referer on the browser's script and
+    // fetch requests: a page opened with ?preview=1 sends script requests
+    // whose Referer carries the flag, even though the fetches themselves do
+    // not. That is the reliable signal; the store lookup below is the
+    // belt-and-braces path for clients that strip Referer.
+    if (!scriptPreview && rest === 'app/model.js') {
+      try {
+        const ref = request.headers.get('referer');
+        if (ref && new URL(ref).searchParams.get('preview') === '1') scriptPreview = true;
+      } catch { /* malformed referer, ignore */ }
+    }
+    if (!scriptPreview && rest === 'app/model.js' && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()) {
+      try {
+        const st = await fetchStoreBySlug(slug, { key: env.SUPABASE_SERVICE_KEY.trim() });
+        if (st && st.status !== 'live') scriptPreview = true;
+      } catch { /* fail closed */ }
+    }
+    const asset = await readTreeAsset(env, rest, mount, url.origin, publicPathFor(slug), scriptPreview);
     return asset ?? notFound('No such template file.');
   }
 
@@ -296,14 +398,18 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
      Same rule as the page: wig marker + growth tier, or nothing. */
   const preview = url.searchParams.get('preview') === '1';
   const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
-  const store = fixture ?? (await fetchStoreBySlug(slug));
+  const store = fixture ?? (await lookupStore(env, slug, preview));
+  const auth =
+    preview && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
+      ? { key: env.SUPABASE_SERVICE_KEY.trim() }
+      : undefined;
 
   if (!store) return notFound('No such store.');
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
   if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
 
-  const products = fixture ? FIXTURE_PRODUCTS : await fetchStoreProducts(store.id);
-  const categories = fixture ? FIXTURE_CATEGORIES : await fetchStoreCategories(store.id);
+  const products = fixture ? FIXTURE_PRODUCTS : await fetchStoreProducts(store.id, auth);
+  const categories = fixture ? FIXTURE_CATEGORIES : await fetchStoreCategories(store.id, auth);
   const bridge = buildWigBridge({ store, products, categories, mount });
 
   return json(dataName === 'store' ? bridge.store : bridge.catalogue, {
@@ -313,7 +419,12 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
 }
 
 /** The store's page: the template's own index.html, repointed at its mount. */
-export async function wigPageResponse(env: WigEnv, store: Store, origin: string): Promise<Response> {
+export async function wigPageResponse(
+  env: WigEnv,
+  store: Store,
+  origin: string,
+  preview = false
+): Promise<Response> {
   const mount = mountFor(store.slug);
   const res = await env.ASSETS.fetch(new Request(new URL(`/${WIG_TREE}/index.html`, origin).toString(), { method: 'GET' }));
   if (!res.ok) {
@@ -322,17 +433,27 @@ export async function wigPageResponse(env: WigEnv, store: Store, origin: string)
       headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
-  return new Response(injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount), {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      // Observable on purpose: this page did not come from the runtime renderer.
-      'x-anaxx-render': 'wig-growth-template',
-      'x-anaxx-layer': 'wig-motion',
-      'x-anaxx-store': store.slug,
-    },
-  });
+  /* The palette layer, only for a store whose theme is explicit hex tokens: a
+     preset already renders the palette it was designed with. The preview flag
+     travels with the href so a draft store's own sheet request is allowed. */
+  const paletteHref =
+    paletteLayerCss(store.theme) === null
+      ? null
+      : `${mount}/__layer/palette.css${preview ? '?preview=1' : ''}`;
+  return new Response(
+    injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref),
+    {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        // Observable on purpose: this page did not come from the runtime renderer.
+        'x-anaxx-render': 'wig-growth-template',
+        'x-anaxx-layer': 'wig-motion',
+        'x-anaxx-store': store.slug,
+      },
+    }
+  );
 }
 
 export { placeholderImage };

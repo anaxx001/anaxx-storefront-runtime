@@ -33,6 +33,7 @@ const t0 = Date.now();
 
 /** Name of the copied Wig Growth template tree inside dist/ (see src/wig/serve.ts). */
 const WIG_TREE = 'wig-growth';
+const STARTER_TREE = 'wig-starter';
 
 async function countFiles(dir) {
   let n = 0;
@@ -199,6 +200,22 @@ if (existsSync(wigTree)) {
   console.warn('wig-growth: public/wig-growth missing, wig growth stores fall back to the renderer');
 }
 
+/* 3c. Wig Starter template ---------------------------------------------
+ * public/wig-starter/ is the approved starter template's own build output,
+ * copied verbatim. The worker serves it file for file for a store whose theme
+ * carries the starter marker at starter tier (src/wig/starter.ts); nothing
+ * here reads or rewrites it, so the sha256 in its own MANIFEST.json still
+ * holds after a build.
+ */
+const starterTree = path.join(root, 'public', STARTER_TREE);
+if (existsSync(starterTree)) {
+  await cp(starterTree, path.join(dist, STARTER_TREE), { recursive: true });
+  const starterFiles = await countFiles(path.join(dist, STARTER_TREE));
+  console.log(`wig-starter: ${starterFiles} template files copied verbatim`);
+} else {
+  console.warn('wig-starter: public/wig-starter missing, wig starter stores fall back to the renderer');
+}
+
 /* The additive touch-motion layer. Its own two files, served from
  * /tpl/<slug>/__layer/ by src/wig/serve.ts and injected after the template's
  * own stylesheets. Nothing here touches the copied tree. */
@@ -206,6 +223,17 @@ const wigLayer = path.join(root, 'public', 'wig-layer');
 if (existsSync(wigLayer)) {
   await cp(wigLayer, path.join(dist, 'wig-layer'), { recursive: true });
   console.log(`wig-layer: ${await countFiles(path.join(dist, 'wig-layer'))} motion files copied`);
+}
+
+/* The starter template's additive layer: its wishlist stylesheet and script,
+ * served from /tpl-starter/<slug>/__layer/ by src/wig/starter.ts. The copied
+ * starter tree stays exactly as it was built. */
+const wigStarterLayer = path.join(root, 'public', 'wig-starter-layer');
+if (existsSync(wigStarterLayer)) {
+  await cp(wigStarterLayer, path.join(dist, 'wig-starter-layer'), { recursive: true });
+  console.log(
+    `wig-starter-layer: ${await countFiles(path.join(dist, 'wig-starter-layer'))} files copied`
+  );
 }
 
 // Pages needs a file at the project root. The worker answers every real

@@ -24,6 +24,11 @@ import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
+import {
+  isWigStarterTenant,
+  wigStarterPageResponse,
+  wigStarterRoute,
+} from '../wig/starter';
 import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
@@ -274,7 +279,16 @@ async function renderStore(
     // The template's own client router owns every path under the store
     // (/, /shop, /product/<slug>, /collections, /cart …), so every request for
     // a wig-growth tenant gets the template's shell and the router decides.
-    return await wigPageResponse(env, store, url.origin);
+    return await wigPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
+  /* 3b. the wig STARTER template, same file-for-file contract, its own marker
+     and starter tier only (src/wig/starter.ts). Its compiled router also owns
+     every path under the store, so every request gets the template's shell and
+     its own router decides. Growth never reaches this branch, and a starter
+     store without the starter marker keeps the runtime path below. */
+  if (isWigStarterTenant(store)) {
+    return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 
   /* 4. only now read the catalogue */
@@ -486,6 +500,13 @@ export default {
     const wig = await wigRoute(request, url, env);
     if (wig) return wig;
 
+    /* Wig Starter template. /tpl-starter/<slug>/… is its own namespace: the
+       mounted copy of the approved files, the generated per-store config, the
+       runtime's catalogue bridge and the shared motion layer. Returns null for
+       every other path, so nothing below changes. */
+    const wigStarter = await wigStarterRoute(request, url, env);
+    if (wigStarter) return wigStarter;
+
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
        row. The template routes from location.pathname (React Router), so it
        renders its own route table at a store's host root; the fixture is
@@ -504,7 +525,7 @@ export default {
         pathname.startsWith(`${fixturePath}/`) ||
         searchParams.get(QUERY_STORE) === FIXTURE_SLUG)
     ) {
-      return await wigPageResponse(env, FIXTURE_STORE, url.origin);
+      return await wigPageResponse(env, FIXTURE_STORE, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
     }
 
     // Local dev / tests: http://localhost:8788 behaves like the base domain.

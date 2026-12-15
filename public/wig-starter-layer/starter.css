@@ -1,0 +1,221 @@
+/*
+ * The starter template's additive layer.
+ *
+ * Served from /tpl-starter/<slug>/__layer/starter.css and injected after the
+ * template's own stylesheets (src/wig/starter.ts). The copied template tree is
+ * never touched: everything the runtime needs on top of it lives here.
+ *
+ * Two jobs:
+ *   1. the one-cart rule, so exactly one cart control is visible at any width
+ *      (the header button above the dock breakpoint, the dock's Bag below it);
+ *   2. the wishlist: hearts on cards, the dock tab, and the panel.
+ */
+
+/* 1. one cart control -------------------------------------------------------
+ * The template itself shows its header bag button at every width and its
+ * mobile dock only under 900px, which meant two cart controls on phones. The
+ * dock owns the cart below 900px; the header owns it from 900px up, where the
+ * dock is display:none.
+ */
+@media (max-width: 899px) {
+  .site-header .cart-btn {
+    display: none !important;
+  }
+}
+
+/* 2. the wishlist ----------------------------------------------------------- */
+
+/* Heart on a product card: the card's media is a positioned link holding the
+ * quick-add button already, so the heart sits opposite it. */
+.p-card__media {
+  position: relative;
+}
+
+.wl-heart {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.05rem;
+  height: 2.05rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ivory, #faf6f0) 88%, transparent);
+  color: var(--ink, #2a2320);
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgb(42 35 32 / 18%);
+  transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.wl-heart svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.wl-heart:hover {
+  transform: scale(1.06);
+}
+
+.wl-heart[aria-pressed='true'] {
+  background: var(--espresso, #2a2320);
+  color: var(--champagne, #e8d2ab);
+}
+
+.wl-heart[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+/* Dock tab badge, shared shape with the cart count.
+ *
+ * Positioning bug this replaces: only .wl-dock carried position:relative, so
+ * the Bag tab's badge resolved against the nearest positioned ancestor, which
+ * is the fixed .mobile-dock itself. A cart count of 4 then painted at the
+ * middle of the dock and read as a badge on the Collections tab. Both injected
+ * anchors are now positioned, so each badge sits on its own tab.
+ */
+.wl-count {
+  position: absolute;
+  top: 0.15rem;
+  right: 50%;
+  translate: 0.75rem 0;
+  min-width: 1.05rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--champagne, #e8d2ab);
+  color: var(--espresso, #2a2320);
+  font-size: 0.5rem;
+  line-height: 1.05rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.wl-count[hidden] {
+  display: none;
+}
+
+.mobile-dock a.wl-dock,
+.mobile-dock a.wl-dock-bag {
+  position: relative;
+}
+
+/* The panel: a full-height sheet over the page, the template's own type and
+ * colours, no route of its own so no router change is needed. */
+.wl-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  grid-template-rows: auto 1fr;
+  background: var(--ivory, #faf6f0);
+  color: var(--ink, #2a2320);
+}
+
+.wl-panel.is-open {
+  display: grid;
+}
+
+.wl-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink, #2a2320) 12%, transparent);
+}
+
+.wl-panel__title {
+  margin: 0;
+  font-family: var(--font-display, serif);
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+.wl-panel__close {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0.4rem 0;
+}
+
+.wl-panel__body {
+  overflow-y: auto;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 6rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wl-empty {
+  margin: 2.5rem 0;
+  color: var(--ink-muted, #6b625a);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.wl-item {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr auto;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink, #2a2320) 10%, transparent);
+}
+
+.wl-item img {
+  width: 4.4rem;
+  height: 5.1rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--beige, #f0e7dc);
+}
+
+.wl-item__name {
+  margin: 0 0 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.wl-item__price {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted, #6b625a);
+}
+
+.wl-item__actions {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: end;
+}
+
+.wl-add {
+  border: 1px solid var(--espresso, #2a2320);
+  background: var(--espresso, #2a2320);
+  color: var(--ivory, #faf6f0);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wl-remove {
+  border: 0;
+  background: none;
+  color: var(--ink-muted, #6b625a);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+
+body.wl-open {
+  overflow: hidden;
+}
