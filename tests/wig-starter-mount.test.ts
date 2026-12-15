@@ -197,3 +197,35 @@ describe('the starter preview asset mount', () => {
     expect((await get(`${MOUNT}/assets/index-eeFaJRRL.js`)).status).toBe(200);
   });
 });
+
+/* The lean page set, proven through the Worker: this is the bundle and the page
+   a phone actually receives, not the file on disk. */
+describe('the served starter is trimmed to the lean page set', () => {
+  it('serves a bundle with the removed routes cut out and the kept ones in place', async () => {
+    const res = await get(`${MOUNT}/p/assets/index-eeFaJRRL.js`);
+    expect(res.status).toBe(200);
+    const js = await res.text();
+    for (const dead of ['path:"/collections"', 'path:"/about"', 'path:"/contact"']) {
+      expect(js, `route survived: ${dead}`).not.toContain(dead);
+    }
+    for (const alive of ['path:"/product/:slug"', 'path:"/shop"', 'path:"/checkout"']) {
+      expect(js, `route missing: ${alive}`).toContain(alive);
+    }
+    expect(js).toContain('Ad=[{label:"Home",to:"/"},{label:"Shop",to:"/shop"}]');
+    expect(js).not.toContain('children:"Collections"');
+    // still this store's own build, not another store's
+    expect(js).toContain('/s/starter-qa-test');
+    expect(js).toContain('"starter-qa-test.cart.v1"');
+  });
+
+  it('serves the page with the layer that paints the badge and retargets dead links', async () => {
+    const res = await get(`/s/${SLUG}?preview=1`);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('__layer/starter.css');
+    expect(html).toContain('__layer/wishlist.js');
+    const js = await (await get(`${MOUNT}/p/__layer/wishlist.js`)).text();
+    expect(js).toContain('retargetRemovedLinks');
+    expect(js).toContain("dock.appendChild(bag)");
+  });
+});
