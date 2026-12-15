@@ -396,6 +396,30 @@
     }
   }
 
+  /* The template's own drawer is opened by its header button. Press that rather
+     than build a second bag UI, so the shopper only ever meets one. */
+  function openTemplateBag() {
+    var opener = document.querySelector(
+      '.site-header button[aria-label*="bag" i], .site-header .cart-btn, header button[aria-label*="bag" i]'
+    );
+    if (!opener) return false;
+    opener.click();
+    return true;
+  }
+
+  /* A preview page is gated by ?preview=1, so any same-store link the template
+     renders has to carry it too, or a click lands on "No store at <slug>". */
+  function preservePreview() {
+    if (new URL(window.location.href).searchParams.get('preview') !== '1') return;
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href');
+      if (!href || href.indexOf(BASE) !== 0) continue;
+      if (/[?&]preview=1(&|$)/.test(href)) continue;
+      links[i].setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + 'preview=1');
+    }
+  }
+
   function dockLink(className, label, icon, badge) {
     var a = document.createElement('a');
     a.className = className;
@@ -420,9 +444,16 @@
       openPanel();
     });
 
+    /* The bag entry opens the template's own drawer rather than navigating: its
+       /cart page is a live-store route, so an anchor here would reload the page
+       and lose a preview's flag. One bag control, one drawer. */
     var bag = dockLink('wl-dock-bag', 'Bag', BAG_ICON);
     bag.href = BASE + '/cart';
+    bag.setAttribute('role', 'button');
     bag.setAttribute('aria-label', 'Open bag');
+    bag.addEventListener('click', function (event) {
+      if (openTemplateBag()) event.preventDefault();
+    });
 
     var anchor = dock.lastElementChild;
     if (anchor) {
@@ -445,6 +476,7 @@
       scheduled = false;
       paintHearts();
       paintDock();
+      preservePreview();
     });
   }
 
