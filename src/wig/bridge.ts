@@ -30,6 +30,7 @@
  * comes from the store row, its products, or the neutral label table below.
  */
 import { parsePalette, presetFor, isHex } from '../lib/theme';
+import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
 /**
@@ -82,8 +83,7 @@ export function wigId(raw: unknown, fallback = 'item'): string {
 
 /** Message-safe international digits, or '' when the row has no number. */
 export function wigWhatsapp(raw: unknown): string {
-  const digits = String(raw ?? '').replace(/\D/g, '');
-  return /^[1-9]\d{7,14}$/.test(digits) ? digits : '';
+  return normaliseWhatsAppNumber(raw) ?? '';
 }
 
 /**

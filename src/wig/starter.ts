@@ -32,6 +32,7 @@
 import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigStarter, parsePalette, resolveTier } from '../lib/theme';
+import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import type { Product, Store } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, starterCopyFor } from './starter-copy';
@@ -132,11 +133,6 @@ function jsStr(v: string | null | undefined): string {
   return JSON.stringify(v == null ? '' : v);
 }
 
-/** Digits only, international format: the shape the template's wa.me links need. */
-function digits(raw: string | null | undefined): string {
-  return (raw || '').replace(/[^\d]/g, '');
-}
-
 function prettyNumber(raw: string): string {
   return raw ? `+${raw}` : '';
 }
@@ -167,7 +163,7 @@ export function generateStoreConfig(
   preview: boolean,
   origin = ''
 ): string {
-  const number = digits(store.whatsapp_number);
+  const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
   const palette = paletteTokens(store.theme);
   // The template appends `/rest/v1/<table>` to this value, so the preview flag
   // cannot ride as a query string: it would end up in the middle of the path
@@ -303,7 +299,7 @@ export function storeRowFor(store: Store) {
     id: store.id,
     name: store.name,
     slug: store.slug,
-    whatsapp_number: store.whatsapp_number ?? null,
+    whatsapp_number: normaliseWhatsAppNumber(store.whatsapp_number),
     currency: store.currency ?? null,
   };
 }

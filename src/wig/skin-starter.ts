@@ -2,12 +2,10 @@
  * Serves the approved ANAXX LUXURY SKINCARE STARTER master template, file for
  * file. Sibling of src/wig/skin.ts (growth), same contract, leaner template.
  *
- *   1. the tree is public/skin-starter/, copied verbatim from the template's own
- *      `npm run build` output (sha256 manifest in the port test),
- *   2. it is a compiled React app whose per-store seam is one minified config
- *      object plus its router basename, both rewritten in memory. Its catalogue
- *      is compiled in (`catalogueSource:"local"`): the starter is a browsing
- *      storefront, and per-store products are the growth template's job,
+ *   1. the tree is public/skin-starter/, copied from the approved template
+ *      build; its bundled sample catalogue is removed at build time,
+ *   2. it is a compiled React app whose per-store identity, palette, catalogue
+ *      and router basename are rewritten in memory for the selected store,
  *   3. per-store copy comes from the store's own theme (`copy_*` fields, see
  *      src/wig/skin-copy.ts) and the palette from src/wig/skin-palette.ts,
  *   4. ?preview=1 resolves drafts under the service credential, exactly as the
@@ -18,10 +16,11 @@
  * /tpl-starter/).
  */
 
-import { fetchStoreBySlug, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isSkinStarter, parsePalette, resolveTier } from '../lib/theme';
-import type { Store } from '../lib/types';
+import { normaliseWhatsAppNumber } from '../lib/whatsapp';
+import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
 import { skinPalette } from './skin-palette';
@@ -52,10 +51,6 @@ function js(v: string | null | undefined): string {
   return JSON.stringify(v == null ? '' : v);
 }
 
-function digits(raw: string | null | undefined): string {
-  return (raw || '').replace(/[^\d]/g, '');
-}
-
 function setConfigString(text: string, key: string, value: string): string {
   const re = new RegExp(`(\\b${key}:)("(?:[^"\\\\]|\\\\.)*")`);
   if (!re.test(text)) return text;
@@ -80,14 +75,133 @@ export function applySkinStarterBasename(text: string, basename: string): string
   return text.replace('basename:t="/"', `basename:t=${JSON.stringify(basename)}`);
 }
 
+function slugify(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function categoryLabel(value: string): string {
+  return value.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function starterProducts(products: Product[], mount: string, assetMount: string): Array<Record<string, unknown>> {
+  const slugs = new Set<string>();
+  const stockLabels: Record<string, string> = {
+    in_stock: 'In stock',
+    low_stock: 'Low stock',
+    out_of_stock: 'Out of stock',
+    sold_out: 'Sold out',
+    preorder: 'Pre-order',
+  };
+
+  return products.map((product, index) => {
+    const name = String(product.name || '').trim();
+    const baseSlug = slugify(name) || `product-${index + 1}`;
+    let slug = baseSlug;
+    let suffix = 2;
+    while (slugs.has(slug)) slug = `${baseSlug}-${suffix++}`;
+    slugs.add(slug);
+
+    const rawCategory = String(product.category || '').trim() || 'Collection';
+    const status = String(product.stock_status || 'in_stock').toLowerCase();
+    const images = gallery(product).map((image) =>
+      image === mount || image.startsWith(`${mount}/`)
+        ? assetMount + image.slice(mount.length)
+        : image
+    );
+    const price = Number(product.price);
+    const originalPrice = product.price_was == null ? undefined : Number(product.price_was);
+    const description = String(product.description || '').trim();
+    const sentence = description.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || description;
+
+    return {
+      id: product.id,
+      slug,
+      name,
+      price: Number.isFinite(price) ? price : 0,
+      ...(originalPrice != null && Number.isFinite(originalPrice) && originalPrice > price
+        ? { originalPrice }
+        : {}),
+      currency: product.currency || 'NGN',
+      category: slugify(rawCategory) || 'collection',
+      categoryLabel: categoryLabel(rawCategory),
+      tagline: sentence,
+      description,
+      size: '',
+      images,
+      productType: categoryLabel(rawCategory),
+      keyIngredients: [],
+      benefits: [],
+      skinTypes: [],
+      concerns: [],
+      howToUse: '',
+      usageFrequency: '',
+      shelfLife: '',
+      precaution: '',
+      specs: [],
+      inStock: status !== 'out_of_stock' && status !== 'sold_out',
+      stockStatus: status,
+      stockLabel: stockLabels[status] || 'In stock',
+      featured: index < 4,
+      bestseller: false,
+      collections: [],
+    };
+  });
+}
+
+function replaceStarterCatalogue(text: string, products: Array<Record<string, unknown>>): string {
+  const marker = 'Vm=[';
+  const start = text.indexOf(marker);
+  if (start < 0 || text.indexOf(marker, start + marker.length) >= 0) {
+    throw new Error('The skincare starter bundle does not have one replaceable catalogue.');
+  }
+
+  let depth = 0;
+  let quote = '';
+  let escaped = false;
+  let end = -1;
+  for (let i = start + marker.length - 1; i < text.length; i += 1) {
+    const char = text[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '[') depth += 1;
+    else if (char === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end < 0 || text.slice(end, end + 4) !== ',Cd=') {
+    throw new Error('The skincare starter bundle catalogue boundary changed.');
+  }
+  return `${text.slice(0, start)}Vm=${JSON.stringify(products)}${text.slice(end)}`;
+}
+
 /**
  * The whole per-store bundle rewrite, in order: sample copy, sample brand,
- * identity, palette, router basename. String swaps only; the file on disk and
- * its sha256 stay identical.
+ * identity, database catalogue, palette, router basename. The template shell
+ * remains unchanged; only its store-specific data is substituted per request.
  */
-export function applySkinStarterBundle(text: string, store: Store, origin: string): string {
+export function applySkinStarterBundle(
+  text: string,
+  store: Store,
+  origin: string,
+  products: Product[] = [],
+  assetMount = skinStarterMountFor(store.slug),
+): string {
   const name = (store.name || '').trim();
-  const number = digits(store.whatsapp_number);
+  const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
@@ -116,13 +230,12 @@ export function applySkinStarterBundle(text: string, store: Store, origin: strin
   // 3. identity
   out = setConfigString(out, 'slug', store.slug);
   if (name) out = setConfigString(out, 'name', name);
-  if (number) {
-    out = setConfigString(out, 'whatsappNumber', number);
-    out = setConfigString(out, 'whatsappDisplay', `+${number}`);
-  }
+  out = setConfigString(out, 'whatsappNumber', number);
+  out = setConfigString(out, 'whatsappDisplay', number ? `+${number}` : '');
   out = setConfigString(out, 'currency', currency);
   out = setConfigString(out, 'currencySymbol', currency === 'NGN' ? '\u20a6' : '$');
   out = setConfigString(out, 'locale', currency === 'NGN' ? 'en-NG' : 'en');
+  out = setConfigString(out, 'catalogueSource', 'database');
   // Another business's contact details never ship for a real store.
   out = setConfigString(out, 'email', supplied('email'));
   out = setConfigString(out, 'recipientEmail', supplied('email'));
@@ -134,10 +247,16 @@ export function applySkinStarterBundle(text: string, store: Store, origin: strin
   // 4. palette
   out = setPaletteTokens(out, palette);
 
-  // 5. route table
+  // 5. this store's own products
+  out = replaceStarterCatalogue(
+    out,
+    starterProducts(products, skinStarterMountFor(store.slug), assetMount),
+  );
+
+  // 6. route table
   out = applySkinStarterBasename(out, skinStarterPublicPathFor(store.slug));
 
-  // 6. the sample demo number must not survive anywhere
+  // 7. the sample demo number must not survive anywhere
   out = out.split('2348000000000').join(number);
 
   return out;
@@ -168,7 +287,8 @@ async function readStarterAsset(
   rest: string,
   store: Store,
   origin: string,
-  assetMount: string
+  assetMount: string,
+  products: Product[],
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
 
@@ -187,7 +307,7 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin);
+  if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
   return new Response(text, { status: 200, headers });
 }
 
@@ -221,7 +341,8 @@ export async function skinStarterRoute(
   if (!isSkinStarterTenant(store)) return notFound('Store is not on the skincare starter template.');
 
   const assetMount = preview ? `${mount}/p` : mount;
-  const asset = await readStarterAsset(env, rest, store, url.origin, assetMount);
+  const products = isBundle(rest) ? await fetchStoreProducts(store.id, auth) : [];
+  const asset = await readStarterAsset(env, rest, store, url.origin, assetMount, products);
   return asset ?? notFound('No such template file.');
 }
 

@@ -43,6 +43,46 @@ async function countFiles(dir) {
   return n;
 }
 
+function stripSkinStarterSampleCatalogue(text) {
+  const marker = 'Vm=[';
+  const start = text.indexOf(marker);
+  if (start < 0 || text.indexOf(marker, start + marker.length) >= 0) {
+    throw new Error('skin-starter bundle must contain exactly one replaceable catalogue.');
+  }
+
+  let depth = 0;
+  let quote = '';
+  let escaped = false;
+  let end = -1;
+  for (let i = start + marker.length - 1; i < text.length; i += 1) {
+    const char = text[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '[') depth += 1;
+    else if (char === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end < 0 || text.slice(end, end + 4) !== ',Cd=') {
+    throw new Error('skin-starter bundle catalogue boundary changed; refusing to build.');
+  }
+
+  const sanitized = `${text.slice(0, start)}Vm=[]${text.slice(end)}`;
+  if (sanitized.includes('sample-') || sanitized.includes('Gentle Cream Cleanser')) {
+    throw new Error('skin-starter build still contains the sample catalogue.');
+  }
+  return sanitized;
+}
+
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'assets', 'fonts'), { recursive: true });
 
@@ -246,14 +286,22 @@ if (existsSync(skinTree)) {
 } else {
   console.warn('skin-growth: public/skin-growth missing, skincare stores fall back to the renderer');
 }
-/* public/skin-starter/ is the approved skincare STARTER build output, copied
- * verbatim and served file for file by src/wig/skin-starter.ts. Its own tree,
- * its own marker and starter tier; growth stores never reach it. */
+/* public/skin-starter/ is the approved skincare STARTER build output. Its
+ * sample product array is removed here; src/wig/skin-starter.ts injects the
+ * store's own rows into the bundle served for that tenant. */
 const skinStarterTree = path.join(root, 'public', 'skin-starter');
 if (existsSync(skinStarterTree)) {
   await cp(skinStarterTree, path.join(dist, 'skin-starter'), { recursive: true });
+  const skinStarterAssets = path.join(dist, 'skin-starter', 'assets');
+  const skinStarterBundles = (await readdir(skinStarterAssets)).filter((file) => /^index-[A-Za-z0-9_-]+\.js$/.test(file));
+  if (skinStarterBundles.length !== 1) {
+    throw new Error(`skin-starter expected one JS bundle, found ${skinStarterBundles.length}.`);
+  }
+  const skinStarterBundlePath = path.join(skinStarterAssets, skinStarterBundles[0]);
+  const skinStarterBundle = await readFile(skinStarterBundlePath, 'utf8');
+  await writeFile(skinStarterBundlePath, stripSkinStarterSampleCatalogue(skinStarterBundle));
   const skinStarterFiles = await countFiles(path.join(dist, 'skin-starter'));
-  console.log(`skin-starter: ${skinStarterFiles} template files copied verbatim`);
+  console.log(`skin-starter: ${skinStarterFiles} template files copied with sample catalogue removed`);
 } else {
   console.warn('skin-starter: public/skin-starter missing, starter skincare stores fall back to the renderer');
 }

@@ -12,7 +12,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/server/worker';
-import { starterMountFor, starterPublicPathFor } from '../src/wig/starter';
+import { generateStoreConfig, starterMountFor, starterPublicPathFor, storeRowFor } from '../src/wig/starter';
 
 const PREVIEW_SECRET = 'sb_sec_starter_preview_0000';
 const SLUG = 'starter-qa-test';
@@ -113,6 +113,17 @@ afterEach(() => {
 });
 
 describe('the starter preview asset mount', () => {
+  it('normalises valid local and international WhatsApp numbers before checkout config', () => {
+    const local = { ...STORE, whatsapp_number: '0703 123 4567' };
+    const international = { ...STORE, whatsapp_number: '+234 703 123 4567' };
+    expect(generateStoreConfig(local, MOUNT, false, 'https://runtime.example'))
+      .toContain('whatsapp: "2347031234567"');
+    expect(generateStoreConfig(international, MOUNT, false, 'https://runtime.example'))
+      .toContain('whatsapp: "2347031234567"');
+    expect(storeRowFor(local).whatsapp_number).toBe('2347031234567');
+    expect(storeRowFor({ ...STORE, whatsapp_number: 'not a number' }).whatsapp_number).toBeNull();
+  });
+
   it('serves the bundle, stylesheet, config and fonts under /p/ with no query string', async () => {
     const cases: Array<[string, string]> = [
       [`${MOUNT}/p/assets/index-eeFaJRRL.js`, 'text/javascript'],

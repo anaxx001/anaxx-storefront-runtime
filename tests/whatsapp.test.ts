@@ -1,6 +1,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { buildOrderUrl, MissingWhatsAppNumber, normaliseWhatsAppNumber } from '../src/lib/whatsapp';
+import { wigWhatsapp } from '../src/wig/bridge';
 
 describe('whatsapp number normalisation', () => {
   it('handles the formats actually stored in the database', () => {
@@ -15,6 +16,12 @@ describe('whatsapp number normalisation', () => {
     for (const bad of [null, undefined, '', '   ', '0', 'abc', '12345', '000000000000']) {
       expect(normaliseWhatsAppNumber(bad), String(bad)).toBeNull();
     }
+  });
+
+  it('normalises local numbers before the wig template builds its checkout link', () => {
+    expect(wigWhatsapp('0703 123 4567')).toBe('2347031234567');
+    expect(wigWhatsapp('+234 703 123 4567')).toBe('2347031234567');
+    expect(wigWhatsapp('not a number')).toBe('');
   });
 });
 
