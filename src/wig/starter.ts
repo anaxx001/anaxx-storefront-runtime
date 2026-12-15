@@ -324,9 +324,18 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
   if (!match) return null;
 
   const slug = match[1] as string;
-  const rest = match[2] as string;
+  /* A preview page carries the flag in its own path as well as the query: the
+     browser then asks for /tpl-starter/<slug>/p/assets/… and /p/__layer/…,
+     which keeps the draft gate on every request without the template's files
+     ever knowing about a query string. */
+  const rawRest = match[2] as string;
+  const pathPreview = rawRest.startsWith('p/');
+  const rest = pathPreview ? rawRest.slice(2) : rawRest;
   const mount = starterMountFor(slug);
-  const preview = url.searchParams.get('preview') === '1';
+  /* The bridge URL the generated config hands the template already spells the
+     flag out (…/__db/preview/rest/v1/…), so it counts the same as the /p/ mount. */
+  const preview =
+    pathPreview || rest.startsWith('__db/preview/') || url.searchParams.get('preview') === '1';
 
   const svc = typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
   const auth = preview && svc ? { key: svc } : undefined;
@@ -469,8 +478,9 @@ export async function wigStarterPageResponse(
   /* The head is the template's own. Only the identity strings a store must not
      inherit from the sample are replaced: <title>, the title metas and the
      description metas, from the store's own name and tagline. */
-  let html = rewriteTreeRefs(await res.text(), mount);
-  html = html.replace(/(["'(])\/favicon\.svg/g, `$1${mount}/favicon.svg`);
+  const assetMount = preview ? `${mount}/p` : mount;
+  let html = rewriteTreeRefs(await res.text(), assetMount);
+  html = html.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
   html = storeTitle(html, store.name || 'Store');
   html = html.replace(
     /(<meta\s+(?:property|name)\s*=\s*"og:site_name"[^>]*?content\s*=\s*")[^"]*(")/i,
@@ -487,7 +497,7 @@ export async function wigStarterPageResponse(
       `$1${tagline}$2`
     );
   }
-  return new Response(injectStarterLayers(html, mount, store), {
+  return new Response(injectStarterLayers(html, assetMount, store), {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
