@@ -36,6 +36,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import type { Product, Store } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, starterCopyFor } from './starter-copy';
+import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
 
 /** Directory inside dist/ holding the copied starter template. */
@@ -281,6 +282,9 @@ async function readStarterAsset(
     // Every word the template ships with belongs to the store it was designed
     // for, so the copy map is applied here, in memory: nothing on disk changes.
     text = applyStarterCopy(text, starterCopyFor(store), cartStorageKey(store.slug));
+    // Starter keeps a lean page set: the template's extra pages are cut out of
+    // the served bundle here, not on disk (public/wig-starter stays identical).
+    text = applyStarterLean(text);
   }
   return new Response(text, { status: 200, headers });
 }

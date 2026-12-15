@@ -157,14 +157,22 @@ describe('the starter layer', () => {
     expect(js).not.toContain('supabaseKey');
   });
 
-  it('adds a wishlist tab to the dock and keeps the bag and chat entries', () => {
+  it('gives the dock exactly four entries: home, shop, wishlist, bag', () => {
     expect(js).toContain('nav.mobile-dock');
     expect(js).toContain('Wishlist');
-    // inserted before the template's own last entry (Chat), never replacing it
-    expect(js).toContain('dock.insertBefore');
+    // the two layer entries are appended after Home and Shop, in that order
+    expect(js).toContain('dock.appendChild(wishlist)');
+    expect(js).toContain('dock.appendChild(bag)');
+    expect(js).not.toContain('dock.insertBefore');
     expect(js).toContain("BASE + '/cart'");
   });
 
+  it('anchors both injected dock tabs, so a badge lands on its own tab', () => {
+    // the reported defect: only .wl-dock was positioned, so the bag count
+    // resolved against the fixed dock and painted over the Collections tab
+    expect(css).toMatch(/\.mobile-dock a\.wl-dock,\s*\n\.mobile-dock a\.wl-dock-bag\s*\{\s*position:\s*relative;/);
+    expect(js).toContain("'.wl-dock-bag .wl-count'");
+  });
   it('carries the bag line shape the template hydrates from storage', () => {
     for (const field of ['productId', 'unitPrice', 'quantity', 'selections', 'maxQuantity', 'key']) {
       expect(js).toContain(field);

@@ -68,7 +68,14 @@
   fill: currentColor;
 }
 
-/* Dock tab badge, shared shape with the cart count. */
+/* Dock tab badge, shared shape with the cart count.
+ *
+ * Positioning bug this replaces: only .wl-dock carried position:relative, so
+ * the Bag tab's badge resolved against the nearest positioned ancestor, which
+ * is the fixed .mobile-dock itself. A cart count of 4 then painted at the
+ * middle of the dock and read as a badge on the Collections tab. Both injected
+ * anchors are now positioned, so each badge sits on its own tab.
+ */
 .wl-count {
   position: absolute;
   top: 0.15rem;
@@ -89,7 +96,8 @@
   display: none;
 }
 
-.mobile-dock a.wl-dock {
+.mobile-dock a.wl-dock,
+.mobile-dock a.wl-dock-bag {
   position: relative;
 }
 

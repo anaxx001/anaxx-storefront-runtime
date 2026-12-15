@@ -407,6 +407,29 @@
     return true;
   }
 
+  /* The starter keeps a lean page set: home, shop, product, bag and the
+     WhatsApp hand-off. The template still carries links to the pages it used
+     to ship (about, contact, collections), so anything that survives in the
+     rendered DOM is retargeted here: "contact" becomes the store's own
+     WhatsApp thread, "about"/"collections" become the shop. No dead links. */
+  function retargetRemovedLinks() {
+    var float = document.querySelector('a.wa-float[href]');
+    var wa = float ? float.getAttribute('href') : '';
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var el = links[i];
+      if (el.classList.contains('wl-dock') || el.classList.contains('wl-dock-bag')) continue;
+      var href = el.getAttribute('href') || '';
+      var path = href.split('#')[0].split('?')[0];
+      var rel = path.indexOf(BASE) === 0 ? path.slice(BASE.length) || '/' : path;
+      if (rel === '/contact' || rel === '/contact/') {
+        if (wa) el.setAttribute('href', wa);
+      } else if (rel === '/about' || rel === '/about/' || rel === '/collections' || rel === '/collections/') {
+        el.setAttribute('href', BASE + '/shop');
+      }
+    }
+  }
+
   /* A preview page is gated by ?preview=1, so any same-store link the template
      renders has to carry it too, or a click lands on "No store at <slug>". */
   function preservePreview() {
@@ -455,14 +478,10 @@
       if (openTemplateBag()) event.preventDefault();
     });
 
-    var anchor = dock.lastElementChild;
-    if (anchor) {
-      dock.insertBefore(wishlist, anchor);
-      dock.insertBefore(bag, anchor);
-    } else {
-      dock.appendChild(wishlist);
-      dock.appendChild(bag);
-    }
+    /* Home, Shop come from the template; the starter keeps exactly four dock
+       entries, so the two this layer adds go last: Home, Shop, Wishlist, Bag. */
+    dock.appendChild(wishlist);
+    dock.appendChild(bag);
     paintCount();
   }
 
@@ -476,6 +495,7 @@
       scheduled = false;
       paintHearts();
       paintDock();
+      retargetRemovedLinks();
       preservePreview();
     });
   }
