@@ -35,7 +35,7 @@
  * alone. See needsPaletteLayer().
  */
 
-import { parsePalette, presetFor, isHex, isWigMaster, mix, buildTheme } from '../lib/theme';
+import { parsePalette, presetFor, isHex, isWigMaster, isWigStarter, mix, buildTheme } from '../lib/theme';
 
 /**
  * The template's own decorative palette, copied here as constants so the
@@ -184,7 +184,12 @@ export function derivePalette(themeRaw: unknown): Record<string, string> {
  * what makes the preset choice visible on the page.
  */
 export function needsPaletteLayer(themeRaw: unknown): boolean {
-  if (!isWigMaster(themeRaw)) return false;
+  /* Both wig families carry the same decorative palette (champagne / espresso /
+     ivory), so both get the layer. This used to check isWigMaster only, which
+     meant a wig-starter store on a preset resolved to no layer at all and kept
+     painting the template's baked sand. The starter marker is disjoint from the
+     master marks (theme.ts), so a skincare store still never reaches this. */
+  if (!isWigMaster(themeRaw) && !isWigStarter(themeRaw)) return false;
   const palette = parsePalette(themeRaw);
   const preset = presetFor(palette);
   if (!preset) {
