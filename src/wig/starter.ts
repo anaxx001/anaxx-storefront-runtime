@@ -308,8 +308,35 @@ export function storeRowFor(store: Store) {
   };
 }
 
-export function productRowsFor(products: Product[]) {
-  return products.slice(0, STARTER_PRODUCT_CAP);
+/**
+ * Repoint media that lives in this store's own template mount at the mount the
+ * browser is actually using. A product row stores `/tpl-starter/<slug>/…`; on a
+ * preview page those files are served under `/tpl-starter/<slug>/p/…`, so the
+ * URL is rewritten on the way out. Neither the row nor the file changes.
+ */
+export function repointMountPaths<T>(value: T, mount: string, assetMount: string): T {
+  if (mount === assetMount) return value;
+  if (typeof value === 'string') {
+    return (value === mount || value.startsWith(`${mount}/`)
+      ? assetMount + value.slice(mount.length)
+      : value) as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => repointMountPaths(item, mount, assetMount)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = repointMountPaths(item, mount, assetMount);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+export function productRowsFor(products: Product[], mount?: string, assetMount?: string) {
+  const rows = products.slice(0, STARTER_PRODUCT_CAP);
+  return mount && assetMount ? repointMountPaths(rows, mount, assetMount) : rows;
 }
 
 /* ------------------------------------------------------------------- routes */
@@ -435,7 +462,11 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
   if (!isWigStarterTenant(store)) return notFound('Store is not on the wig starter template.');
 
-  const products = productRowsFor(await fetchStoreProducts(store.id, auth));
+  const products = productRowsFor(
+    await fetchStoreProducts(store.id, auth),
+    mount,
+    preview ? `${mount}/p` : mount
+  );
 
   if (isBridge) {
     if (bridgeMatch![1] === 'stores') {

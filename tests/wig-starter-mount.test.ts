@@ -40,8 +40,8 @@ const PRODUCT = {
   price_was: null,
   currency: 'NGN',
   category: 'Wigs',
-  image_url: null,
-  images: [],
+  image_url: `/tpl-starter/starter-qa-test/images/p-test.jpg`,
+  images: [`/tpl-starter/starter-qa-test/images/p-test.jpg`],
   stock_status: 'in_stock',
   is_visible: true,
   sort_order: 1,
@@ -163,6 +163,17 @@ describe('the starter preview asset mount', () => {
     const config = await (await get(`${MOUNT}/p/assets/js/store-config.js`)).text();
     expect(config).toContain(`/__db/preview`);
     expect(config).not.toContain(PREVIEW_SECRET);
+  });
+
+  it('repoints a product image stored against the plain mount at the /p/ one', async () => {
+    const res = await get(`${MOUNT}/p/__db/preview/rest/v1/store_products?store_id=eq.store-starter`);
+    expect(res.status).toBe(200);
+    const rows = await res.json();
+    expect(rows[0].image_url).toBe(`${MOUNT}/p/images/p-test.jpg`);
+    expect(rows[0].images[0]).toBe(`${MOUNT}/p/images/p-test.jpg`);
+
+    const plain = await (await get(`${MOUNT}/__db/preview/rest/v1/store_products?store_id=eq.store-starter`)).json();
+    expect(plain[0].image_url).toBe(`${MOUNT}/p/images/p-test.jpg`);
   });
 
   it('keeps the public mount unchanged for a live store', async () => {
