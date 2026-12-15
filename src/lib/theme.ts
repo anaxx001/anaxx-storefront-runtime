@@ -66,6 +66,23 @@ export function isWigMaster(themeRaw: unknown): boolean {
   return false;
 }
 
+/**
+ * The starter hair template's own marker, and the only thing that opts a store
+ * into it. Deliberately disjoint from WIG_MARKS: 'wig-starter' is not a master
+ * mark, and no master mark is a starter mark, so the two templates can never
+ * claim the same store. The marker alone is not enough either; the serve rule
+ * also requires starter tier (see isWigStarterTenant in src/wig/starter.ts).
+ */
+const STARTER_MARKS = new Set(['wig-starter', 'wigstarter']);
+
+export function isWigStarter(themeRaw: unknown): boolean {
+  const p = parsePalette(themeRaw);
+  for (const key of ['template', 'vertical', 'preset', 'design'] as const) {
+    if (STARTER_MARKS.has((p[key] || '').trim().toLowerCase())) return true;
+  }
+  return false;
+}
+
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export function isHex(v: unknown): v is string {

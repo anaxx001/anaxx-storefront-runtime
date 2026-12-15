@@ -24,6 +24,11 @@ import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
+import {
+  isWigStarterTenant,
+  wigStarterPageResponse,
+  wigStarterRoute,
+} from '../wig/starter';
 import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
@@ -277,6 +282,15 @@ async function renderStore(
     return await wigPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 
+  /* 3b. the wig STARTER template, same file-for-file contract, its own marker
+     and starter tier only (src/wig/starter.ts). Its compiled router also owns
+     every path under the store, so every request gets the template's shell and
+     its own router decides. Growth never reaches this branch, and a starter
+     store without the starter marker keeps the runtime path below. */
+  if (isWigStarterTenant(store)) {
+    return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
   /* 4. only now read the catalogue */
   const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
   /* The store's own category list (migration_011). Optional: when the table is
@@ -485,6 +499,13 @@ export default {
        store or for the runtime's own assets. */
     const wig = await wigRoute(request, url, env);
     if (wig) return wig;
+
+    /* Wig Starter template. /tpl-starter/<slug>/… is its own namespace: the
+       mounted copy of the approved files, the generated per-store config, the
+       runtime's catalogue bridge and the shared motion layer. Returns null for
+       every other path, so nothing below changes. */
+    const wigStarter = await wigStarterRoute(request, url, env);
+    if (wigStarter) return wigStarter;
 
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
        row. The template routes from location.pathname (React Router), so it
