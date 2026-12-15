@@ -131,6 +131,29 @@ const R = {
   lineLight: toward(TEMPLATE_PALETTE.lineLight, L, D),
 };
 
+/** camelCase palette key → the CSS custom property the template reads.
+ *  forestDeep → --forest-deep, ivoryWarm → --ivory-warm, lineLight → --line-light. */
+export function skinCssVar(key: string): string {
+  return `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+}
+
+/**
+ * The palette as a stylesheet.
+ *
+ * The templates' own stylesheets (and, for skin growth, the token layer
+ * restored in src/wig/skin.ts) declare these seventeen properties at :root with
+ * the approved sample's cocoa values baked in. The templates read them from the
+ * root element and nothing re-declares them per store, so a store on a design
+ * preset painted the sample palette no matter what its theme said. Appending
+ * this block after the template's own declarations wins by source order at the
+ * same :root specificity, which is the only place these properties are set.
+ */
+export function skinPaletteCss(themeRaw: unknown): string {
+  const palette = skinPalette(themeRaw);
+  const body = SKIN_PALETTE_KEYS.map((k) => `  ${skinCssVar(k)}: ${palette[k]};`).join('\n');
+  return `\n/* ANAXX skin palette layer: this store's own anchors, last so they win by source order. */\n:root {\n${body}\n}\n`;
+}
+
 /** The full seventeen tokens, the store's own values winning where supplied. */
 export function skinPalette(themeRaw: unknown): SkinPalette {
   const p = parsePalette(themeRaw);

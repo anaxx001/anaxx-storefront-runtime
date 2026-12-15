@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import type { Product, Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
-import { skinPalette } from './skin-palette';
+import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
 /** Directory inside dist/ holding the copied template build. */
@@ -263,9 +263,10 @@ const SKIN_LAYER: Record<string, string> = {
  * until its IntersectionObserver fires, and sections mounted after that snapshot
  * never became visible. Both are the template's own values, restated in memory.
  */
-export function repairSkinCss(text: string): string {
+export function repairSkinCss(text: string, themeRaw?: unknown): string {
   let out = text;
   if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
+  if (themeRaw !== undefined) out += skinPaletteCss(themeRaw);
   out += `\n${SKIN_REVEAL_CSS}`;
   return out;
 }
@@ -293,7 +294,7 @@ async function readSkinAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text = repairSkinCss(text);
+  if (extOf(rest) === '.css') text = repairSkinCss(text, store.theme);
   if (isBundle(rest)) text = applySkinBundle(text, store, bridgeUrl);
   return new Response(text, { status: 200, headers });
 }

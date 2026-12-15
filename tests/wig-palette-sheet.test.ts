@@ -128,11 +128,13 @@ describe('the palette sheet resolves its store exactly like the page', () => {
     expect(await res!.text()).toBe('No such store.');
   });
 
-  it('keeps a preset store unanswered, on purpose, even when it resolves', async () => {
+  it('answers a preset store with its own palette instead of leaving it unanswered', async () => {
     stub([PRESET_STORE]);
     const res = await sheet('velora-hair-growth');
-    expect(res!.status).toBe(404);
-    expect(await res!.text()).toBe('This store needs no palette layer.');
+    expect(res!.status).toBe(200);
+    const css = await res!.text();
+    expect(css).toContain('--champagne:');
+    expect(css).toContain('--espresso:');
   });
 
   it('keeps the deliberate 404 for a store that is not on the template at all', async () => {

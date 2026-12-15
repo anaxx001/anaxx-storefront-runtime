@@ -35,9 +35,11 @@ describe('the palette layer', () => {
     expect(root).toContain(`--ink-muted: ${TEMPLATE_PALETTE.inkMuted}`);
   });
 
-  it('is added for an explicit hex theme and not for a preset', () => {
+  it('is added for an explicit hex theme and for a preset, and only when there is something to remap', () => {
     expect(needsPaletteLayer(AJEH)).toBe(true);
-    expect(needsPaletteLayer(PRESET)).toBe(false);
+    // a preset is a real palette source: before this it was skipped, which is why
+    // choosing a preset changed nothing on the page
+    expect(needsPaletteLayer(PRESET)).toBe(true);
     expect(needsPaletteLayer({ ink: '#000000', cream: '#fcf4f8', accent: '#a04c79' })).toBe(false);
 
     // a store already on the template's own anchors has nothing to remap, so its
@@ -102,7 +104,7 @@ describe('the palette layer', () => {
     expect(css!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
     expect(css!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagneDeep);
 
-    expect(paletteLayerCss(PRESET)).toBeNull();
+    expect(paletteLayerCss(PRESET)).toBeTruthy();
     expect(paletteLayerCss({ ink: '#000' })).toBeNull();
   });
 
@@ -134,10 +136,14 @@ describe('the palette layer', () => {
     expect(without).toContain('/__layer/motion.css');
   });
 
-  it('leaves a preset store byte-identical: no link, no sheet', () => {
-    expect(needsPaletteLayer(PRESET)).toBe(false);
-    expect(paletteLayerCss(PRESET)).toBeNull();
-    // the preset's own resolution is untouched by this change
-    expect(derivePalette(PRESET)).toBeTruthy(); // derivation still computable, just not applied
+  it('gives a preset store a layer, so the preset choice reaches the page', () => {
+    expect(needsPaletteLayer(PRESET)).toBe(true);
+    const sheet = paletteLayerCss(PRESET);
+    expect(sheet).toBeTruthy();
+    const accentLine = sheet!.split('\n').find((l) => l.includes('--champagne:'))!;
+    expect(accentLine).toBeTruthy();
+    // sand-espresso resolves to its own cocoa/gold, not the template's champagne
+    expect(accentLine.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
+    expect(sheet!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
   });
 });

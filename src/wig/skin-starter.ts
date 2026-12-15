@@ -23,7 +23,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
-import { skinPalette } from './skin-palette';
+import { skinPalette, skinPaletteCss } from './skin-palette';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
@@ -307,6 +307,7 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme);
   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
   return new Response(text, { status: 200, headers });
 }

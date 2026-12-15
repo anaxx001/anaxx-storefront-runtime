@@ -172,20 +172,27 @@ export function derivePalette(themeRaw: unknown): Record<string, string> {
 }
 
 /**
- * True only for a wig-master store whose theme is explicit hex tokens.
+ * True for a wig-master store that has a palette worth remapping: either a
+ * design preset (which resolves to real anchors through buildTheme) or explicit
+ * hex tokens of its own.
  *
- * A preset store (theme = { preset: 'sand-espresso' }) already renders the
- * palette it was designed with: it resolves through DESIGN_PRESETS, not through
- * the template's champagne, and it is left exactly as it is today.
+ * A preset store was previously excluded here on the assumption that it "already
+ * renders the palette it was designed with". It does not: the template's own
+ * stylesheets hold their champagne/espresso values and nothing re-declares them
+ * per store, so a store on charcoal-gold painted the template's sand palette and
+ * the design tool changed nothing at all. Presets now get the layer too, which is
+ * what makes the preset choice visible on the page.
  */
 export function needsPaletteLayer(themeRaw: unknown): boolean {
   if (!isWigMaster(themeRaw)) return false;
   const palette = parsePalette(themeRaw);
-  if (presetFor(palette)) return false;
-  const hasHex = ['ink', 'cream', 'ivory', 'bg', 'accent', 'champagne', 'amber', 'navy', 'forest'].some(
-    (k) => isHex(palette[k])
-  );
-  if (!hasHex) return false;
+  const preset = presetFor(palette);
+  if (!preset) {
+    const hasHex = ['ink', 'cream', 'ivory', 'bg', 'accent', 'champagne', 'amber', 'navy', 'forest'].some(
+      (k) => isHex(palette[k])
+    );
+    if (!hasHex) return false;
+  }
   /* A store already sitting on the template's own three anchors (a store whose
      colours ARE the template's palette, e.g. the sand-espresso row) has nothing
      to remap: deriving would move its rose and beige a shade and show up as a
