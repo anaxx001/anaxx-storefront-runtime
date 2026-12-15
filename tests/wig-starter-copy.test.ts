@@ -178,6 +178,33 @@ describe('a store`s own copy wins', () => {
   });
 });
 
+describe('the copy pass keeps the bundle executable', () => {
+  const text = templateText();
+
+  /* The substitutions splice values into a compiled module, so a bad offset
+     shows up as a syntax error in the browser and a blank #root, not as a diff
+     in the words. Parsing the result is the only honest check. */
+  it('still parses after every swap, with defaults and with a store that fills every key', () => {
+    const defaults = starterCopyDefaults();
+    const full: Record<string, string> = {};
+    for (const key of Object.keys(defaults)) full[key] = `${key} o'clock "quoted" \\ value`;
+
+    for (const values of [defaults, starterCopyFor(store()), full]) {
+      const rendered = applyStarterCopy(text, values);
+      expect(() => new Function(rendered)).not.toThrow();
+    }
+  });
+
+  it('writes the store address fields into their own slots', () => {
+    const values = starterCopyFor(
+      store({ theme: { template: 'starter', starterCopy: { 'footer.address.line2': 'Ikeja, Lagos' } } }),
+    );
+    const rendered = applyStarterCopy(text, values);
+    expect(rendered).toContain('line2:"Ikeja, Lagos"');
+    expect(() => new Function(rendered)).not.toThrow();
+  });
+});
+
 describe('surgical replacement', () => {
   const text = templateText();
 

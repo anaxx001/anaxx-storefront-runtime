@@ -664,22 +664,18 @@ function replaceProbe(text: string, probe: CopyProbe, value: string): string {
   return text.slice(0, at) + next + text.slice(at + probe.literal.length);
 }
 
-const FIELD_PATTERN = /([A-Za-z_$][\w$]*):"((?:[^"\\]|\\.)*)"/g;
+const FIELD_PATTERN_SOURCE = /([A-Za-z_$][\w$]*):"((?:[^"\\]|\\.)*)"/g.source;
 
 /** Rewrite a `field:"..."` value, but only if that field name occurs once. */
 function replaceField(text: string, field: string, value: string): string {
-  let hits = 0;
-  let first = -1;
-  for (const match of text.matchAll(FIELD_PATTERN)) {
-    if (match[1] === field) {
-      hits += 1;
-      if (first < 0) first = match.index ?? -1;
-    }
-  }
-  if (hits !== 1 || first < 0) return text;
-  const match = FIELD_PATTERN.exec(text.slice(first));
-  if (!match) return text;
-  const start = first + match[0].length - match[2].length - 1;
+  /* A shared /g regex carries lastIndex between calls, which splices the value
+     at the wrong offset and breaks the bundle's syntax. Match on a fresh one. */
+  const matches = Array.from(text.matchAll(new RegExp(FIELD_PATTERN_SOURCE, 'g'))).filter(
+    (match) => match[1] === field
+  );
+  if (matches.length !== 1) return text;
+  const match = matches[0];
+  const start = (match.index ?? 0) + match[1].length + 2;
   return text.slice(0, start) + escaped(value, '"') + text.slice(start + match[2].length);
 }
 
