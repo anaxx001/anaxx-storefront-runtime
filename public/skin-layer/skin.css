@@ -1,0 +1,13 @@
+/* ANAXX skincare growth layer, appended after the template's own stylesheets.
+ * The template carries a cart trigger in the header and a Bag tab in the mobile
+ * dock: two controls for one thing. The dock owns the cart on mobile (it is the
+ * thumb-reachable one), so the header trigger is hidden there and only there.
+ * Desktop, where no dock exists, is untouched. */
+@media (max-width: 860px) {
+  .site-header .cart-trigger,
+  .site-header [data-cart-trigger],
+  .site-header a[href$="/cart"],
+  .site-header button[aria-label*="bag" i] {
+    display: none !important;
+  }
+}

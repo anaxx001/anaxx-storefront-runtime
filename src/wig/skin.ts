@@ -1,0 +1,466 @@
+/**
+ * Serves the approved ANAXX LUXURY SKINCARE GROWTH master template, file for file.
+ *
+ * Sibling of src/wig/serve.ts (growth) and src/wig/starter.ts (starter): same
+ * contract, same rules, different template. Read serve.ts first; this module
+ * only adds what this template needs and never replaces the shared rewrites.
+ *
+ *   1. the tree is public/skin-growth/, copied verbatim from the template's own
+ *      `npm run build` output (sha256 of every file recorded in the port test),
+ *   2. it is a compiled React app whose entire per-store seam is one minified
+ *      config object (`const J={slug:…,name:…,palette:{…}}`) plus one Supabase
+ *      config literal (`{url:"https://YOUR-PROJECT.supabase.co",anonKey:…}`).
+ *      Both are rewritten in memory on the way out, key by key, from the store's
+ *      own row (see applySkinBundle). Nothing on disk changes,
+ *   3. its copy is compiled into the bundle too, so the sample marketing lines
+ *      are swapped by src/wig/skin-copy.ts, and its palette is derived by
+ *      src/wig/skin-palette.ts,
+ *   4. it fetches its own catalogue from `${url}/rest/v1/…`, so `url` is pointed
+ *      at this runtime's bridge (…/__db) and ?preview=1 works for drafts under
+ *      the service credential, exactly as the wig layer does.
+ *
+ * Paths: a store lives at /s/<slug>, so this template mounts at /tpl-skin/<slug>
+ * (its own namespace; growth keeps /tpl/, starter keeps /tpl-starter/).
+ */
+
+import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { storeGate } from '../lib/gate';
+import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
+import type { Product, Store } from '../lib/types';
+import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+import { skinCopyReplacements } from './skin-copy';
+import { skinPalette } from './skin-palette';
+
+/** Directory inside dist/ holding the copied template build. */
+export const SKIN_TREE = 'skin-growth';
+
+/** The mount namespace. Distinct from /tpl/ (growth) and /tpl-starter/ (starter). */
+const MOUNT_RE = /^\/tpl-skin\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
+
+/** The token the template presents to itself as its data credential. */
+const BRIDGE_KEY = 'anaxx-runtime-bridge';
+
+/**
+ * Bag storage key per store.
+ *
+ * The template does not take the key from config: it compiles
+ * `` `${config.slug}_cart_v1` `` into the bundle, so the store's own slug is the
+ * key. This mirrors exactly what the served bundle computes, which is what the
+ * per-store cart test asserts.
+ */
+export function skinCartKey(slug: string): string {
+  return `${slug}_cart_v1`;
+}
+
+export function skinPublicPathFor(slug: string): string {
+  return `/s/${slug}`;
+}
+
+export function skinMountFor(slug: string): string {
+  return `/tpl-skin/${slug}`;
+}
+
+/**
+ * The one recognition rule: the store opts in through its own theme JSON (its
+ * own marker, disjoint from the wig markers) AND it is on the growth tier.
+ */
+export function isSkinGrowthTenant(store: Store): boolean {
+  if (!isSkinGrowth(store.theme)) return false;
+  const { tier } = resolveTier({ slug: store.slug, dbTier: store.tier });
+  return tier === 'growth';
+}
+
+/* ------------------------------------------------------------ substitutions */
+
+/**
+ * THE basename substitution.
+ *
+ * The template mounts <BrowserRouter> with no basename, so on /s/<slug> its
+ * route table would match nothing. In the compiled bundle that prop is
+ * `basename:t` passed to react-router's Router, whose own default is the single
+ * literal `basename:t="/"`. That default is replaced with the store's public
+ * path, in memory. Exactly one occurrence exists (the port test holds it there).
+ */
+export function applySkinBasename(text: string, basename: string): string {
+  return text.replace('basename:t="/"', `basename:t=${JSON.stringify(basename)}`);
+}
+
+function js(v: string | null | undefined): string {
+  return JSON.stringify(v == null ? '' : v);
+}
+
+/** Digits only, international format: the shape the template's wa.me links need. */
+function digits(raw: string | null | undefined): string {
+  return (raw || '').replace(/[^\d]/g, '');
+}
+
+function prettyNumber(raw: string): string {
+  const d = digits(raw);
+  if (!d) return '';
+  return `+${d}`;
+}
+
+/** Replace `key:"old"` (exact, one occurrence) with `key:"new"`, if present. */
+function setConfigString(text: string, key: string, value: string): string {
+  const re = new RegExp(`(\\b${key}:)("(?:[^"\\\\]|\\\\.)*")`);
+  if (!re.test(text)) return text;
+  return text.replace(re, `$1${js(value)}`);
+}
+
+/** Replace `key:"#HEX"` palette tokens, one key at a time, in place. */
+function setPaletteTokens(text: string, palette: Record<string, string>): string {
+  let out = text;
+  for (const [key, hex] of Object.entries(palette)) {
+    const re = new RegExp(`(\\b${key}:)"#[0-9A-Fa-f]{3,8}"`);
+    if (re.test(out)) out = out.replace(re, `$1${js(hex)}`);
+  }
+  return out;
+}
+
+/**
+ * The whole per-store bundle rewrite, in one place and in this order:
+ *
+ *   1. copy  - the sample marketing literals (they carry the sample brand name,
+ *              so they must go first; see src/wig/skin-copy.ts),
+ *   2. brand - whatever literal still carries the sample name (alt text, labels),
+ *   3. config- slug, name, WhatsApp, email, currency, address, hours, seo,
+ *   4. palette - the seventeen colour tokens, derived from the store's theme,
+ *   5. data  - the Supabase url/key literals become this runtime's bridge,
+ *   6. route - the router basename,
+ *   7. guard - the template refuses WhatsApp checkout when the number equals the
+ *              sample's; a real store keeps its own number there, so the
+ *              comparison is made against empty instead. Otherwise every store
+ *              would keep a dead "order on WhatsApp" path.
+ *
+ * Every replacement is a string swap on the response body; the file on disk and
+ * its sha256 stay identical.
+ */
+export function applySkinBundle(text: string, store: Store, bridgeUrl: string): string {
+  const name = (store.name || '').trim();
+  const number = digits(store.whatsapp_number);
+  const currency = (store.currency || 'NGN').trim() || 'NGN';
+  const palette = skinPalette(store.theme);
+  const copy = parsePalette(store.theme);
+  const supplied = (k: string): string => {
+    const v = copy[`copy_${k}`] ?? copy[k];
+    return typeof v === 'string' ? v.trim() : '';
+  };
+
+  let out = text;
+
+  // 1. sample copy literals
+  for (const { sample, value } of skinCopyReplacements(store.theme)) {
+    if (out.includes(sample)) out = out.split(sample).join(value);
+  }
+
+  // 2. sample brand name, in whatever literal is left (alt text, labels, seo)
+  if (name) {
+    const safe = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    out = out.split('AUREUM SKIN').join(safe);
+    const wordmark = supplied('wordmark') || name;
+    const wordmarkSafe = wordmark.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    out = out.split('AUREUM').join(wordmarkSafe);
+    // The hero's floating card is labelled with the sample's ritual name; a
+    // real store either supplies its own label or gets its own name in it.
+    const ritual = supplied('floatingLabel') || `The ${wordmark} Ritual`;
+    out = out.split('The Aureum Ritual').join(ritual.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
+  }
+
+  // 3. identity
+  out = setConfigString(out, 'slug', store.slug);
+  if (name) out = setConfigString(out, 'name', name);
+  const wordmark = supplied('wordmark') || name;
+  if (wordmark) out = setConfigString(out, 'wordmark', wordmark);
+  out = setConfigString(out, 'wordmarkAccent', supplied('wordmarkAccent'));
+  if (number) {
+    out = setConfigString(out, 'whatsappNumber', number);
+    out = setConfigString(out, 'whatsappDisplay', prettyNumber(number));
+  }
+  const note = supplied('whatsappNote');
+  if (note) out = setConfigString(out, 'whatsappNote', note);
+  out = setConfigString(out, 'currency', currency);
+  out = setConfigString(out, 'currencySymbol', currency === 'NGN' ? '\u20a6' : `$${''}`);
+  out = setConfigString(out, 'locale', currency === 'NGN' ? 'en-NG' : 'en');
+  const email = supplied('email');
+  // The sample address/email/hours are another business's details. A store that
+  // supplies none of them ships an empty value, never the sample's.
+  out = setConfigString(out, 'email', email);
+  out = setConfigString(out, 'recipientEmail', email);
+  const address = supplied('address');
+  out = setConfigString(out, 'address', address);
+  const hours = supplied('hours');
+  out = setConfigString(out, 'hours', hours);
+  // Its canonical links point at the store's own public page.
+  const siteUrl = supplied('siteUrl') || `${new URL(bridgeUrl).origin}${skinPublicPathFor(store.slug)}`;
+  out = setConfigString(out, 'siteUrl', siteUrl);
+  const seoTitle = supplied('seoTitle');
+  if (seoTitle) out = setConfigString(out, 'defaultTitle', seoTitle);
+  const seoDescription = supplied('seoDescription');
+  if (seoDescription) out = setConfigString(out, 'defaultDescription', seoDescription);
+  // The bag key needs no rewrite: the bundle builds it from `slug` (above), so
+  // two skincare stores never share a bag.
+
+  // 4. palette
+  out = setPaletteTokens(out, palette);
+
+  // 5. the data bridge
+  out = out.replace('"https://YOUR-PROJECT.supabase.co"', js(bridgeUrl));
+  out = out.replace('"YOUR_PUBLISHABLE_KEY"', js(BRIDGE_KEY));
+
+  // 6. route table
+  out = applySkinBasename(out, skinPublicPathFor(store.slug));
+
+  // 7. the WhatsApp guard the sample number was hardcoded into
+  out = out.split('"2348000000000"').join('""');
+
+  return out;
+}
+
+/* ------------------------------------------------------------------- assets */
+
+const TEXT_EXT = new Set(['.html', '.js', '.css', '.json', '.webmanifest']);
+
+function extOf(pathname: string): string {
+  const dot = pathname.lastIndexOf('.');
+  return dot === -1 ? '' : pathname.slice(dot).toLowerCase();
+}
+
+function isBundle(rest: string): boolean {
+  return /^assets\/index-[A-Za-z0-9_-]+\.js$/.test(rest);
+}
+
+function notFound(why: string): Response {
+  return new Response(why, {
+    status: 404,
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+function json(body: unknown, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...extra,
+    },
+  });
+}
+
+/** public/skin-layer/ holds this template's one additive stylesheet. */
+const SKIN_LAYER: Record<string, string> = {
+  '__layer/skin.css': 'skin.css',
+};
+
+async function readSkinAsset(
+  env: WigEnv,
+  rest: string,
+  store: Store,
+  origin: string,
+  assetMount: string,
+  bridgeUrl: string
+): Promise<Response | null> {
+  if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
+
+  const upstream = new Request(new URL(`/${SKIN_TREE}/${rest}`, origin).toString(), { method: 'GET' });
+  const res = await env.ASSETS.fetch(upstream);
+  if (!res.ok) return null;
+
+  const headers = new Headers(res.headers);
+  headers.delete('content-length');
+  headers.delete('etag');
+  headers.set('cache-control', 'public, max-age=300');
+
+  if (!TEXT_EXT.has(extOf(rest))) return new Response(res.body, { status: 200, headers });
+
+  let text = rewriteTreeRefs(await res.text(), assetMount);
+  text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  if (isBundle(rest)) text = applySkinBundle(text, store, bridgeUrl);
+  return new Response(text, { status: 200, headers });
+}
+
+/* --------------------------------------------------------------------- data */
+
+export function skinStoreRowFor(store: Store) {
+  return {
+    id: store.id,
+    name: store.name,
+    slug: store.slug,
+    tagline: store.tagline ?? null,
+    whatsapp_number: store.whatsapp_number ?? null,
+    currency: store.currency ?? null,
+  };
+}
+
+export function skinProductRows(products: Product[], mount: string, assetMount: string): unknown[] {
+  const rows = products.map((p) => ({
+    ...p,
+    image_url: repoint(p.image_url, mount, assetMount),
+    images: Array.isArray((p as unknown as { images?: string[] }).images)
+      ? ((p as unknown as { images: string[] }).images).map((u) => repoint(u, mount, assetMount))
+      : (p as unknown as { images?: string[] }).images,
+  }));
+  return rows as unknown[];
+}
+
+function repoint(value: string | null | undefined, mount: string, assetMount: string): string | null {
+  if (typeof value !== 'string') return value ?? null;
+  if (mount === assetMount) return value;
+  return value === mount || value.startsWith(`${mount}/`)
+    ? assetMount + value.slice(mount.length)
+    : value;
+}
+
+/* ------------------------------------------------------------------- routes */
+
+export async function skinGrowthRoute(
+  request: Request,
+  url: URL,
+  env: WigEnv
+): Promise<Response | null> {
+  const match = MOUNT_RE.exec(url.pathname);
+  if (!match) return null;
+
+  const slug = match[1] as string;
+  const rawRest = match[2] as string;
+  const pathPreview = rawRest.startsWith('p/');
+  const rest = pathPreview ? rawRest.slice(2) : rawRest;
+  const mount = skinMountFor(slug);
+  const preview =
+    pathPreview || rest.startsWith('__db/preview/') || url.searchParams.get('preview') === '1';
+
+  const svc = typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
+  const auth = preview && svc ? { key: svc } : undefined;
+
+  const lookup = async (): Promise<Store | null> => {
+    let store = await fetchStoreBySlug(slug, auth);
+    if (store && !store.tier && svc) {
+      const tier = await fetchStoreTier(slug, { key: svc });
+      if (tier) store = { ...store, tier };
+    }
+    return store;
+  };
+
+  const layerFile = SKIN_LAYER[rest];
+  if (layerFile) {
+    const upstream = new Request(new URL(`/skin-layer/${layerFile}`, url.origin).toString(), {
+      method: 'GET',
+    });
+    const res = await env.ASSETS.fetch(upstream);
+    if (!res.ok) return notFound('The skin layer is not in this build.');
+    return new Response(await res.text(), {
+      status: 200,
+      headers: {
+        'content-type': 'text/css; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-anaxx-layer': 'skin-growth',
+      },
+    });
+  }
+
+  const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products)$/.exec(rest);
+  const isBridge = bridgeMatch !== null;
+
+  if (!isBridge) {
+    /* A template file. Identity is baked into the bundle, so the store resolves
+       first: an unpublished store's script must never be served. */
+    const store = await lookup();
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isSkinGrowthTenant(store)) return notFound('Store is not on the skincare growth template.');
+    const assetMount = preview ? `${mount}/p` : mount;
+    const bridgeUrl = `${url.origin}${mount}/__db${preview ? '/preview' : ''}`;
+    const asset = await readSkinAsset(env, rest, store, url.origin, assetMount, bridgeUrl);
+    return asset ?? notFound('No such template file.');
+  }
+
+  const store = await lookup();
+  if (!store) return notFound('No such store.');
+  if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+  if (!isSkinGrowthTenant(store)) return notFound('Store is not on the skincare growth template.');
+
+  if (bridgeMatch![1] === 'stores') {
+    const wanted = url.searchParams.get('slug');
+    if (wanted && wanted.startsWith('eq.') && wanted.slice(3) !== store.slug) {
+      return notFound('This bridge serves one store.');
+    }
+    return json([skinStoreRowFor(store)], {
+      'x-anaxx-bridge': 'stores',
+      'x-anaxx-store': store.slug,
+    });
+  }
+
+  const assetMount = preview ? `${mount}/p` : mount;
+  const products = skinProductRows(await fetchStoreProducts(store.id, auth), mount, assetMount);
+  return json(products, { 'x-anaxx-bridge': 'products', 'x-anaxx-store': store.slug });
+}
+
+/** The store's page: the template's own index.html, repointed at its mount. */
+export async function skinGrowthPageResponse(
+  env: WigEnv,
+  store: Store,
+  origin: string,
+  preview = false
+): Promise<Response> {
+  const mount = skinMountFor(store.slug);
+  const assetMount = preview ? `${mount}/p` : mount;
+  const res = await env.ASSETS.fetch(
+    new Request(new URL(`/${SKIN_TREE}/index.html`, origin).toString(), { method: 'GET' })
+  );
+  if (!res.ok) {
+    return new Response('The skincare growth template is not in this build.', {
+      status: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+
+  let html = rewriteTreeRefs(await res.text(), assetMount);
+  html = html.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  html = storeTitle(html, store.name || 'Store');
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  html = html.replace(
+    /(<meta\s+(?:property|name)\s*=\s*"og:site_name"[^>]*?content\s*=\s*")[^"]*(")/i,
+    `$1${esc(store.name || '')}$2`
+  );
+  const tagline = (store.tagline || '').trim();
+  if (tagline) {
+    html = html.replace(
+      /(<meta\s+name\s*=\s*"description"[^>]*?content\s*=\s*")[^"]*(")/i,
+      `$1${esc(tagline)}$2`
+    );
+    html = html.replace(
+      /(<meta\s+property\s*=\s*"og:description"[^>]*?content\s*=\s*")[^"]*(")/i,
+      `$1${esc(tagline)}$2`
+    );
+  }
+  // The store's accent drives the browser chrome too, when it has one.
+  const palette = skinPalette(store.theme);
+  const chrome = palette.champagne || palette.accent;
+  if (chrome) {
+    html = html.replace(
+      /(<meta\s+name\s*=\s*"theme-color"[^>]*?content\s*=\s*")[^"]*(")/i,
+      `$1${chrome}$2`
+    );
+  }
+
+  return new Response(injectSkinLayer(html, assetMount), {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-anaxx-render': 'skin-growth-template',
+      'x-anaxx-layer': 'skin-growth',
+      'x-anaxx-store': store.slug,
+    },
+  });
+}
+
+/**
+ * The template's one additive stylesheet, appended after its own: the mobile
+ * cart control belongs in the dock alone, so the header trigger is hidden where
+ * the dock shows. Nothing else is styled; the design stays the approved one.
+ */
+export function injectSkinLayer(html: string, mount: string): string {
+  const link = `<link rel="stylesheet" href="${mount}/__layer/skin.css" />`;
+  return html.replace(/<\/head>/i, `    ${link}\n  </head>`);
+}

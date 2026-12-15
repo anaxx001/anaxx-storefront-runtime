@@ -236,6 +236,25 @@ if (existsSync(wigStarterLayer)) {
   );
 }
 
+/* public/skin-growth/ is the approved skincare template's own build output,
+ * copied verbatim and served file for file by src/wig/skin.ts. */
+const skinTree = path.join(root, 'public', 'skin-growth');
+if (existsSync(skinTree)) {
+  await cp(skinTree, path.join(dist, 'skin-growth'), { recursive: true });
+  const skinFiles = await countFiles(path.join(dist, 'skin-growth'));
+  console.log(`skin-growth: ${skinFiles} template files copied verbatim`);
+} else {
+  console.warn('skin-growth: public/skin-growth missing, skincare stores fall back to the renderer');
+}
+
+/* The skincare template's one additive stylesheet (its mobile cart dedupe),
+ * served from /tpl-skin/<slug>/__layer/ by src/wig/skin.ts. */
+const skinLayer = path.join(root, 'public', 'skin-layer');
+if (existsSync(skinLayer)) {
+  await cp(skinLayer, path.join(dist, 'skin-layer'), { recursive: true });
+  console.log(`skin-layer: ${await countFiles(path.join(dist, 'skin-layer'))} files copied`);
+}
+
 // Pages needs a file at the project root. The worker answers every real
 // request first; this is only a courtesy if the worker is ever bypassed.
 await writeFile(

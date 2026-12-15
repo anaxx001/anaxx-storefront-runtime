@@ -83,6 +83,21 @@ export function isWigStarter(themeRaw: unknown): boolean {
   return false;
 }
 
+/**
+ * The skincare growth template's own marker, and the only thing that opts a
+ * store into it. Disjoint from the wig marks and from the starter mark, so no
+ * two templates can claim the same store. The marker alone is not enough: the
+ * serve rule also requires growth tier (isSkinGrowthTenant, src/wig/skin.ts).
+ */
+export function isSkinGrowth(themeRaw: unknown): boolean {
+  const p = parsePalette(themeRaw);
+  for (const key of ['template', 'vertical', 'design'] as const) {
+    const v = (p[key] || '').trim().toLowerCase();
+    if (v === 'skin-growth' || v === 'skingrowth') return true;
+  }
+  return false;
+}
+
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export function isHex(v: unknown): v is string {

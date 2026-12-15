@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sample sitemap reference — replace with the vendor's domain at launch.
+Sitemap: https://aureum-skin.example.com/sitemap.xml
