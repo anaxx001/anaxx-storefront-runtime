@@ -422,7 +422,10 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
         })
       : null;
     if (generated) return generated;
-    const asset = await readStarterAsset(env, rest, store, url.origin, mount);
+    /* The file's own sub-resources (images, fonts) are repointed at the mount
+       the browser is actually using, /p/ included: the copied file on disk is
+       untouched and the rewritten text only ever exists in this response. */
+    const asset = await readStarterAsset(env, rest, store, url.origin, preview ? `${mount}/p` : mount);
     return asset ?? notFound('No such template file.');
   }
 
