@@ -249,9 +249,21 @@ describe('the port is file for file', () => {
     expect(text).toContain('Skincare for\nyour everyday routine');
     // The complete media wrapper is conditional; image-less categories retain
     // their label in a normal-flow text-only wrapper.
-    expect(text).toContain('e.image?l.jsxs("div",{className:"category-card__media"');
+    expect(text).toContain('e.image&&e.image.trim()?l.jsxs("div",{className:"category-card__media"');
     expect(text).toContain('category-card__label-wrap--text-only');
     expect(text).not.toContain('e.image?l.jsx("img"');
+
+    // The false branch must be a standalone label wrapper, not a media wrapper
+    // with its image hidden. This guards the exact regression seen in QA.
+    const conditionalAt = text.indexOf('e.image&&e.image.trim()?');
+    const textOnlyAt = text.indexOf('category-card__label-wrap--text-only', conditionalAt);
+    const fallbackStart = text.lastIndexOf(':', textOnlyAt);
+    const fallbackEnd = text.indexOf('},e.slug)', textOnlyAt);
+    expect(conditionalAt).toBeGreaterThanOrEqual(0);
+    expect(textOnlyAt).toBeGreaterThan(conditionalAt);
+    expect(fallbackStart).toBeGreaterThan(conditionalAt);
+    expect(fallbackEnd).toBeGreaterThan(fallbackStart);
+    expect(text.slice(fallbackStart, fallbackEnd)).not.toContain('category-card__media');
   });
 });
 
