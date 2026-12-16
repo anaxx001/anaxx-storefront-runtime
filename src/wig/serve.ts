@@ -262,6 +262,7 @@ async function readTreeAsset(
     text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
+  if (rest === 'app/pages.js' || rest === 'app/model.js') headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
 
@@ -346,7 +347,7 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
         'content-type': 'text/css; charset=utf-8',
         // One minute: an admin colour change has to reach the storefront, but a
         // storefront that is being scrolled must not re-request it.
-        'cache-control': 'public, max-age=60',
+        'cache-control': 'no-store',
         'x-anaxx-layer': 'wig-palette',
         'x-anaxx-store': store.slug,
       },
