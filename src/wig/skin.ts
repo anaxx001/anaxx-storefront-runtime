@@ -23,7 +23,7 @@
  * (its own namespace; growth keeps /tpl/, starter keeps /tpl-starter/).
  */
 
-import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import type { Product, Store } from '../lib/types';
@@ -137,7 +137,17 @@ function setPaletteTokens(text: string, palette: Record<string, string>): string
  * Every replacement is a string swap on the response body; the file on disk and
  * its sha256 stay identical.
  */
-export function applySkinBundle(text: string, store: Store, bridgeUrl: string): string {
+export interface SkinFacts {
+  products: number;
+  categories: Array<{ name: string; slug: string }>;
+}
+
+export function applySkinBundle(
+  text: string,
+  store: Store,
+  bridgeUrl: string,
+  facts?: SkinFacts
+): string {
   const name = (store.name || '').trim();
   const number = digits(store.whatsapp_number);
   const currency = (store.currency || 'NGN').trim() || 'NGN';
@@ -218,10 +228,76 @@ export function applySkinBundle(text: string, store: Store, bridgeUrl: string): 
   // 7. the WhatsApp guard the sample number was hardcoded into
   out = out.split('"2348000000000"').join('""');
 
+  // 8. the sample brand's own trade figures and curated edits
+  if (facts) out = applySkinFacts(out, facts);
+
   return out;
 }
 
 /* ------------------------------------------------------------------- assets */
+
+const SAMPLE_STATS =
+  'stats:[{value:"16",label:"Curated essentials"},{value:"8",label:"Skincare categories"},{value:"Everyday",label:"Ritual-focused care"}]';
+
+function escapeJs(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+export function slugifyCategory(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function applySkinFacts(text: string, facts: SkinFacts): string {
+  let out = text;
+
+  const products = Math.max(0, facts.products | 0);
+  const categories = facts.categories.filter((c) => c && c.name);
+  const rebuilt =
+    `stats:[{value:"${products}",label:"Curated essentials"},` +
+    `{value:"${categories.length}",label:"Skincare categories"},` +
+    '{value:"Everyday",label:"Ritual-focused care"}]';
+  if (out.includes(SAMPLE_STATS)) out = out.split(SAMPLE_STATS).join(rebuilt);
+
+  const tilesRe = /\$n=\[\{slug:"cleansers"[\s\S]*?\}\];/;
+  if (tilesRe.test(out)) {
+    const tiles = categories.map(
+      (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:""}`
+    );
+    out = out.replace(tilesRe, `$n=[${tiles.join(',')}];`);
+  }
+
+  const collRe = /as=\[\{slug:"morning-ritual"[\s\S]*?\}\],Aa=/;
+  if (collRe.test(out)) out = out.replace(collRe, 'as=[],Aa=');
+
+  return out;
+}
+
+export async function skinFactsFor(
+  store: Store,
+  opts: { key?: string } = {}
+): Promise<SkinFacts> {
+  try {
+    const [products, rows] = await Promise.all([
+      fetchStoreProducts(store.id, { limit: 500, ...opts }),
+      fetchStoreCategories(store.id, { limit: 100, ...opts }),
+    ]);
+    const named = rows
+      .map((c) => ({ name: String(c.name || '').trim() }))
+      .filter((c) => c.name)
+      .map((c) => ({ name: c.name, slug: slugifyCategory(c.name) }));
+    const categories = named.length
+      ? named
+      : [...new Set(products.map((p) => (p.category || '').trim()).filter(Boolean))].map(
+          (name) => ({ name, slug: slugifyCategory(name) })
+        );
+    return { products: products.length, categories };
+  } catch {
+    return { products: 0, categories: [] };
+  }
+}
 
 const TEXT_EXT = new Set(['.html', '.js', '.css', '.json', '.webmanifest']);
 
@@ -299,7 +375,12 @@ async function readSkinAsset(
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
   if (extOf(rest) === '.css') text = repairSkinCss(text, store.theme);
-  if (isBundle(rest)) text = applySkinBundle(text, store, bridgeUrl);
+  if (isBundle(rest)) {
+    const svc = typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
+    const previewRead = bridgeUrl.includes('/__db/preview');
+    const facts = await skinFactsFor(store, previewRead && svc ? { key: svc } : {});
+    text = applySkinBundle(text, store, bridgeUrl, facts);
+  }
   return new Response(text, { status: 200, headers });
 }
 
