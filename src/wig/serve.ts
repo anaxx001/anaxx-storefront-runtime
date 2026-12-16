@@ -54,7 +54,15 @@ export function rewriteTreeRefs(text: string, mount: string): string {
   // ones ("../assets/runtime.js" in app/pages.js and its siblings) which
   // resolve correctly under the mount on their own; matching those would
   // produce "../tpl/<slug>/assets/..." and a doubled path.
-  return text.replace(TREE_REF, `$1${mount}/$2/`);
+  // The copied trees also address their own photographs as "/p/images/x.jpg",
+  // a prefix that is not one of the five mounted directories, so the images
+  // 404 under the mount. Repointed here with the rest, still in memory.
+  return text
+    .replace(/(^|[^.\w])\/p\/images\//g, `$1${mount}images/`)
+    // The same photographs are also written as a bare relative path, which
+    // the browser resolves under the mount and 404s.
+    .replace(/(["'])(p\/images\/)/g, (_m: string, q: string) => `${q}${mount}images/`)
+    .replace(TREE_REF, `$1${mount}/$2/`);
 }
 
 /**
