@@ -596,7 +596,19 @@ function clean(value: unknown): string | null {
  */
 export function starterCopyFor(store: Store): StarterCopyValues {
   const values = starterCopyDefaults();
-  const theme = (store.theme ?? {}) as Record<string, unknown>;
+  /* `stores.theme` is a TEXT column: the admin writes JSON text, so the row can
+     arrive as a string. It used to be read as an object only, which silently
+     dropped every override a store saved and left the template's own wording in
+     place. Parse it here, and keep a plain preset name harmless. */
+  const rawTheme = store.theme as unknown;
+  let theme: Record<string, unknown> = {};
+  if (rawTheme && typeof rawTheme === 'object') theme = rawTheme as Record<string, unknown>;
+  else if (typeof rawTheme === 'string' && rawTheme.trim().startsWith('{')) {
+    try { theme = JSON.parse(rawTheme) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  if (theme.starterCopy && typeof theme.starterCopy === 'string') {
+    try { theme.starterCopy = JSON.parse(theme.starterCopy as string); } catch { /* leave as-is */ }
+  }
   const overrides = (theme.starterCopy && typeof theme.starterCopy === 'object'
     ? theme.starterCopy
     : {}) as Record<string, unknown>;

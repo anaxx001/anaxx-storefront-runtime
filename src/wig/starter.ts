@@ -36,6 +36,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import type { Product, Store } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, starterCopyFor } from './starter-copy';
+import { applyHeroImage } from './hero-image';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
 
@@ -285,6 +286,7 @@ async function readStarterAsset(
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
+    text = applyHeroImage(text, 'wig-starter', store.theme);
   }
   return new Response(text, { status: 200, headers });
 }

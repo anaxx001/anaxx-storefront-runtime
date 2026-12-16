@@ -29,6 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import type { Product, Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
+import { applyHeroImage } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
@@ -148,6 +149,9 @@ export function applySkinBundle(text: string, store: Store, bridgeUrl: string): 
   };
 
   let out = text;
+
+  // 0. the store's own hero image, when it set one
+  out = applyHeroImage(out, 'skin-growth', store.theme);
 
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {

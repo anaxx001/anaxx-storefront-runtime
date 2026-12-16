@@ -22,7 +22,7 @@ import { isSkinStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
-import { skinCopyReplacements } from './skin-copy';
+import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor } from './skin-copy';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 
 /** Directory inside dist/ holding the copied template build. */
@@ -215,6 +215,12 @@ export function applySkinStarterBundle(
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
     if (out.includes(sample)) out = out.split(sample).join(value);
+  }
+  /* This template's own wording, where it differs from the growth build's. */
+  const own = suppliedCopyFor(store.theme);
+  for (const [key, sample] of Object.entries(SKIN_STARTER_SAMPLES)) {
+    const value = own[key];
+    if (value && out.includes(sample)) out = out.split(sample).join(value);
   }
 
   // 2. the sample brand name, wherever a literal still carries it

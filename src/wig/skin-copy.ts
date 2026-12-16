@@ -148,6 +148,10 @@ export function suppliedCopy(themeRaw: unknown): Record<string, string> {
  * A store that supplies nothing still gets the neutral fallback where one
  * exists, so no store ever ships another store's delivery claim.
  */
+export function suppliedCopyFor(themeRaw: unknown): Record<string, string> {
+  return suppliedCopy(themeRaw);
+}
+
 export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string; value: string }> {
   const own = suppliedCopy(themeRaw);
   const out: Array<{ sample: string; value: string }> = [];
@@ -159,3 +163,15 @@ export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string;
   }
   return out;
 }
+
+/**
+ * The skincare STARTER master is a different build of the same brand, so a
+ * handful of its literals differ by a word or two from the growth build's. A
+ * literal that does not match byte for byte is never replaced, which is why the
+ * starter's hero paragraph ignored the store's own text. These are the starter's
+ * exact sample lines, keyed by the same copy key.
+ */
+export const SKIN_STARTER_SAMPLES: Record<string, string> = {
+  heroSubtext:
+    'A considered edit of everyday skincare essentials, chosen for the way you actually live.',
+};
