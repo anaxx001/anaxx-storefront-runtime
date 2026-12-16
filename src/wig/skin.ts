@@ -250,6 +250,52 @@ export function slugifyCategory(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+
+const SAMPLE_CAT_DESC =
+  'Eight considered categories, each curated to help you build a routine that feels personal and effortless.';
+
+const CONCERNS_EMPTY =
+  'Aa=[' +
+  [
+    'dryness|Dryness',
+    'uneven-tone|Uneven-looking tone',
+    'dullness|Dullness',
+    'excess-oil|Excess oil',
+    'blemish-prone|Blemish-prone skin',
+    'dehydrated-skin|Dehydrated skin',
+  ]
+    .map((row) => {
+      const [slug, name] = row.split('|');
+      return `{slug:"${slug}",name:"${name}",description:""}`;
+    })
+    .join(',') +
+  ']';
+
+function replaceArrayAfter(text: string, marker: string, literal: string): string {
+  const i = text.indexOf(marker);
+  if (i === -1) return text;
+  let j = i + marker.length;
+  let depth = 1;
+  let quote: string | null = null;
+  for (; j < text.length; j++) {
+    const ch = text[j];
+    if (quote) {
+      if (ch === '\\') j++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+    else if (ch === '[') depth++;
+    else if (ch === ']') {
+      depth--;
+      if (depth === 0) {
+        return text.slice(0, i) + literal + text.slice(j + 1);
+      }
+    }
+  }
+  return text;
+}
+
 export function applySkinFacts(text: string, facts: SkinFacts): string {
   let out = text;
 
@@ -261,16 +307,19 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
     '{value:"Everyday",label:"Ritual-focused care"}]';
   if (out.includes(SAMPLE_STATS)) out = out.split(SAMPLE_STATS).join(rebuilt);
 
-  const tilesRe = /\$n=\[\{slug:"cleansers"[\s\S]*?\}\];/;
-  if (tilesRe.test(out)) {
-    const tiles = categories.map(
-      (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:""}`
-    );
-    out = out.replace(tilesRe, `$n=[${tiles.join(',')}];`);
-  }
+  const tiles = categories.map(
+    (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:""}`
+  );
+  out = replaceArrayAfter(out, '$n=[{slug:"cleansers"', `$n=[${tiles.join(',')}]`);
 
-  const collRe = /as=\[\{slug:"morning-ritual"[\s\S]*?\}\],Aa=/;
-  if (collRe.test(out)) out = out.replace(collRe, 'as=[],Aa=');
+  out = replaceArrayAfter(out, 'as=[{slug:"morning-ritual"', 'as=[]');
+
+  const n = categories.length;
+  out = out.split(SAMPLE_CAT_DESC).join(
+    `${n} considered ${n === 1 ? 'category' : 'categories'}, each curated to help you build a routine that feels personal and effortless.`
+  );
+
+  out = replaceArrayAfter(out, 'Aa=[{slug:"dryness"', CONCERNS_EMPTY);
 
   return out;
 }
