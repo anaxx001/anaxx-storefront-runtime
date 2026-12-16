@@ -175,6 +175,11 @@ export function applySkinBundle(
     const wordmark = supplied('wordmark') || name;
     const wordmarkSafe = wordmark.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     out = out.split('AUREUM').join(wordmarkSafe);
+    // The growth build also contains a Néria-specific signature and quote
+    // attribution outside the config object. Replace those literals per store.
+    out = out.split('The Néria Skin philosophy').join(`The ${wordmarkSafe} philosophy`);
+    out = out.split('Néria').join(wordmarkSafe);
+    out = out.split('Premium contemporary skincare').join('Skincare collection');
     // The hero's floating card is labelled with the sample's ritual name; a
     // real store either supplies its own label or gets its own name in it.
     const ritual = supplied('floatingLabel') || `The ${wordmark} Ritual`;
@@ -230,6 +235,15 @@ export function applySkinBundle(
 
   // 8. the sample brand's own trade figures and curated edits
   if (facts) out = applySkinFacts(out, facts);
+
+  // The compiled category renderer always creates an <img>, even when the
+  // tenant category has no image. Make the element conditional at render time;
+  // a CSS hide rule still leaves an empty image node in the accessibility tree.
+  const categoryImage =
+    'l.jsx("img",{src:e.image,alt:e.name,className:"category-card__img",loading:"lazy",sizes:"(max-width: 680px) 50vw, (max-width: 1180px) 33vw, 16vw"})';
+  if (out.includes(categoryImage)) {
+    out = out.split(categoryImage).join(`e.image?${categoryImage}:null`);
+  }
 
   return out;
 }

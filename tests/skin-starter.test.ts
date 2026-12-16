@@ -90,5 +90,9 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(bundle).toContain('catalogueSource:"database"');
     expect(bundle).not.toContain('sample-');
     expect(bundle).not.toContain('Gentle Cream Cleanser');
+    expect(bundle).not.toContain('Radiant · Healthy · Confident');
+    expect(bundle).not.toContain('Premium Skincare for\nYour Natural Glow');
+    expect(bundle).toContain('Everyday skincare, thoughtfully chosen');
+    expect(bundle).toContain('Skincare for\nyour everyday routine');
   });
 });
