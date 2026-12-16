@@ -420,7 +420,9 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     // The accent beside the wordmark is a short descriptor; a long tagline
     // would break the header, so it is left empty rather than truncated.
     submark: tagline && tagline.length <= 28 ? tagline : '',
-    logo: safeUrl(store.logo_url) ?? fallback,
+    // A logo is optional brand content. Never substitute a decorative mark;
+    // the template conditionally renders the image only when this URL exists.
+    logo: safeUrl(store.logo_url) ?? '',
     tagline: tagline || description,
     description,
     theme: wigPalette(store.theme),
