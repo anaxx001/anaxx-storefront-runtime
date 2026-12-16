@@ -29,7 +29,7 @@
  * (shared with the growth module) plus the favicon, in memory only.
  */
 
-import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigStarter, parsePalette, resolveTier } from '../lib/theme';
 import type { Product, Store } from '../lib/types';
@@ -373,10 +373,6 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
 
   const lookup = async (): Promise<Store | null> => {
     let store = await fetchStoreBySlug(slug, auth);
-    if (store && !store.tier && svc) {
-      const tier = await fetchStoreTier(slug, { key: svc });
-      if (tier) store = { ...store, tier };
-    }
     return store;
   };
 
