@@ -237,9 +237,19 @@ describe('the port is file for file', () => {
       'hello@aureum',
       'Lagos, Nigeria',
       'The Aureum Ritual',
+      'Néria',
+      'Premium contemporary skincare',
+      'Radiant · Healthy · Confident',
+      'Premium Skincare for\nYour Natural Glow',
     ]) {
       expect(text.includes(needle), needle).toBe(false);
     }
+    expect(text).toContain('The Neria Skin philosophy');
+    expect(text).toContain('Everyday skincare, thoughtfully chosen');
+    expect(text).toContain('Skincare for\nyour everyday routine');
+    // The compiled renderer must omit the category image node when image is empty.
+    expect(text).toContain('e.image?l.jsx("img"');
+    expect(text).not.toContain('src:e.image,alt:e.name,className:"category-card__img"');
   });
 });
 
@@ -312,8 +322,11 @@ describe('copy is per store', () => {
     expect(out).toContain('Free delivery in Lagos this week');
     expect(out).toContain('Skin that feels like you');
     expect(out).toContain('The Neria Ritual');
-    // the eyebrow was not supplied, so the template's own line stays
-    expect(out).toContain('Radiant \u00b7 Healthy \u00b7 Confident');
+    // Uncustomized hero copy must use neutral defaults, never sample-brand copy.
+    expect(out).toContain('Everyday skincare, thoughtfully chosen');
+    expect(out).toContain('Skincare for\nyour everyday routine');
+    expect(out).not.toContain('Radiant \u00b7 Healthy \u00b7 Confident');
+    expect(out).not.toContain('Premium Skincare for\nYour Natural Glow');
   });
 
   it('reads the nested copy object the admin writes', () => {
