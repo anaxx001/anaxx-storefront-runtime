@@ -247,9 +247,11 @@ describe('the port is file for file', () => {
     expect(text).toContain('The Neria Skin philosophy');
     expect(text).toContain('Everyday skincare, thoughtfully chosen');
     expect(text).toContain('Skincare for\nyour everyday routine');
-    // The compiled renderer must omit the category image node when image is empty.
-    expect(text).toContain('e.image?l.jsx("img"');
-    expect(text).not.toContain('src:e.image,alt:e.name,className:"category-card__img"');
+    // The complete media wrapper is conditional; image-less categories retain
+    // their label in a normal-flow text-only wrapper.
+    expect(text).toContain('e.image?l.jsxs("div",{className:"category-card__media"');
+    expect(text).toContain('category-card__label-wrap--text-only');
+    expect(text).not.toContain('e.image?l.jsx("img"');
   });
 });
 
