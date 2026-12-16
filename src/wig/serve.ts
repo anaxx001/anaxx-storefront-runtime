@@ -28,7 +28,7 @@
  * a store's identity, and those are gated (see wigRoute).
  */
 
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
@@ -119,8 +119,8 @@ export function mountFor(slug: string): string {
  *
  *   - a preview-flagged request reads with the deployment's service credential
  *     (previewCredential in worker.ts: no secret, no preview, fails closed),
- *   - stores.tier is read with that same service credential, because the
- *     publishable key cannot see the column and isWigGrowthTenant needs it,
+ *   - the public store projection includes the tier marker; the publishable
+ *     key can read it only for live stores under the stores RLS policy,
  *   - no credential, no preview: publishable read, exactly as before.
  */
 async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise<Store | null> {
@@ -128,10 +128,6 @@ async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise
     typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
   const key = preview && svc ? svc : undefined;
   let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
-  if (store && !store.tier && svc) {
-    const tier = await fetchStoreTier(slug, { key: svc });
-    if (tier) store = { ...store, tier };
-  }
   return store;
 }
 
