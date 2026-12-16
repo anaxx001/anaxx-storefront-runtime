@@ -181,7 +181,8 @@ window.__STORE_CONFIG__ = {
   slug: ${jsStr(store.slug)},
   name: ${jsStr(store.name)},
   tagline: ${jsStr(store.tagline)},
-  logo: ${jsStr(`${mount}/favicon.svg`)},
+  // No uploaded brand logo means no logo image; never substitute the template favicon.
+  logo: ${jsStr(store.logo_url || '')},
   whatsapp: ${jsStr(number)},
   whatsappDisplay: ${jsStr(prettyNumber(number))},
   whatsappIntro: ${jsStr(`Hello ${store.name || 'there'}, I would like to order:`)},
