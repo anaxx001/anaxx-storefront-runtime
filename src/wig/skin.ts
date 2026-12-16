@@ -246,7 +246,7 @@ export function applySkinBundle(
   const textOnlyCategory =
     'l.jsx("div",{className:"category-card__label-wrap category-card__label-wrap--text-only",children:[l.jsx("h3",{className:"category-card__name",children:e.name}),l.jsxs("span",{className:"category-card__cta",children:["Shop now",l.jsx("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"1.5","aria-hidden":"true",children:l.jsx("path",{d:"M5 12h14M13 6l6 6-6 6"})})]})]})';
   if (out.includes(categoryMedia)) {
-    out = out.split(categoryMedia).join(`e.image?${categoryMedia}:${textOnlyCategory}`);
+    out = out.split(categoryMedia).join(`e.image&&e.image.trim()?${categoryMedia}:${textOnlyCategory}`);
   }
 
   return out;
