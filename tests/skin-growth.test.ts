@@ -350,6 +350,34 @@ describe('copy is per store', () => {
     expect(out).not.toContain('Premium Skincare for\nYour Natural Glow');
   });
 
+  it('applies the full growth brand story, CTA and newsletter copy', () => {
+    const theme = JSON.stringify({
+      template: 'skin-growth',
+      copy_storyParagraph1: 'Our story begins with careful choices.',
+      copy_storyParagraph2: 'Every product has a reason to be here.',
+      copy_heroPrimaryCta: 'Shop the edit',
+      copy_heroSecondaryCta: 'Find your routine',
+      copy_storyCta: 'Meet the brand',
+      copy_promoCta: 'Explore the offer',
+      copy_newsletterEyebrow: 'Notes from Naya',
+      copy_newsletterSuccessNote: 'Your email app is ready.',
+      copy_newsletterPrivacyNote: 'Your details stay private.',
+      longDescription: 'Naya Skin is a thoughtful skincare house.',
+    });
+    const source = readFileSync(path.join(DIST, 'skin-growth', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinBundle(source, { ...STORE, theme } as any, 'https://runtime.example');
+    expect(rendered).toContain('Our story begins with careful choices.');
+    expect(rendered).toContain('Every product has a reason to be here.');
+    expect(rendered).toContain('Shop the edit');
+    expect(rendered).toContain('Find your routine');
+    expect(rendered).toContain('Meet the brand');
+    expect(rendered).toContain('Explore the offer');
+    expect(rendered).toContain('Notes from Naya');
+    expect(rendered).toContain('Your email app is ready.');
+    expect(rendered).toContain('Your details stay private.');
+    expect(rendered).toContain('longDescription:"Naya Skin is a thoughtful skincare house."');
+  });
+
   it('reads the nested copy object the admin writes', () => {
     const theme = JSON.stringify({ template: 'skin-growth', copy: '{"heroEyebrow":"Glow, quietly"}' });
     expect(suppliedCopy(theme).heroEyebrow).toBe('Glow, quietly');
