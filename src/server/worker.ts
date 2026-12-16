@@ -21,7 +21,15 @@
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
 import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
-import { featuresForTier, tierFromMap } from '../lib/theme';
+import {
+  featuresForTier,
+  isSkinGrowth,
+  isSkinStarter,
+  isWigMaster,
+  isWigStarter,
+  resolveTier,
+  tierFromMap,
+} from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
 import {
@@ -29,6 +37,8 @@ import {
   wigStarterPageResponse,
   wigStarterRoute,
 } from '../wig/starter';
+import { isSkinGrowthTenant, skinGrowthPageResponse, skinGrowthRoute } from '../wig/skin';
+import { isSkinStarterTenant, skinStarterPageResponse, skinStarterRoute } from '../wig/skin-starter';
 import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
@@ -279,6 +289,48 @@ async function renderStore(
     return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 
+  /* 3c. the SKINCARE GROWTH master template, same file-for-file contract, its
+     own marker and growth tier only (src/wig/skin.ts). Its compiled router owns
+     every path under the store, so every request gets the template's shell and
+     its own router decides. It is checked after the wig rules, so no wig store
+     can reach it and a skincare store without the marker keeps the runtime. */
+  if (isSkinGrowthTenant(store)) {
+    return await skinGrowthPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
+  /* 3d. the SKINCARE STARTER template, same contract, its own marker and starter
+     tier only (src/wig/skin-starter.ts). Its compiled router owns every path
+     under the store, so every request gets the template's shell. Checked after
+     the growth rules, so no growth store can reach it. */
+  if (isSkinStarterTenant(store)) {
+    return await skinStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+  }
+
+  /* A recognized master marker with the wrong package tier must never fall
+     through to the generic renderer. That looked like a template reverting
+     after a design save, but was actually an invalid marker/tier combination. */
+  const requiredTemplateTier = isWigStarter(store.theme) || isSkinStarter(store.theme)
+    ? 'starter'
+    : isWigMaster(store.theme) || isSkinGrowth(store.theme)
+      ? 'growth'
+      : null;
+  const assignedTier = resolveTier({ slug: store.slug, dbTier: store.tier }).tier;
+  if (requiredTemplateTier && assignedTier !== requiredTemplateTier) {
+    return new Response(
+      `Store template configuration error: this template requires the ${requiredTemplateTier} package, but this store is assigned to ${assignedTier}.`,
+      {
+        status: 409,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-anaxx-template-error': 'tier-mismatch',
+          'x-anaxx-required-tier': requiredTemplateTier,
+          'x-anaxx-store': store.slug,
+        },
+      }
+    );
+  }
+
   /* 4. only now read the catalogue */
   const products = await fetchStoreProducts(store.id, key ? { key } : undefined);
   /* The store's own category list (migration_011). Optional: when the table is
@@ -494,6 +546,19 @@ export default {
        every other path, so nothing below changes. */
     const wigStarter = await wigStarterRoute(request, url, env);
     if (wigStarter) return wigStarter;
+
+    /* Skincare Growth master template. /tpl-skin/<slug>/... is its own
+       namespace: the mounted copy of the approved build, the in-memory
+       per-store rewrite of its bundle, and the runtime's catalogue bridge.
+       Returns null for every other path. */
+    const skin = await skinGrowthRoute(request, url, env);
+    if (skin) return skin;
+
+    /* Skincare Starter template. /tpl-skin-starter/<slug>/... is its own
+       namespace: the mounted copy of the approved build plus the in-memory
+       per-store rewrite. Returns null for every other path. */
+    const skinStarter = await skinStarterRoute(request, url, env);
+    if (skinStarter) return skinStarter;
 
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
        row. The template routes from location.pathname (React Router), so it
