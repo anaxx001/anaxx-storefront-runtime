@@ -76,7 +76,7 @@ function CategoryRow() {
             h(
               Link,
               { className: "c-tile", to: "/shop?category=" + c.id },
-              image(c.image),
+              c.image ? image(c.image) : box("c-tile__image-empty"),
               box(
                 "c-tile__body",
                 h("span", { className: "c-tile__name" }, c.name),
@@ -102,11 +102,11 @@ function Home() {
       { className: "hero is-loaded" },
       box(
         "hero__media",
-        image(hero.image, hero.alt, {
+        hero.image ? image(hero.image, hero.alt, {
           loading: "eager",
           fetchpriority: "high",
           style: { objectPosition: hero.position },
-        }),
+        }) : box("hero__image-empty"),
         box("hero__veil"),
       ),
       box(
@@ -455,7 +455,7 @@ function About() {
     "container",
     box(
       "story",
-      image(about.image, about.alt, { loading: "eager" }),
+      about.image ? image(about.image, about.alt, { loading: "eager" }) : box("story__image-empty"),
       box(
         "copy",
         h("p", { className: "eyebrow" }, "About " + store.name),
