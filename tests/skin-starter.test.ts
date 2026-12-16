@@ -73,7 +73,7 @@ afterEach(() => {
 });
 
 describe('skincare starter catalogue and checkout identity', () => {
-  it('applies every editable brand identity and SEO field', () => {
+  it('applies the actual starter template copy fields, brand identity and SEO', () => {
     const theme = JSON.stringify({
       template: 'skin-starter',
       wordmark: 'NAYA',
@@ -82,11 +82,36 @@ describe('skincare starter catalogue and checkout identity', () => {
       address: 'Port Harcourt',
       hours: 'Mon–Sat, 9–5',
       siteUrl: 'https://naya.example',
+      longDescription: 'Naya Skin is a thoughtful skincare house.',
       seoTitle: 'Naya Skin | Everyday care',
       seoDescription: 'Thoughtful skincare for everyday routines.',
+      copy_announcement: 'New arrivals are here.',
+      copy_heroEyebrow: 'Care, considered',
+      copy_heroHeadline: 'Skincare that feels like you',
+      copy_heroSubtext: 'A simple routine, selected with care.',
+      copy_heroPrimaryCta: 'Browse the collection',
+      copy_benefit1Title: 'Carefully selected',
+      copy_benefit1Text: 'Every item is chosen with intention.',
+      copy_featuredTitle: 'The daily edit',
+      copy_collectionTitle: 'Explore our range',
+      copy_bagEmptyText: 'Your bag is waiting for something lovely.',
+      copy_bagNote: 'We confirm delivery before you pay.',
+      copy_orderNote: 'Orders are confirmed personally on WhatsApp.',
     });
-    const bundle = 'name:"AUREUM SKIN",wordmark:"AUREUM",wordmarkAccent:"SKIN",email:"sample@example.com",recipientEmail:"sample@example.com",address:"Sample address",hours:"Sample hours",siteUrl:"https://aureum-skin.example.com",defaultTitle:"Aureum Skin",defaultDescription:"Sample description",Vm=[],Cd=';
-    const rendered = applySkinStarterBundle(bundle, { ...STORE, theme } as any, 'https://runtime.example');
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(source, { ...STORE, theme } as any, 'https://runtime.example');
+    expect(rendered).toContain('message:"New arrivals are here."');
+    expect(rendered).toContain('eyebrow:"Care, considered"');
+    expect(rendered).toContain('headline:`Skincare that feels like you`');
+    expect(rendered).toContain('subtext:"A simple routine, selected with care."');
+    expect(rendered).toContain('label:"Browse the collection"');
+    expect(rendered).toContain('title:"Carefully selected"');
+    expect(rendered).toContain('featuredTitle:"The daily edit"');
+    expect(rendered).toContain('title:"Explore our range"');
+    expect(rendered).toContain('emptyText:"Your bag is waiting for something lovely."');
+    expect(rendered).toContain('note:"We confirm delivery before you pay."');
+    expect(rendered).toContain('longDescription:"Naya Skin is a thoughtful skincare house."');
+    expect(rendered).toContain('orderNote:"Orders are confirmed personally on WhatsApp."');
     expect(rendered).toContain('wordmark:"NAYA"');
     expect(rendered).toContain('wordmarkAccent:"SKIN"');
     expect(rendered).toContain('email:"hello@naya.example"');
@@ -96,7 +121,6 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).toContain('defaultTitle:"Naya Skin | Everyday care"');
     expect(rendered).toContain('defaultDescription:"Thoughtful skincare for everyday routines."');
   });
-
   it('serves only the current store products and normalises its local WhatsApp number', async () => {
     const request = new Request(`https://runtime.example${MOUNT}/p/assets/${BUNDLE}`);
     const response = await skinStarterRoute(request, new URL(request.url), {
