@@ -88,6 +88,10 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(bundle).toContain(`${MOUNT}/p/images/client-serum.jpg`);
     expect(bundle).toContain('whatsappNumber:"2348031234567"');
     expect(bundle).toContain('catalogueSource:"database"');
+    expect(bundle).toContain('Skincare, thoughtfully chosen');
+    expect(bundle).toContain('Skincare for the Way You Live');
+    expect(bundle).not.toContain('Radiant · Healthy · Confident');
+    expect(bundle).not.toContain('Premium Skincare for');
     expect(bundle).not.toContain('sample-');
     expect(bundle).not.toContain('Gentle Cream Cleanser');
   });
