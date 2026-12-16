@@ -97,7 +97,7 @@ function stub(dbTier: string | null, overrides: Partial<Store> = {}) {
         new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
       if (url.includes('select=tier')) return json(key === SERVICE && dbTier ? [{ tier: dbTier }] : []);
       if (url.includes('/rest/v1/stores'))
-        return json([store(url.match(/slug=eq\.([^&]+)/)?.[1] ?? 'x', overrides)]);
+        return json([store(url.match(/slug=eq\.([^&]+)/)?.[1] ?? 'x', { tier: dbTier, ...overrides })]);
       if (url.includes('/rest/v1/store_products')) return json(products());
       return json([]);
     })
