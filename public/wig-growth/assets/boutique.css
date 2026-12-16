@@ -1005,3 +1005,19 @@ body:has(.collect-guide) .mobile-dock [href="/collections"] {
 @media (prefers-reduced-motion: reduce) {
   .loading__spinner { animation: none; border-top-color: color-mix(in srgb, var(--espresso) 45%, transparent); }
 }
+
+/* Empty photo areas use the template's own quiet surfaces, never a fake product mark. */
+.hero__image-empty,
+.c-tile__image-empty,
+.story__image-empty {
+  display:block;
+  background:
+    radial-gradient(ellipse at 68% 28%, rgba(193,154,107,.24), transparent 44%),
+    linear-gradient(145deg, #eee4d7 0%, #d8c8b5 48%, #f5eee5 100%);
+}
+.hero__image-empty{position:absolute;inset:0}
+.c-tile__image-empty{position:absolute;inset:0}
+.story__image-empty{width:100%;min-height:320px;aspect-ratio:4/5}
+.p-card__media--empty{background:linear-gradient(145deg,#eee5d9,#d9c9b7 52%,#f5eee5)}
+.pdp__main--empty{min-height:320px;aspect-ratio:4/5;background:linear-gradient(145deg,#eee5d9,#d9c9b7 52%,#f5eee5)}
+@media(max-width:699px){.story__image-empty{min-height:240px}}
