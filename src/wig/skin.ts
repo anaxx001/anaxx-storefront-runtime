@@ -171,6 +171,8 @@ export function applySkinBundle(
   // 2. sample brand name, in whatever literal is left (alt text, labels, seo)
   if (name) {
     const safe = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    // The story signature is a template-brand literal too; use this tenant's name.
+    out = out.split('Néria').join(safe);
     out = out.split('AUREUM SKIN').join(safe);
     const wordmark = supplied('wordmark') || name;
     const wordmarkSafe = wordmark.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
