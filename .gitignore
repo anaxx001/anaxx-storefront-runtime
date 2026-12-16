@@ -20,3 +20,4 @@ proof-price-units.mjs
 
 .pw/
 _audit/
+public/__fixture-*.html

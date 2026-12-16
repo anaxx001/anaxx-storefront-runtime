@@ -98,9 +98,11 @@ export function documentShell(o: DocumentOptions): string {
   // so this hook and its font set only ever appear in a document that asked for
   // them. The typefaces are vendored in public/fonts; the @font-face rules are
   // inlined here so an opt-in store pays no extra round trip before first paint.
-  const wig = t?.wigMaster === true;
+  const wig = t?.wigMaster === true && o.tier === 'growth';
   const wigAttr = wig ? ' data-wig="master"' : '';
   const wigFonts = wig ? `<style data-wig-fonts>${WIG_FONTS_CSS}</style>` : '';
+  const wigStylesheet = wig ? '<link rel="stylesheet" href="/assets/wig-master.css">' : '';
+  const wigTokens = wig && t ? `<style data-wig-theme>:root{--espresso:${esc(t.ink)};--espresso-soft:${esc(t.inkSoft)};--champagne:${esc(t.accent)};--champagne-deep:${esc(t.accentDeep)};--rose:${esc(t.accent)};--beige:${esc(t.surface)};--ivory:${esc(t.bg)};--white:${esc(t.surface)};--paper:${esc(t.bg)};--wash:${esc(t.heroBg)};--ink:${esc(t.ink)};--ink-muted:${esc(t.inkSoft)};--line:${esc(t.line)};--line-strong:${esc(t.lineStrong)};--radius:${esc(t.radius)};--font-display:${esc(t.displayFont)};--font-body:${esc(t.bodyFont)}}</style>` : '';
   return `<!doctype html>
 <html lang="en"${style}${tierAttr}${wigAttr}>
 <head>
@@ -122,7 +124,14 @@ ${og}
 <meta name="twitter:description" content="${esc(o.seo.description)}">
 <link rel="preconnect" href="https://rartqeehwlaonuwibrzf.supabase.co" crossorigin>
 ${wigFonts}
-<style>${CRITICAL_CSS}</style>
+${/* The master ships a complete stylesheet of its own, exactly like the
+     approved template does. The shared critical CSS is written for the default
+     storefront and its element-level rules (#app p, #app h2, …) outrank the
+     master's class-level ones, so on a wig document it silently resized the
+     hero eyebrow, card category and marquee text. Wig documents get the master
+     sheet only. */ ''}${wig ? '' : `<style>${CRITICAL_CSS}</style>`}
+${wigStylesheet}
+${wigTokens}
 <script defer src="${CLIENT_SCRIPT}"></script>
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>

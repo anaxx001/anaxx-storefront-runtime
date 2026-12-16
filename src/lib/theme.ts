@@ -345,6 +345,10 @@ export function pickOn(bg: string, candidates: string[]): string {
 export function familyFor(palette: Record<string, string>): ThemeFamily {
   if (palette.preset === 'navy-amber' || 'navy' in palette) return 'anaxx';
   if ('forest' in palette) return 'neria';
+  // A wig master store names its palette the way the template does. Without this
+  // the preset alone fell through to neutral, which is the black-and-grey set and
+  // silently turned every wig store into a monochrome storefront.
+  if (palette.preset === 'espresso-champagne') return 'velora';
   if ('ink' in palette || 'cream' in palette || 'espresso' in palette) return 'velora';
   if ('base' in palette) return 'neutral';
   return 'neutral';
@@ -369,15 +373,17 @@ function familyBase(themeRaw: unknown): BaseTheme {
   const get = (k: string, fallback: string) => (isHex(palette[k]) ? palette[k] : fallback);
 
   if (family === 'velora') {
-    const ink = get('ink', '#291c1b');
-    const cream = get('cream', '#faf6f0');
-    const accent = get('accent', '#c5a16b');
+    // The wig master template speaks espresso / champagne / beige / ivory; the
+    // runtime speaks ink / accent / sand / cream. Same slots, two vocabularies.
+    const ink = get('ink', get('espresso', '#291c1b'));
+    const cream = get('cream', get('ivory', '#faf6f0'));
+    const accent = get('accent', get('champagne', '#c5a16b'));
     return {
       family,
       layout: 'fullbleed',
       palette,
       bg: cream,
-      surface: get('sand', '#e9dfd3'),
+      surface: get('sand', get('beige', '#e9dfd3')),
       ink,
       inkSoft: mix(ink, cream, 0.32),
       line: mix(ink, cream, 0.85),
@@ -631,12 +637,16 @@ export function resolveTier(opts: {
   slug: string;
   dbTier?: string | null;
   override?: Tier | null;
+  theme?: unknown;
 }): { tier: Tier; source: 'override' | 'database' | 'map' | 'default' } {
   if (opts.override === 'growth' || opts.override === 'starter') {
     return { tier: opts.override, source: 'override' };
   }
   const db = (opts.dbTier || '').toLowerCase();
   if (db === 'growth' || db === 'starter') return { tier: db, source: 'database' };
+  // The Wig Growth master marker is an explicit template selection made by
+  // the owner. It also supplies the tier when the anon role cannot read stores.tier.
+  if (isWigMaster(opts.theme)) return { tier: 'growth', source: 'map' };
   if (TIER_MAP[opts.slug]) return { tier: TIER_MAP[opts.slug], source: 'map' };
   return { tier: DEFAULT_TIER, source: 'default' };
 }

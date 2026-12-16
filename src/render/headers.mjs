@@ -17,6 +17,9 @@ export const headersFor = ({ clientFile, cssFile = null }) => `/assets/app.js
 /assets/app.css
   Cache-Control: public, max-age=0, must-revalidate
 
+/assets/wig-master.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 ${
   cssFile
     ? `/assets/${cssFile}
