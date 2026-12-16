@@ -65,10 +65,9 @@ export async function restGet<T>(path: string, init?: AuthOptions): Promise<Fetc
 /**
  * Look up one store by slug.
  *
- * Column list is explicit and public-only. `tier` is requested separately
- * because the anon role is not currently granted it (42501); when the grant
- * lands the runtime picks the column up with no code change, otherwise it
- * falls back to the public tier map.
+ * Column list is explicit and public-only. `tier` is included as a public
+ * plan marker; the stores RLS policy still limits publishable-key reads to
+ * live stores. Owner and operations columns are never requested.
  *
  * With the preview credential the same query returns unpublished rows and the
  * tier column, which is what makes a draft store previewable at all.
@@ -80,7 +79,6 @@ export async function fetchStoreBySlug(slug: string, init?: AuthOptions): Promis
 
   /*
    * Ladder, widest first. Two things can be missing and both are optional:
-   *   - `tier`      (anon role not granted it → 42501)
    *   - migration_010 columns (not applied yet → 42703)
    * PostgREST reports both as 400, so a failed attempt drops one tier and
    * retries rather than taking the store page down. A live store therefore
@@ -108,25 +106,6 @@ export async function fetchStoreBySlug(slug: string, init?: AuthOptions): Promis
   // Every shape failed: surface the narrowest attempt's error so the caller's
   // 500/404 path is honest rather than inventing a store.
   throw lastErr;
-}
-
-/**
- * Just the tier, read server-side. Public (publishable) reads cannot see
- * stores.tier, which is why a Growth client's runtime page was falling back to
- * the slug map and losing search, chips and sort. When the deployment holds a
- * service credential we read this one column with it and nothing else, so no
- * draft row, no private field and no wider grant is involved.
- */
-export async function fetchStoreTier(slug: string, init?: AuthOptions): Promise<string | null> {
-  try {
-    const { data } = await restGet<Array<{ tier: string | null }>>(
-      `stores?select=tier&slug=eq.${encodeURIComponent(slug)}&limit=1`,
-      init
-    );
-    return (data[0] && data[0].tier) || null;
-  } catch {
-    return null;
-  }
 }
 
 export interface ProductQueryOptions {
