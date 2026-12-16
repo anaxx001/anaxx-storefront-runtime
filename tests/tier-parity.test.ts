@@ -1,11 +1,11 @@
 
 /**
  * Tier parity through the real Worker, against a stubbed PostgREST that models
- * the live grant: the publishable key cannot read stores.tier, the service key can.
+ * the live grant: the publishable key can read stores.tier for live stores.
  *
  * Proves /s/<slug> serves the tier stored in the database (not the slug map),
- * that Growth gets search + chips + sort, that Starter gets none, and that a
- * deployment with no service secret falls back to the map instead of guessing.
+ * that Growth gets search + chips + sort, that Starter gets none, and that no
+ * public storefront read ever needs the service credential.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,13 +56,13 @@ function stub(dbTier: string | null) {
       const json = (body: unknown) =>
         new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
-      // the dedicated tier read
-      if (url.includes('select=tier')) {
-        return json(key === SERVICE && dbTier ? [{ tier: dbTier }] : []);
-      }
       if (url.includes('/rest/v1/stores')) {
-        // anon policy: row visible, tier column not granted
-        return json([makeStore(url.match(/slug=eq\.([^&]+)/)?.[1] ?? 'x')]);
+        const parsed = new URL(url);
+        const select = parsed.searchParams.get('select') ?? '';
+        const canReadTier = select.split(',').includes('tier');
+        const store = makeStore(parsed.searchParams.get('slug')?.replace(/^eq\./, '') ?? 'x');
+        store.tier = canReadTier ? dbTier : null;
+        return json([store]);
       }
       if (url.includes('/rest/v1/store_products')) return json([PRODUCT]);
       return json([]);
@@ -76,13 +76,16 @@ const noSecret = { ASSETS: { fetch: async () => new Response('a') } };
 const get = (p: string, e: any = withSecret) =>
   worker.fetch(new Request(`https://anaxx-storefront-preview.pages.dev${p}`), e);
 
-const tierQueries = () => seen.filter((s) => s.url.includes('select=tier'));
+const tierQueries = () => seen.filter((s) => {
+  if (!s.url.includes('/rest/v1/stores')) return false;
+  return (new URL(s.url).searchParams.get('select') ?? '').split(',').includes('tier');
+});
 
 beforeEach(() => vi.unstubAllGlobals());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('tier parity: database tier wins over the slug map', () => {
-  it('growth in the database -> growth features on a public page, tier read with the service key', async () => {
+  it('growth in the database -> growth features on a public page, tier read with the publishable key', async () => {
     stub('growth');
     // growth keeps its filters on the real /shop page now, not the landing
     const res = await get('/s/velora-hair-t1/shop');
@@ -94,7 +97,7 @@ describe('tier parity: database tier wins over the slug map', () => {
     expect(body).toContain('class="chips"');
     expect(body).toContain('id="sort"');
     expect(tierQueries().length).toBe(1);
-    expect(tierQueries()[0].key).toBe(SERVICE);
+    expect(tierQueries()[0].key).not.toBe(SERVICE);
     // neither slug is in TIER_MAP, so growth can only have come from the row
     expect(body).not.toContain(SERVICE);
   });
@@ -110,20 +113,21 @@ describe('tier parity: database tier wins over the slug map', () => {
     expect(body).not.toContain('id="sort"');
   });
 
-  it('no service secret on the deployment -> falls back to the slug map, never guesses', async () => {
+  it('public database tier reads do not depend on the service secret', async () => {
     stub('growth');
     const res = await get('/s/velora-hair-t3', noSecret);
-    expect(res.headers.get('x-anaxx-tier-source')).toBe('default');
-    expect(res.headers.get('x-anaxx-tier')).toBe('starter');
-    expect(tierQueries().length).toBe(0); // no credential, no query
+    expect(res.headers.get('x-anaxx-tier-source')).toBe('database');
+    expect(res.headers.get('x-anaxx-tier')).toBe('growth');
+    expect(tierQueries().length).toBe(1);
+    expect(tierQueries()[0].key).not.toBe(SERVICE);
   });
 
   it('no service secret: a slug in the public map still gets its mapped tier', async () => {
-    stub('starter');
+    stub(null);
     const res = await get('/s/neria-skin-growth', noSecret);
     expect(res.headers.get('x-anaxx-tier')).toBe('growth');
     expect(res.headers.get('x-anaxx-tier-source')).toBe('map');
-    expect(tierQueries().length).toBe(0);
+    expect(tierQueries().length).toBe(1);
   });
 
   it('a map-growth slug served as starter by the database is not upgraded by the map', async () => {
