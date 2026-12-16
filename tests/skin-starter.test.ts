@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { skinStarterMountFor, skinStarterRoute } from '../src/wig/skin-starter';
+import { applySkinStarterBundle, skinStarterMountFor, skinStarterRoute } from '../src/wig/skin-starter';
 import type { WigEnv } from '../src/wig/serve';
 
 const SLUG = 'client-skin';
@@ -73,6 +73,30 @@ afterEach(() => {
 });
 
 describe('skincare starter catalogue and checkout identity', () => {
+  it('applies every editable brand identity and SEO field', () => {
+    const theme = JSON.stringify({
+      template: 'skin-starter',
+      wordmark: 'NAYA',
+      wordmarkAccent: 'SKIN',
+      email: 'hello@naya.example',
+      address: 'Port Harcourt',
+      hours: 'Mon–Sat, 9–5',
+      siteUrl: 'https://naya.example',
+      seoTitle: 'Naya Skin | Everyday care',
+      seoDescription: 'Thoughtful skincare for everyday routines.',
+    });
+    const bundle = 'name:"AUREUM SKIN",wordmark:"AUREUM",wordmarkAccent:"SKIN",email:"sample@example.com",recipientEmail:"sample@example.com",address:"Sample address",hours:"Sample hours",siteUrl:"https://aureum-skin.example.com",defaultTitle:"Aureum Skin",defaultDescription:"Sample description",Vm=[],Cd=';
+    const rendered = applySkinStarterBundle(bundle, { ...STORE, theme } as any, 'https://runtime.example');
+    expect(rendered).toContain('wordmark:"NAYA"');
+    expect(rendered).toContain('wordmarkAccent:"SKIN"');
+    expect(rendered).toContain('email:"hello@naya.example"');
+    expect(rendered).toContain('address:"Port Harcourt"');
+    expect(rendered).toContain('hours:"Mon–Sat, 9–5"');
+    expect(rendered).toContain('siteUrl:"https://naya.example"');
+    expect(rendered).toContain('defaultTitle:"Naya Skin | Everyday care"');
+    expect(rendered).toContain('defaultDescription:"Thoughtful skincare for everyday routines."');
+  });
+
   it('serves only the current store products and normalises its local WhatsApp number', async () => {
     const request = new Request(`https://runtime.example${MOUNT}/p/assets/${BUNDLE}`);
     const response = await skinStarterRoute(request, new URL(request.url), {
