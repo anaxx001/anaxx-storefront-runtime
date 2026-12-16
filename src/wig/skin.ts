@@ -503,6 +503,7 @@ export function injectSkinLayer(html: string, mount: string): string {
 export function logoCss(logoUrl: string | null | undefined): string {
   const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
   if (!/^https?:\/\//i.test(raw)) return '';
+  if (/favicon|strand\.svg/i.test(raw)) return '';
   const safe = raw.replace(/["\\)]/g, '');
   return `\n/* uploaded store logo: circular, never a box, never stretched */\n` +
     `.brand::before,.header-brand::before{content:"";display:block;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}\n` +

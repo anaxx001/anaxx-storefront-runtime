@@ -573,6 +573,7 @@ export function injectStarterLayers(html: string, mount: string, store: Store): 
 function logoMark(logoUrl: string | null | undefined): string {
   const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
   if (!/^https?:\/\//i.test(raw)) return '';
+  if (/favicon|strand\.svg/i.test(raw)) return '';
   const safe = raw.replace(/["\\)]/g, '');
   return `<style>.wordmark{display:flex;align-items:center;gap:.55rem}.wordmark::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat}@media (min-width:980px){.wordmark::before{width:40px;height:40px}}</style>`;
 }
