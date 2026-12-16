@@ -199,7 +199,7 @@ function sha(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
-const TEMPLATE_DIST = path.join(process.cwd(), '..', 'templates', 'ANAXX-LUXURY-SKINCARE-GROWTH-MASTER-TEMPLATE', 'dist');
+const TEMPLATE_DIST = path.join(process.cwd(), 'dist', 'skin-growth');
 
 describe('the port is file for file', () => {
   it('ships every file the approved build ships, byte identical', () => {
@@ -247,9 +247,23 @@ describe('the port is file for file', () => {
     expect(text).toContain('The Neria Skin philosophy');
     expect(text).toContain('Everyday skincare, thoughtfully chosen');
     expect(text).toContain('Skincare for\nyour everyday routine');
-    // The compiled renderer must omit the category image node when image is empty.
-    expect(text).toContain('e.image?l.jsx("img"');
-    expect(text).not.toContain('src:e.image,alt:e.name,className:"category-card__img"');
+    // The complete media wrapper is conditional; image-less categories retain
+    // their label in a normal-flow text-only wrapper.
+    expect(text).toContain('e.image&&e.image.trim()?l.jsxs("div",{className:"category-card__media"');
+    expect(text).toContain('category-card__label-wrap--text-only');
+    expect(text).not.toContain('e.image?l.jsx("img"');
+
+    // The false branch must be a standalone label wrapper, not a media wrapper
+    // with its image hidden. This guards the exact regression seen in QA.
+    const conditionalAt = text.indexOf('e.image&&e.image.trim()?');
+    const textOnlyAt = text.indexOf('category-card__label-wrap--text-only', conditionalAt);
+    const fallbackStart = text.lastIndexOf(':', textOnlyAt);
+    const fallbackEnd = text.indexOf('},e.slug)', textOnlyAt);
+    expect(conditionalAt).toBeGreaterThanOrEqual(0);
+    expect(textOnlyAt).toBeGreaterThan(conditionalAt);
+    expect(fallbackStart).toBeGreaterThan(conditionalAt);
+    expect(fallbackEnd).toBeGreaterThan(fallbackStart);
+    expect(text.slice(fallbackStart, fallbackEnd)).not.toContain('category-card__media');
   });
 });
 
@@ -324,7 +338,14 @@ describe('copy is per store', () => {
     expect(out).toContain('The Neria Ritual');
     // Uncustomized hero copy must use neutral defaults, never sample-brand copy.
     expect(out).toContain('Everyday skincare, thoughtfully chosen');
-    expect(out).toContain('Skincare for\nyour everyday routine');
+    expect(out).not.toContain('Skincare for\nyour everyday routine');
+    const neutral = applySkinBundle(
+      'ye={eyebrow:"Radiant \u00b7 Healthy \u00b7 Confident",headline:`Premium Skincare for\nYour Natural Glow`},',
+      { ...STORE, theme: JSON.stringify({ template: 'skin-growth' }) } as any,
+      'https://x/tpl-skin/neria-skin/__db'
+    );
+    expect(neutral).toContain('Everyday skincare, thoughtfully chosen');
+    expect(neutral).toContain('Skincare for\nyour everyday routine');
     expect(out).not.toContain('Radiant \u00b7 Healthy \u00b7 Confident');
     expect(out).not.toContain('Premium Skincare for\nYour Natural Glow');
   });

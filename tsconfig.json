@@ -15,5 +15,6 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.mjs"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["tests/**/*.ts", "scripts/**/*.mjs"]
 }

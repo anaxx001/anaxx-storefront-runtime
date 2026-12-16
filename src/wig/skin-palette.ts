@@ -87,9 +87,9 @@ export function skinAnchors(themeRaw: unknown): SkinAnchors {
     return last;
   };
   return {
-    forest: pick(p.forest, built && built.ink, TEMPLATE_PALETTE.forest),
-    ivory: pick(p.ivory || p.cream, built && built.bg, TEMPLATE_PALETTE.ivory),
-    champagne: pick(p.champagne, built && built.accent, TEMPLATE_PALETTE.champagne),
+    forest: pick(p.forest, built?.ink, TEMPLATE_PALETTE.forest),
+    ivory: pick(p.ivory || p.cream, built?.bg, TEMPLATE_PALETTE.ivory),
+    champagne: pick(p.champagne, built?.accent, TEMPLATE_PALETTE.champagne),
   };
 }
 
