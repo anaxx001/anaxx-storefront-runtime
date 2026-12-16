@@ -19,7 +19,7 @@
  */
 
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
@@ -139,24 +139,13 @@ function storeCacheSet(slug: string, store: Store | null): void {
  */
 async function getStore(
   slug: string,
-  key?: string,
-  tierKey?: string
+  key?: string
 ): Promise<{ store: Store | null; cached: boolean }> {
   if (!key) {
     const cached = storeCacheGet(slug);
     if (cached.hit) return { store: cached.store, cached: true };
   }
   let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
-  /**
-   * stores.tier is not readable with the publishable key, so a Growth store
-   * used to land on the slug map and lose its Growth features. Read that one
-   * column with the service credential when the deployment has one (never
-   * exposed to the client, never widening the row we already serve).
-   */
-  if (store && !store.tier && tierKey) {
-    const tier = await fetchStoreTier(slug, { key: tierKey });
-    if (tier) store = { ...store, tier };
-  }
   if (!key) storeCacheSet(slug, store);
   return { store, cached: false };
 }
@@ -243,14 +232,13 @@ async function renderStore(
   res: Resolution,
   url: URL,
   partial: boolean,
-  key?: string,
-  tierKey?: string
+  key?: string
 ): Promise<Response> {
   const slug = res.slug as string;
   const started = now();
 
   /* 1. resolve the tenant (slug) */
-  const { store, cached } = await getStore(slug, key, tierKey);
+  const { store, cached } = await getStore(slug, key);
 
   if (!store) {
     if (partial) return htmlNoStore('', 404);
@@ -545,13 +533,7 @@ export default {
       if (res.slug) {
         // The credential decision is made here, once, from the resolved request.
         const key = previewCredential(res.preview, env);
-        // Tier/price-unit reads use the service credential when present, even
-        // on a public page: stores.tier is invisible to the publishable key.
-        const tierKey =
-          typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
-            ? env.SUPABASE_SERVICE_KEY.trim()
-            : undefined;
-        return await renderStore(request, env, res, url, partial, key, tierKey);
+        return await renderStore(request, env, res, url, partial, key);
       }
 
       // No tenant: the index, or anything else is a 404.
