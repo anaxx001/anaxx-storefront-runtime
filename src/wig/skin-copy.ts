@@ -41,11 +41,13 @@ export const SKIN_COPY: SkinCopyEntry[] = [
   {
     key: 'heroEyebrow',
     sample: 'Radiant · Healthy · Confident',
+    fallback: 'Skincare, thoughtfully chosen',
     label: 'Hero eyebrow',
   },
   {
     key: 'heroHeadline',
     sample: 'Premium Skincare for\nYour Natural Glow',
+    fallback: 'Skincare for the Way You Live',
     label: 'Hero headline',
   },
   {
@@ -94,6 +96,12 @@ export const SKIN_COPY: SkinCopyEntry[] = [
     key: 'storyHeading',
     sample: 'A More Thoughtful Approach to Skincare.',
     label: 'Brand story heading',
+  },
+  {
+    key: 'storySignature',
+    sample: 'Premium contemporary skincare',
+    fallback: 'A thoughtful approach to skincare',
+    label: 'Brand story signature',
   },
   {
     key: 'newsletterHeading',
