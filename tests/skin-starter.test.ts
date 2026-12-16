@@ -82,6 +82,7 @@ describe('skincare starter catalogue and checkout identity', () => {
 
     expect(response?.status).toBe(200);
     if (!response) throw new Error('The skincare starter route did not handle its own asset path.');
+    expect(response.headers.get('cache-control')).toBe('no-store');
     const bundle = await response.text();
     expect(bundle).toContain('"id":"client-product-1"');
     expect(bundle).toContain('"name":"Client Serum"');
