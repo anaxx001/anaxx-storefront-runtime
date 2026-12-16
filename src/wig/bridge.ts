@@ -339,10 +339,36 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     });
   }
 
+// The store's own wording, from theme.copy or flat theme.copy_* keys.
+function storeCopy(themeRaw: unknown): Record<string, string> {
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch (e) { theme = {}; }
+  }
+  const out: Record<string, string> = {};
+  const flat = (k: string): string => {
+    const v = theme['copy_' + k];
+    return typeof v === 'string' ? v.trim() : '';
+  };
+  const nestedRaw = theme.copy;
+  let nested: Record<string, unknown> = {};
+  if (nestedRaw && typeof nestedRaw === 'object') nested = nestedRaw as Record<string, unknown>;
+  else if (typeof nestedRaw === 'string' && nestedRaw.trim().startsWith('{')) {
+    try { nested = JSON.parse(nestedRaw) as Record<string, unknown>; } catch (e) { nested = {}; }
+  }
+  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine'];
+  for (const key of keys) {
+    const v = flat(key) || (typeof nested[key] === 'string' ? String(nested[key]).trim() : '');
+    if (v) out[key] = v;
+  }
+  return out;
+}
   /* ---- editorial blocks the store owns no columns for ---- */
+  const own = storeCopy(store.theme);
   const heroImage = firstRealImage(products);
-  const heroLines = tagline ? splitLines(tagline) : [name];
-  const description = tagline || `${name} · order on WhatsApp.`;
+  const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
+  const description = own.heroSub || tagline || `${name} · order on WhatsApp.`;
   const contact =
     String(store.pickup_note ?? '').trim() ||
     `Message ${name} on WhatsApp and we will help you choose the piece, length and fit.`;
@@ -350,8 +376,13 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     String(store.pickup_line ?? '').trim() ||
     String(store.pickup_note ?? '').trim() ||
     'Confirm dispatch time and delivery fees on WhatsApp before you pay. Delivery is not included in the subtotal.';
-  const aboutParagraphs = [tagline || `${name} is on WhatsApp for orders and questions.`];
-  if (contact) aboutParagraphs.push(contact);
+  const aboutBody = own.aboutBody
+    ? own.aboutBody.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean)
+    : [];
+  const aboutParagraphs = aboutBody.length
+    ? aboutBody
+    : [tagline || `${name} is on WhatsApp for orders and questions.`];
+  if (!aboutBody.length && contact) aboutParagraphs.push(contact);
 
   const promoCategory = catalogueCategories[1];
   const promoImage = promoCategory ? categoryImage(promoCategory.name) : null;
@@ -401,7 +432,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     contact,
     // One true line keeps the announcement bar the reference shows. There is no
     // announcement column upstream, so it states how this store takes orders.
-    announcements: [whatsapp ? `Order on WhatsApp · ${name}` : name],
+    announcements: [own.announce || (whatsapp ? `Order on WhatsApp · ${name}` : name)],
     hero: {
       eyebrow: LABELS.eyebrowFallback,
       lines: heroLines,
@@ -428,7 +459,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
         }
       : {}),
     about: {
-      title: `About ${name}`.slice(0, 60),
+      title: (own.aboutTitle || `About ${name}`).slice(0, 60),
       image: heroImage ?? fallback,
       alt: heroImage ? `${name} piece` : `${name} mark`,
       paragraphs: aboutParagraphs,

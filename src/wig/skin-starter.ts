@@ -23,6 +23,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor } from './skin-copy';
+import { applyHeroImage } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 
 /** Directory inside dist/ holding the copied template build. */
@@ -211,6 +212,9 @@ export function applySkinStarterBundle(
   };
 
   let out = text;
+
+  // 0. the store's own hero image, when it set one
+  out = applyHeroImage(out, 'skin-starter', store.theme);
 
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
