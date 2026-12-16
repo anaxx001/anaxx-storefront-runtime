@@ -4,9 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches:
-      - main
-      - fix/skin-growth-empty-category-media
+    branches: [main]
 
 permissions:
   contents: read
