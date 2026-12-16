@@ -420,6 +420,14 @@ describe('the /tpl-skin mount', () => {
     }
   });
 
+  it('serves valid CSS for image-less category cards', async () => {
+    const res = await get(`${MOUNT}/__layer/skin.css`);
+    expect(res.status).toBe(200);
+    const css = await res.text();
+    expect(css).toContain('.category-card__img[src=""]');
+    expect(css).toContain('display: none');
+    expect(css).not.toMatch(/^\s*\/\//m);
+  });
   it('answers the two PostgREST reads its bundle makes, for this store only', async () => {
     const stores = await get(`${MOUNT}/__db/rest/v1/stores?slug=eq.${SLUG}`);
     expect(stores.status).toBe(200);
