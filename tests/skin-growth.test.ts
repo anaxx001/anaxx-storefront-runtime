@@ -417,6 +417,9 @@ describe('the /tpl-skin mount', () => {
       const res = await get(p);
       expect(res.status, `${p} -> ${res.status}`).toBe(200);
       expect(res.headers.get('content-type') ?? '', p).toContain(type);
+      if (p.includes('/assets/') || p.includes('/__layer/')) {
+        expect(res.headers.get('cache-control'), p).toBe('no-store');
+      }
     }
   });
 
