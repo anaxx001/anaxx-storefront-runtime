@@ -503,3 +503,13 @@ describe('the store page', () => {
     expect(res.headers.get('x-anaxx-render')).not.toBe('skin-growth-template');
   });
 });
+
+
+describe('skincare growth mobile chrome', () => {
+  it('uses clip rather than hidden so sticky and fixed chrome stay viewport-bound', async () => {
+    const res = await get(`${MOUNT}/__layer/skin.css`);
+    expect(res.status).toBe(200);
+    const css = await res.text();
+    expect(css).toContain('overflow-x: clip !important');
+  });
+});

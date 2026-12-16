@@ -73,3 +73,12 @@ img.logo,
   background: var(--ivory, #f8f6f0);
   color: var(--forest, #193d32);
 }
+
+
+/* Keep sticky chrome attached to the viewport on the skincare template.
+ * overflow-x:hidden computes overflow-y:auto and can capture sticky positioning;
+ * clip hides horizontal spill without creating a scrolling ancestor. */
+html,
+body {
+  overflow-x: clip !important;
+}
