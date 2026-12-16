@@ -235,6 +235,8 @@ export function applySkinStarterBundle(
     out = out.split('AUREUM SKIN').join(safe);
     const wordmark = supplied('wordmark') || name;
     out = out.split('AUREUM').join(wordmark.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
+    out = setConfigString(out, 'wordmark', wordmark);
+    out = setConfigString(out, 'wordmarkAccent', supplied('wordmarkAccent'));
     const ritual = supplied('floatingLabel') || `The ${wordmark} Ritual`;
     out = out.split('The Aureum Ritual').join(ritual.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
   }
@@ -254,6 +256,10 @@ export function applySkinStarterBundle(
   out = setConfigString(out, 'address', supplied('address'));
   out = setConfigString(out, 'hours', supplied('hours'));
   out = setConfigString(out, 'siteUrl', supplied('siteUrl') || `${origin}${skinStarterPublicPathFor(store.slug)}`);
+  const seoTitle = supplied('seoTitle');
+  if (seoTitle) out = setConfigString(out, 'defaultTitle', seoTitle);
+  const seoDescription = supplied('seoDescription');
+  if (seoDescription) out = setConfigString(out, 'defaultDescription', seoDescription);
   out = out.split('https://aureum-skin.example.com').join(`${origin}${skinStarterPublicPathFor(store.slug)}`);
 
   // 4. palette
