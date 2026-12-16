@@ -298,6 +298,7 @@ async function readStarterAsset(
     text = applyHeroImage(text, 'wig-starter', store.theme);
     text = applyNoInventedBadges(text);
   }
+  headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
 
