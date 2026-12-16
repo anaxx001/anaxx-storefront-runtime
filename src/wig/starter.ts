@@ -566,5 +566,13 @@ export function injectStarterLayers(html: string, mount: string, store: Store): 
     .filter(Boolean)
     .join('\n    ');
   const js = `<script defer src="${mount}/__layer/wishlist.js"></script>`;
-  return html.replace(/<\/head>/i, `    ${links}\n    ${js}\n  </head>`);
+  return html.replace(/<\/head>/i, `    ${links}\n    ${js}\n    ${logoMark(store.logo_url)}\n  </head>`);
+}
+
+
+function logoMark(logoUrl: string | null | undefined): string {
+  const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
+  if (!/^https?:\/\//i.test(raw)) return '';
+  const safe = raw.replace(/["\\)]/g, '');
+  return `<style>.wordmark{display:flex;align-items:center;gap:.55rem}.wordmark::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat}@media (min-width:980px){.wordmark::before{width:40px;height:40px}}</style>`;
 }
