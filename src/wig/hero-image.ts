@@ -18,6 +18,27 @@ export function heroImageFor(themeRaw: unknown): string {
   return /^(https?:\/\/|\/)/i.test(url) ? url : '';
 }
 
+const HERO_POSITIONS = new Set([
+  '50% 50%',
+  '50% 35%',
+  '50% 65%',
+  '50% 20%',
+  '50% 80%',
+  '35% 50%',
+  '65% 50%',
+]);
+
+/** The store's chosen crop focus; never accept arbitrary CSS from the database. */
+export function heroPositionFor(themeRaw: unknown): string {
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  const position = typeof theme.hero_image_position === 'string' ? theme.hero_image_position.trim() : '';
+  return HERO_POSITIONS.has(position) ? position : '50% 50%';
+}
+
 export function applyHeroImage(
   text: string,
   which: 'wig-starter' | 'skin-growth' | 'skin-starter',
