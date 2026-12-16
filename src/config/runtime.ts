@@ -10,10 +10,9 @@
  * The service-role credential (SUPABASE_SERVICE_KEY) is DIFFERENT: it is a
  * Cloudflare Pages *secret*, injected into the Worker at runtime via env. It
  * must never be written into this file, the build output, or any response.
- * It is read in exactly one place (src/server/worker.ts) and only when the
- * request resolved with ?preview=1, because public.stores has a single anon
- * read policy requiring status='live' and a draft row is therefore invisible
- * to the publishable key.
+ * It is read only by server-side preview/draft-access branches in the Worker
+ * and template routes. Public live-store reads use the publishable key; the
+ * stores RLS policy still hides draft rows from anonymous requests.
  * ─────────────────────────────────────────────────────────────────────────
  */
 
