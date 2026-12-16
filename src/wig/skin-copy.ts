@@ -118,6 +118,51 @@ export const SKIN_COPY: SkinCopyEntry[] = [
     sample: 'Orders are confirmed manually via WhatsApp during business hours.',
     label: 'WhatsApp note',
   },
+  {
+    key: 'storyParagraph1',
+    sample: 'AUREUM SKIN was created around a simple belief: skincare should feel considered, not complicated. We bring together a curated selection of essentials designed to fit naturally into your daily routine.',
+    label: 'Brand story paragraph 1',
+  },
+  {
+    key: 'storyParagraph2',
+    sample: 'Every product in our collection is chosen with care — for how it feels, how it fits, and how it supports the quiet confidence that comes from looking after yourself well.',
+    label: 'Brand story paragraph 2',
+  },
+  {
+    key: 'heroPrimaryCta',
+    sample: 'Explore the Collection',
+    label: 'Hero primary button',
+  },
+  {
+    key: 'heroSecondaryCta',
+    sample: 'Discover Your Routine',
+    label: 'Hero secondary button',
+  },
+  {
+    key: 'storyCta',
+    sample: 'Read Our Story',
+    label: 'Brand story button',
+  },
+  {
+    key: 'promoCta',
+    sample: 'Shop the Collection',
+    label: 'Promotion button',
+  },
+  {
+    key: 'newsletterEyebrow',
+    sample: 'Stay in Touch',
+    label: 'Newsletter eyebrow',
+  },
+  {
+    key: 'newsletterSuccessNote',
+    sample: 'Your email app will open to confirm your subscription request.',
+    label: 'Newsletter success note',
+  },
+  {
+    key: 'newsletterPrivacyNote',
+    sample: 'No spam, ever. Just thoughtful skincare notes.',
+    label: 'Newsletter privacy note',
+  },
 ];
 
 /** Values the store supplied itself, keyed by copy key. */
@@ -174,6 +219,28 @@ export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string;
  * exact sample lines, keyed by the same copy key.
  */
 export const SKIN_STARTER_SAMPLES: Record<string, string> = {
-  heroSubtext:
-    'A considered edit of everyday skincare essentials, chosen for the way you actually live.',
+  announcement: 'Complimentary delivery on orders over ₦50,000.',
+  heroEyebrow: 'Radiant · Healthy · Confident',
+  heroHeadline: 'Premium Skincare for\nYour Natural Glow',
+  heroSubtext: 'A considered edit of everyday skincare essentials, chosen for the way you actually live.',
+  heroPrimaryCta: 'Shop Now',
+  heroImageAlt: 'A woman with radiant skin and a soft towel wrap, gently touching her face',
+  benefit1Title: 'Thoughtfully Curated',
+  benefit1Text: 'A considered edit of everyday essentials.',
+  benefit2Title: 'Personal Order Support',
+  benefit2Text: 'Every order confirmed with you on WhatsApp.',
+  benefit3Title: 'Delivery Nationwide',
+  benefit3Text: 'Timelines agreed before your order is finalised.',
+  featuredEyebrow: 'The Essentials',
+  featuredTitle: 'A considered edit.',
+  featuredDesc: 'A small, deliberate selection for your daily ritual.',
+  collectionEyebrow: 'The Collection',
+  collectionTitle: 'Shop All Skincare',
+  collectionDesc: 'Essential products for every step of your ritual, from cleanse to protect.',
+  bagEyebrow: 'Your Selection',
+  bagTitle: 'Shopping Bag',
+  bagEmptyTitle: 'Your bag is empty',
+  bagEmptyText: 'Discover skincare essentials curated for your daily ritual.',
+  bagNote: 'Delivery is not included in this subtotal. Your final total, including delivery, is confirmed with you on WhatsApp after you send the order.',
+  bagCta: 'Order on WhatsApp',
 };
