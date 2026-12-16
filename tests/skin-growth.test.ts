@@ -312,8 +312,9 @@ describe('copy is per store', () => {
     expect(out).toContain('Free delivery in Lagos this week');
     expect(out).toContain('Skin that feels like you');
     expect(out).toContain('The Neria Ritual');
-    // the eyebrow was not supplied, so the template's own line stays
-    expect(out).toContain('Radiant \u00b7 Healthy \u00b7 Confident');
+    // unsupplied brand copy uses neutral defaults, not the sample brand's wording
+    expect(out).toContain('Skincare, thoughtfully chosen');
+    expect(out).toContain('Skincare for the Way You Live');
   });
 
   it('reads the nested copy object the admin writes', () => {
@@ -326,6 +327,10 @@ describe('copy is per store', () => {
     const text = await (await get(`${MOUNT}/assets/${BUNDLE}`)).text();
     expect(text).not.toContain('\u20a650,000');
     expect(text).toContain('Order support is available on WhatsApp during business hours.');
+    expect(text).toContain('Skincare, thoughtfully chosen');
+    expect(text).toContain('Skincare for the Way You Live');
+    expect(text).toContain('A thoughtful approach to skincare');
+    expect(text).not.toContain('Néria');
     // the sample's own contact details are gone rather than inherited
     expect(text).toContain('email:""');
     expect(text).toContain('address:""');
@@ -384,6 +389,15 @@ describe('the /tpl-skin mount', () => {
       expect(res.status, `${p} -> ${res.status}`).toBe(200);
       expect(res.headers.get('content-type') ?? '', p).toContain(type);
     }
+  });
+
+  it('serves valid CSS that hides category images with no configured source', async () => {
+    const res = await get(`${MOUNT}/__layer/skin.css`);
+    expect(res.status).toBe(200);
+    const css = await res.text();
+    expect(css).toContain('.category-card__img[src=""]');
+    expect(css).toContain('display: none');
+    expect(css).not.toMatch(/^\\s*\\/\\//m);
   });
 
   it('answers the two PostgREST reads its bundle makes, for this store only', async () => {
