@@ -225,7 +225,7 @@ export function applySkinStarterBundle(
   /* This template's own wording, where it differs from the growth build's. */
   const own = suppliedCopyFor(store.theme);
   for (const [key, sample] of Object.entries(SKIN_STARTER_SAMPLES)) {
-    const value = own[key];
+    const value = supplied(key) || own[key] || '';
     if (value && out.includes(sample)) out = out.split(sample).join(value);
   }
 
@@ -255,6 +255,8 @@ export function applySkinStarterBundle(
   out = setConfigString(out, 'recipientEmail', supplied('email'));
   out = setConfigString(out, 'address', supplied('address'));
   out = setConfigString(out, 'hours', supplied('hours'));
+  out = setConfigString(out, 'longDescription', supplied('longDescription'));
+  out = setConfigString(out, 'orderNote', supplied('orderNote'));
   out = setConfigString(out, 'siteUrl', supplied('siteUrl') || `${origin}${skinStarterPublicPathFor(store.slug)}`);
   const seoTitle = supplied('seoTitle');
   if (seoTitle) out = setConfigString(out, 'defaultTitle', seoTitle);
