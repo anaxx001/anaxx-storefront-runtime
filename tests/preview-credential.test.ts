@@ -180,6 +180,13 @@ describe('resolve -> gate -> products ordering', () => {
     expect(seen.every((s) => s.apiKey !== PREVIEW_SECRET)).toBe(true);
   });
 
+  it('a live store with no tier never falls back to the service credential', async () => {
+    stubData({ store: { ...STORE, status: 'live', slug: 'tierless-live', tier: null } });
+    const res = await get('/s/tierless-live');
+    expect(res.status).toBe(200);
+    expect(seen.every((s) => s.apiKey !== PREVIEW_SECRET)).toBe(true);
+  });
+
   it('an empty catalogue renders 200, not an error', async () => {
     stubData({ store: { ...STORE, status: 'live', slug: 'empty-one' }, products: 0 });
     const res = await get('/s/empty-one');
