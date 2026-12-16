@@ -107,6 +107,14 @@ export function isWigStarterTenant(store: Store): boolean {
  * (test/starter-tree.test.ts holds it to that), so the substitution either
  * lands or is provably absent.
  */
+// The starter's own bundle marks the first three products as new by array
+// position (isNew:t<3), so every store shows a NEW badge on products nobody
+// called new. The store's rows carry no such flag, so the badge is switched
+// off rather than invented. In memory: public/wig-starter stays byte identical.
+export function applyNoInventedBadges(text: string): string {
+  return text.replace('featured:t<8,isNew:t<3', 'featured:t<8,isNew:!1');
+}
+
 export function applyStarterBasename(text: string, basename: string): string {
   return text.replace('basename:t="/"', `basename:t=${JSON.stringify(basename)}`);
 }
@@ -288,6 +296,7 @@ async function readStarterAsset(
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
     text = applyHeroImage(text, 'wig-starter', store.theme);
+    text = applyNoInventedBadges(text);
   }
   return new Response(text, { status: 200, headers });
 }

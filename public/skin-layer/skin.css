@@ -52,3 +52,10 @@ img.logo,
     bottom: 0;
   }
 }
+
+// A category with no image configured rendered an img with an empty src, which
+// a browser draws as a broken element. The card carries its own tinted
+// background, so an image with no source is simply not shown.
+.category-card__img[src=""],
+.story-layout__img[src=""],
+.promo-banner__img[src=""] { display: none; }
