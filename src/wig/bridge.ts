@@ -30,7 +30,7 @@
  * comes from the store row, its products, or the neutral label table below.
  */
 import { parsePalette, presetFor, isHex } from '../lib/theme';
-import { heroImageFor } from './hero-image';
+import { heroImageFor, heroPositionFor } from './hero-image';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
@@ -247,7 +247,6 @@ function categoryNames(store: Store, products: Product[], rows: StoreCategory[])
 }
 
 export function buildWigBridge({ store, products, categories: rows, mount }: WigBridgeInput): WigBridgeOutput {
-  const fallback = placeholderImage(mount);
   const name = String(store.name || '').trim() || store.slug;
   const tagline = String(store.tagline ?? '').trim();
   const whatsapp = wigWhatsapp(store.whatsapp_number);
@@ -279,7 +278,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       name: label,
       // No photograph for this tile: the template's own strand mark, so the
       // circular tile still renders instead of the section collapsing.
-      image: categoryImage(label) ?? fallback,
+      image: categoryImage(label) ?? '',
       caption: count === 1 ? '1 piece' : `${count} pieces`,
     };
   });
@@ -332,7 +331,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       // template's chips row is simply empty, never a guessed collection.
       collections: [] as string[],
       description: String(p.description ?? '').trim(),
-      images: images.length ? images : [{ src: fallback, alt: productName }],
+      images,
       stock: stockFor(p.stock_status),
       // No variant groups exist upstream, so nothing is required at add-to-bag.
       specs: {} as Record<string, string>,
@@ -358,7 +357,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   else if (typeof nestedRaw === 'string' && nestedRaw.trim().startsWith('{')) {
     try { nested = JSON.parse(nestedRaw) as Record<string, unknown>; } catch (e) { nested = {}; }
   }
-  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine'];
+  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4'];
   for (const key of keys) {
     const v = flat(key) || (typeof nested[key] === 'string' ? String(nested[key]).trim() : '');
     if (v) out[key] = v;
@@ -372,7 +371,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
   const description = own.heroSub || tagline || `${name} · order on WhatsApp.`;
   const contact =
-    String(store.pickup_note ?? '').trim() ||
+    own.contactLine || String(store.pickup_note ?? '').trim() ||
     `Message ${name} on WhatsApp and we will help you choose the piece, length and fit.`;
   const delivery =
     String(store.pickup_line ?? '').trim() ||
@@ -416,10 +415,10 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
      */
     preview: !whatsapp,
     name,
-    wordmark: name,
+    wordmark: own.wordmark || name,
     // The accent beside the wordmark is a short descriptor; a long tagline
     // would break the header, so it is left empty rather than truncated.
-    submark: tagline && tagline.length <= 28 ? tagline : '',
+    submark: own.wordmarkAccent || (tagline && tagline.length <= 28 ? tagline : ''),
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
     logo: safeUrl(store.logo_url) ?? '',
@@ -438,18 +437,18 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     // announcement column upstream, so it states how this store takes orders.
     announcements: [own.announce || (whatsapp ? `Order on WhatsApp · ${name}` : name)],
     hero: {
-      eyebrow: LABELS.eyebrowFallback,
+      eyebrow: own.heroEyebrow || LABELS.eyebrowFallback,
       lines: heroLines,
       description,
       // Real catalogue photography when the store has any; otherwise the
       // template's own mark so the hero renders instead of collapsing.
-      image: ownHero ?? heroImage ?? fallback,
+      image: ownHero ?? heroImage ?? '',
       alt: heroImage ? `${name} piece` : `${name} mark`,
-      position: '50% top',
-      button: LABELS.heroButton,
+      position: heroPositionFor(store.theme),
+      button: own.heroButton || LABELS.heroButton,
     },
-    benefits: [...LABELS.benefits],
-    featuredTitle: LABELS.featuredTitle,
+    benefits: [own.benefit1, own.benefit2, own.benefit3, own.benefit4].map((v, i) => v || LABELS.benefits[i]),
+    featuredTitle: own.featuredTitle || LABELS.featuredTitle,
     ...(promoCategory && promoImage
       ? {
           promotion: {
@@ -464,7 +463,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       : {}),
     about: {
       title: (own.aboutTitle || `About ${name}`).slice(0, 60),
-      image: heroImage ?? fallback,
+      image: heroImage ?? '',
       alt: heroImage ? `${name} piece` : `${name} mark`,
       paragraphs: aboutParagraphs,
     },
@@ -474,7 +473,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     /* pages.js already prints `© <year> <store.name>` itself, so this stays a
        plain closing line; repeating the copyright here rendered as
        "© 2026 Velora Hair© 2026 Velora Hair". */
-    footer: '',
+    footer: own.footerBlurb || '',
   };
 
   return { store: storeJson, catalogue: { categories: catalogueCategories, products: catalogueProducts } };
