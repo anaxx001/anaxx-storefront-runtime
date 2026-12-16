@@ -199,7 +199,7 @@ function sha(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
-const TEMPLATE_DIST = path.join(process.cwd(), '..', 'templates', 'ANAXX-LUXURY-SKINCARE-GROWTH-MASTER-TEMPLATE', 'dist');
+const TEMPLATE_DIST = path.join(process.cwd(), 'dist', 'skin-growth');
 
 describe('the port is file for file', () => {
   it('ships every file the approved build ships, byte identical', () => {
@@ -338,7 +338,14 @@ describe('copy is per store', () => {
     expect(out).toContain('The Neria Ritual');
     // Uncustomized hero copy must use neutral defaults, never sample-brand copy.
     expect(out).toContain('Everyday skincare, thoughtfully chosen');
-    expect(out).toContain('Skincare for\nyour everyday routine');
+    expect(out).not.toContain('Skincare for\nyour everyday routine');
+    const neutral = applySkinBundle(
+      'ye={eyebrow:"Radiant \\u00b7 Healthy \\u00b7 Confident",headline:`Premium Skincare for\\nYour Natural Glow`},',
+      { ...STORE, theme: JSON.stringify({ template: 'skin-growth' }) } as any,
+      'https://x/tpl-skin/neria-skin/__db'
+    );
+    expect(neutral).toContain('Everyday skincare, thoughtfully chosen');
+    expect(neutral).toContain('Skincare for\\nyour everyday routine');
     expect(out).not.toContain('Radiant \u00b7 Healthy \u00b7 Confident');
     expect(out).not.toContain('Premium Skincare for\nYour Natural Glow');
   });
