@@ -315,7 +315,7 @@ function Card({ p, show }) {
       "p-card__visual",
       h(
         Link,
-        { to: detail(p), className: "p-card__media" },
+        { to: detail(p), className: "p-card__media" + (p.images.length ? "" : " p-card__media--empty") },
         p.images
           .slice(0, 2)
           .map((im, i) =>
