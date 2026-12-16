@@ -12,3 +12,19 @@
   list-style: none;
   cursor: default;
 }
+
+/* uploaded store logo: circular, never a box, never stretched. No logo means no image at all. */
+.wordmark img,
+.wordmark .store-logo {
+  width: 34px;
+  height: 34px;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  flex: none;
+}
+@media (min-width: 900px) {
+  .wordmark img,
+  .wordmark .store-logo { width: 40px; height: 40px; }
+}
