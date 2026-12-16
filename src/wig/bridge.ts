@@ -30,6 +30,7 @@
  * comes from the store row, its products, or the neutral label table below.
  */
 import { parsePalette, presetFor, isHex } from '../lib/theme';
+import { heroImageFor } from './hero-image';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
@@ -366,6 +367,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
 }
   /* ---- editorial blocks the store owns no columns for ---- */
   const own = storeCopy(store.theme);
+  const ownHero = heroImageFor(store.theme) || null;
   const heroImage = firstRealImage(products);
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
   const description = own.heroSub || tagline || `${name} · order on WhatsApp.`;
@@ -439,7 +441,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       description,
       // Real catalogue photography when the store has any; otherwise the
       // template's own mark so the hero renders instead of collapsing.
-      image: heroImage ?? fallback,
+      image: ownHero ?? heroImage ?? fallback,
       alt: heroImage ? `${name} piece` : `${name} mark`,
       position: '50% top',
       button: LABELS.heroButton,
