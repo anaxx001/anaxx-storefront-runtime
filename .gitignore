@@ -10,6 +10,7 @@ coverage/
 playwright-report/
 test-results/
 screenshots/
+shots/
 report-assets/
 .preview-key.local
 .tmp/
