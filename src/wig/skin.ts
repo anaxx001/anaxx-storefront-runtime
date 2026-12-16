@@ -213,6 +213,8 @@ export function applySkinBundle(
   // Its canonical links point at the store's own public page.
   const siteUrl = supplied('siteUrl') || `${new URL(bridgeUrl).origin}${skinPublicPathFor(store.slug)}`;
   out = setConfigString(out, 'siteUrl', siteUrl);
+  const longDescription = supplied('longDescription');
+  if (longDescription) out = setConfigString(out, 'longDescription', longDescription);
   const seoTitle = supplied('seoTitle');
   if (seoTitle) out = setConfigString(out, 'defaultTitle', seoTitle);
   const seoDescription = supplied('seoDescription');
