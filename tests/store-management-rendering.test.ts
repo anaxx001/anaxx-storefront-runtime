@@ -62,7 +62,7 @@ describe('store-specific storefront presentation', () => {
     expect(store.wordmark).toBe('NAYA');
     expect(store.submark).toBe('HAIR HOUSE');
     expect(store.tagline).toBe('Hair chosen for your everyday');
-    expect(store.hero.lines).toEqual(['Hair that feels like you']);
+    expect(store.hero.lines).toEqual(['Hair that feels', 'like you']);
     expect(store.hero.position).toBe('50% 35%');
     expect(store.featuredTitle).toBe('Customer favourites');
     expect(store.footer).toBe('Message us for help choosing.');
