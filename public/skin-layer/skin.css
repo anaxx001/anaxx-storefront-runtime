@@ -44,3 +44,11 @@ img.logo,
   border-radius: 50%;
   object-fit: cover;
 }
+
+
+@media (max-width: 760px) {
+  .story-layout__inset {
+    right: 0;
+    bottom: 0;
+  }
+}
