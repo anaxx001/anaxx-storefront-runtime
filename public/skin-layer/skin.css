@@ -82,3 +82,20 @@ html,
 body {
   overflow-x: clip !important;
 }
+
+
+/* Store identity and controls stay vertically centred and never collide on narrow screens. */
+.header-inner{display:flex;align-items:center;min-width:0;gap:clamp(8px,2vw,20px)}
+.brand{align-items:center;flex:0 1 auto;min-width:0;max-width:48%;white-space:nowrap}
+.brand__wordmark{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand__tag{flex:none;white-space:nowrap}
+.main-nav{flex:1 1 auto;min-width:0}
+.header-actions{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex:none;margin-left:auto}
+.hamburger{flex:none}
+@media(max-width:920px){
+  .header-inner{height:64px;gap:10px;padding-inline:clamp(12px,3vw,22px)}
+  .brand{max-width:48%}
+  .brand__tag{font-size:clamp(.78rem,3vw,1rem)}
+  .header-actions{margin-left:auto;gap:6px}
+}
+@media(max-width:380px){.brand__tag{display:none}}
