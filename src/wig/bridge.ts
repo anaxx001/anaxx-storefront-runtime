@@ -367,6 +367,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   /* ---- editorial blocks the store owns no columns for ---- */
   const own = storeCopy(store.theme);
   const ownHero = heroImageFor(store.theme) || null;
+  const brandDescriptor = own.wordmarkAccent || own.tagline || tagline;
   const heroImage = firstRealImage(products);
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
   const description = own.heroSub || tagline || `${name} · order on WhatsApp.`;
@@ -418,7 +419,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     wordmark: own.wordmark || name,
     // The accent beside the wordmark is a short descriptor; a long tagline
     // would break the header, so it is left empty rather than truncated.
-    submark: own.wordmarkAccent || ((own.tagline || tagline) && (own.wordmarkAccent || tagline).length <= 28 ? (own.wordmarkAccent || own.tagline || tagline) : ''),
+    submark: brandDescriptor && brandDescriptor.length <= 28 ? brandDescriptor : '',
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
     logo: safeUrl(store.logo_url) ?? '',
