@@ -64,9 +64,9 @@ describe('anon cannot reach a draft store or its products', () => {
 
   it('the live demo stores are still readable', async () => {
     const { data } = await restGet<Array<{ slug: string }>>(
-      'stores?select=slug&slug=in.(me-big-men,neria-skin,velora-hair-growth)'
+      'stores?select=slug&slug=in.(neria-skin,velora-hair-growth)'
     );
-    expect(data.map((r) => r.slug).sort()).toEqual(['me-big-men', 'neria-skin', 'velora-hair-growth']);
+    expect(data.map((r) => r.slug).sort()).toEqual(['neria-skin', 'velora-hair-growth']);
   });
 });
 
