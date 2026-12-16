@@ -63,11 +63,11 @@ function Gallery({ p }) {
   return box(
     "pdp__gallery",
     box(
-      "pdp__main",
-      image(current.src, current.alt || p.name, {
+      "pdp__main" + (current ? "" : " pdp__main--empty"),
+      current ? image(current.src, current.alt || p.name, {
         loading: "eager",
         key: index,
-      }),
+      }) : null,
     ),
     p.images.length > 1 &&
       box(
