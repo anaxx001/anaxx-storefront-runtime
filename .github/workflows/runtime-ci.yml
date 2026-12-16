@@ -33,6 +33,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build runtime for artifact-backed tests
+        run: npm run build
+
       - name: Run Vitest suite
         run: npm test
 
