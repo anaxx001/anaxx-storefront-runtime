@@ -341,6 +341,17 @@ async function renderStore(
   const base = `https://${BASE_DOMAINS[0]}`;
   const seo = seoFor(store, vm, base);
 
+  // /about exists only when the owner wrote about copy: no empty page, no link.
+  // Check this before tier redirects so an unwritten page is consistently 404,
+  // rather than looking like a valid growth-only page on a starter store.
+  if (res.page === 'about' && !vm.about) {
+    return htmlNoStore(
+      productNotFoundPage(store.name, storeHref(store.slug, res.preview), isDemoStore(store)),
+      404,
+      { 'x-anaxx-store': store.slug, 'x-anaxx-product': 'missing' }
+    );
+  }
+
   /* Growth-only routes. The single documented rule: on a starter store every
      growth path is a 302 back to its landing page (never a 404), so an old
      link, a shared URL or a guess lands somewhere real. The tier marker is the
@@ -354,14 +365,6 @@ async function renderStore(
       status: 302,
       headers: { location: storeHref(store.slug, res.preview), 'cache-control': 'no-store' },
     });
-  }
-  // /about exists only when the owner wrote about copy: no empty page, no link.
-  if (res.page === 'about' && !vm.about) {
-    return htmlNoStore(
-      productNotFoundPage(store.name, storeHref(store.slug, res.preview), isDemoStore(store)),
-      404,
-      { 'x-anaxx-store': store.slug, 'x-anaxx-product': 'missing' }
-    );
   }
   // A growth page is its own canonical URL; the landing page keeps the store's.
   if (res.page && (vm.tier === 'growth' || starterSupporting)) {
