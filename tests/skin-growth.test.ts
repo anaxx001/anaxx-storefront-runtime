@@ -340,12 +340,12 @@ describe('copy is per store', () => {
     expect(out).toContain('Everyday skincare, thoughtfully chosen');
     expect(out).not.toContain('Skincare for\nyour everyday routine');
     const neutral = applySkinBundle(
-      'ye={eyebrow:"Radiant \\u00b7 Healthy \\u00b7 Confident",headline:`Premium Skincare for\\nYour Natural Glow`},',
+      'ye={eyebrow:"Radiant \u00b7 Healthy \u00b7 Confident",headline:`Premium Skincare for\nYour Natural Glow`},',
       { ...STORE, theme: JSON.stringify({ template: 'skin-growth' }) } as any,
       'https://x/tpl-skin/neria-skin/__db'
     );
     expect(neutral).toContain('Everyday skincare, thoughtfully chosen');
-    expect(neutral).toContain('Skincare for\\nyour everyday routine');
+    expect(neutral).toContain('Skincare for\nyour everyday routine');
     expect(out).not.toContain('Radiant \u00b7 Healthy \u00b7 Confident');
     expect(out).not.toContain('Premium Skincare for\nYour Natural Glow');
   });
