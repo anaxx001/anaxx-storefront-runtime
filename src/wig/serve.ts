@@ -262,7 +262,7 @@ async function readTreeAsset(
     text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
-  if (rest === 'app/pages.js' || rest === 'app/model.js') headers.set('cache-control', 'no-store');
+  if (TEXT_EXT.has(extOf(rest))) headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
 
