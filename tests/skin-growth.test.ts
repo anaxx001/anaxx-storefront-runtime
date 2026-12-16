@@ -397,7 +397,7 @@ describe('the /tpl-skin mount', () => {
     const css = await res.text();
     expect(css).toContain('.category-card__img[src=""]');
     expect(css).toContain('display: none');
-    expect(css).not.toMatch(/^\\s*\\/\\//m);
+    expect(css).not.toMatch(/^\s*\/\//m);
   });
 
   it('answers the two PostgREST reads its bundle makes, for this store only', async () => {
