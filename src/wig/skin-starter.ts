@@ -29,6 +29,8 @@ import { skinPalette, skinPaletteCss } from './skin-palette';
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
 
+const SKIN_STARTER_HEADER_CSS = '\n.header-inner{min-width:0;gap:clamp(10px,2vw,20px)}.brand{align-items:center;min-width:0;max-width:48%;white-space:nowrap}.brand__wordmark{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand__tag{flex:none;white-space:nowrap}.main-nav{min-width:0;flex:1 1 auto}.header-actions{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex:none;margin-left:auto}.hamburger{flex:none}@media(max-width:920px){.header-inner{height:64px;gap:10px}.brand{max-width:48%}.brand__tag{font-size:clamp(.78rem,3vw,1rem)}.header-actions{margin-left:auto}}\n';
+
 const MOUNT_RE = /^\/tpl-skin-starter\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
 
 export function skinStarterPublicPathFor(slug: string): string {
@@ -317,8 +319,9 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme);
+  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS;
   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
+  headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
 
@@ -422,5 +425,5 @@ export function logoCss(logoUrl: string | null | undefined): string {
   if (!/^https?:\/\//i.test(raw)) return '';
   if (/favicon|strand\.svg/i.test(raw)) return '';
   const safe = raw.replace(/["\\)]/g, '');
-  return `<style>.brand::before,.header-brand::before{content:"";display:block;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}</style>`;
+  return `<style>.brand{align-items:center}.brand::before,.header-brand::before{content:"";display:block;align-self:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}</style>`;
 }
