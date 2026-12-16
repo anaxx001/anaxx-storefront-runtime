@@ -16,7 +16,7 @@
  * /tpl-starter/).
  */
 
-import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isSkinStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
@@ -343,10 +343,6 @@ export async function skinStarterRoute(
   const auth = preview && svc ? { key: svc } : undefined;
 
   let store = await fetchStoreBySlug(slug, auth);
-  if (store && !store.tier && svc) {
-    const tier = await fetchStoreTier(slug, { key: svc });
-    if (tier) store = { ...store, tier };
-  }
   if (!store) return notFound('No such store.');
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
   if (!isSkinStarterTenant(store)) return notFound('Store is not on the skincare starter template.');
