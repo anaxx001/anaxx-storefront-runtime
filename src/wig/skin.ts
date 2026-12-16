@@ -448,6 +448,7 @@ async function readSkinAsset(
     const facts = await skinFactsFor(store, previewRead && svc ? { key: svc } : {});
     text = applySkinBundle(text, store, bridgeUrl, facts);
   }
+  headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
 
@@ -522,7 +523,7 @@ export async function skinGrowthRoute(
       status: 200,
       headers: {
         'content-type': 'text/css; charset=utf-8',
-        'cache-control': 'public, max-age=300',
+        'cache-control': 'no-store',
         'x-anaxx-layer': 'skin-growth',
       },
     });
@@ -650,6 +651,6 @@ export function logoCss(logoUrl: string | null | undefined): string {
   if (/favicon|strand\.svg/i.test(raw)) return '';
   const safe = raw.replace(/["\\)]/g, '');
   return `\n/* uploaded store logo: circular, never a box, never stretched */\n` +
-    `.brand::before,.header-brand::before{content:"";display:block;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}\n` +
+    `.brand{align-items:center}.brand::before,.header-brand::before{content:"";display:block;align-self:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}\n` +
     `@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}\n`;
 }
