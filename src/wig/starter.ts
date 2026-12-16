@@ -29,14 +29,12 @@
  * (shared with the growth module) plus the favicon, in memory only.
  */
 
-import { fetchStoreBySlug, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigStarter, parsePalette, resolveTier } from '../lib/theme';
-import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import type { Product, Store } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, starterCopyFor } from './starter-copy';
-import { applyHeroImage } from './hero-image';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
 
@@ -107,14 +105,6 @@ export function isWigStarterTenant(store: Store): boolean {
  * (test/starter-tree.test.ts holds it to that), so the substitution either
  * lands or is provably absent.
  */
-// The starter's own bundle marks the first three products as new by array
-// position (isNew:t<3), so every store shows a NEW badge on products nobody
-// called new. The store's rows carry no such flag, so the badge is switched
-// off rather than invented. In memory: public/wig-starter stays byte identical.
-export function applyNoInventedBadges(text: string): string {
-  return text.replace('featured:t<8,isNew:t<3', 'featured:t<8,isNew:!1');
-}
-
 export function applyStarterBasename(text: string, basename: string): string {
   return text.replace('basename:t="/"', `basename:t=${JSON.stringify(basename)}`);
 }
@@ -141,6 +131,11 @@ export function applyStarterName(text: string, name: string): string {
 
 function jsStr(v: string | null | undefined): string {
   return JSON.stringify(v == null ? '' : v);
+}
+
+/** Digits only, international format: the shape the template's wa.me links need. */
+function digits(raw: string | null | undefined): string {
+  return (raw || '').replace(/[^\d]/g, '');
 }
 
 function prettyNumber(raw: string): string {
@@ -173,7 +168,7 @@ export function generateStoreConfig(
   preview: boolean,
   origin = ''
 ): string {
-  const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
+  const number = digits(store.whatsapp_number);
   const palette = paletteTokens(store.theme);
   // The template appends `/rest/v1/<table>` to this value, so the preview flag
   // cannot ride as a query string: it would end up in the middle of the path
@@ -189,8 +184,7 @@ window.__STORE_CONFIG__ = {
   slug: ${jsStr(store.slug)},
   name: ${jsStr(store.name)},
   tagline: ${jsStr(store.tagline)},
-  // No uploaded brand logo means no logo image; never substitute the template favicon.
-  logo: ${jsStr(store.logo_url || '')},
+  logo: ${jsStr(`${mount}/favicon.svg`)},
   whatsapp: ${jsStr(number)},
   whatsappDisplay: ${jsStr(prettyNumber(number))},
   whatsappIntro: ${jsStr(`Hello ${store.name || 'there'}, I would like to order:`)},
@@ -295,8 +289,6 @@ async function readStarterAsset(
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
-    text = applyHeroImage(text, 'wig-starter', store.theme);
-    text = applyNoInventedBadges(text);
   }
   return new Response(text, { status: 200, headers });
 }
@@ -315,7 +307,7 @@ export function storeRowFor(store: Store) {
     id: store.id,
     name: store.name,
     slug: store.slug,
-    whatsapp_number: normaliseWhatsAppNumber(store.whatsapp_number),
+    whatsapp_number: store.whatsapp_number ?? null,
     currency: store.currency ?? null,
   };
 }
@@ -381,10 +373,6 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
 
   const lookup = async (): Promise<Store | null> => {
     let store = await fetchStoreBySlug(slug, auth);
-    if (store && !store.tier && svc) {
-      const tier = await fetchStoreTier(slug, { key: svc });
-      if (tier) store = { ...store, tier };
-    }
     return store;
   };
 
@@ -575,14 +563,5 @@ export function injectStarterLayers(html: string, mount: string, store: Store): 
     .filter(Boolean)
     .join('\n    ');
   const js = `<script defer src="${mount}/__layer/wishlist.js"></script>`;
-  return html.replace(/<\/head>/i, `    ${links}\n    ${js}\n    ${logoMark(store.logo_url)}\n  </head>`);
-}
-
-
-function logoMark(logoUrl: string | null | undefined): string {
-  const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
-  if (!/^https?:\/\//i.test(raw)) return '';
-  if (/favicon|strand\.svg/i.test(raw)) return '';
-  const safe = raw.replace(/["\\)]/g, '');
-  return `<style>.wordmark{display:flex;align-items:center;gap:.55rem}.wordmark::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat}@media (min-width:980px){.wordmark::before{width:40px;height:40px}}</style>`;
+  return html.replace(/<\/head>/i, `    ${links}\n    ${js}\n  </head>`);
 }

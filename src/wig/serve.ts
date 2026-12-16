@@ -28,7 +28,7 @@
  * a store's identity, and those are gated (see wigRoute).
  */
 
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
@@ -54,15 +54,7 @@ export function rewriteTreeRefs(text: string, mount: string): string {
   // ones ("../assets/runtime.js" in app/pages.js and its siblings) which
   // resolve correctly under the mount on their own; matching those would
   // produce "../tpl/<slug>/assets/..." and a doubled path.
-  // The copied trees also address their own photographs as "/p/images/x.jpg",
-  // a prefix that is not one of the five mounted directories, so the images
-  // 404 under the mount. Repointed here with the rest, still in memory.
-  return text
-    .replace(/(^|[^.\w])\/p\/images\//g, `$1${mount}images/`)
-    // The same photographs are also written as a bare relative path, which
-    // the browser resolves under the mount and 404s.
-    .replace(/(["'])(p\/images\/)/g, (_m: string, q: string) => `${q}${mount}images/`)
-    .replace(TREE_REF, `$1${mount}/$2/`);
+  return text.replace(TREE_REF, `$1${mount}/$2/`);
 }
 
 /**
@@ -127,8 +119,8 @@ export function mountFor(slug: string): string {
  *
  *   - a preview-flagged request reads with the deployment's service credential
  *     (previewCredential in worker.ts: no secret, no preview, fails closed),
- *   - stores.tier is read with that same service credential, because the
- *     publishable key cannot see the column and isWigGrowthTenant needs it,
+ *   - the public store projection includes the tier marker; the publishable
+ *     key can read it only for live stores under the stores RLS policy,
  *   - no credential, no preview: publishable read, exactly as before.
  */
 async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise<Store | null> {
@@ -136,10 +128,6 @@ async function lookupStore(env: WigEnv, slug: string, preview: boolean): Promise
     typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
   const key = preview && svc ? svc : undefined;
   let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
-  if (store && !store.tier && svc) {
-    const tier = await fetchStoreTier(slug, { key: svc });
-    if (tier) store = { ...store, tier };
-  }
   return store;
 }
 

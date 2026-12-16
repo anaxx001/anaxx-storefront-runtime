@@ -19,17 +19,9 @@
  */
 
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreTier, HttpError, restGet } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
-import {
-  featuresForTier,
-  isSkinGrowth,
-  isSkinStarter,
-  isWigMaster,
-  isWigStarter,
-  resolveTier,
-  tierFromMap,
-} from '../lib/theme';
+import { featuresForTier, tierFromMap } from '../lib/theme';
 import { buildViewModel, isDemoStore } from '../lib/view-model';
 import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
 import {
@@ -37,8 +29,6 @@ import {
   wigStarterPageResponse,
   wigStarterRoute,
 } from '../wig/starter';
-import { isSkinGrowthTenant, skinGrowthPageResponse, skinGrowthRoute } from '../wig/skin';
-import { isSkinStarterTenant, skinStarterPageResponse, skinStarterRoute } from '../wig/skin-starter';
 import { FIXTURE_SLUG, FIXTURE_STORE } from '../wig/fixture';
 import { esc } from '../render/markup';
 import {
@@ -149,24 +139,13 @@ function storeCacheSet(slug: string, store: Store | null): void {
  */
 async function getStore(
   slug: string,
-  key?: string,
-  tierKey?: string
+  key?: string
 ): Promise<{ store: Store | null; cached: boolean }> {
   if (!key) {
     const cached = storeCacheGet(slug);
     if (cached.hit) return { store: cached.store, cached: true };
   }
   let store = await fetchStoreBySlug(slug, key ? { key } : undefined);
-  /**
-   * stores.tier is not readable with the publishable key, so a Growth store
-   * used to land on the slug map and lose its Growth features. Read that one
-   * column with the service credential when the deployment has one (never
-   * exposed to the client, never widening the row we already serve).
-   */
-  if (store && !store.tier && tierKey) {
-    const tier = await fetchStoreTier(slug, { key: tierKey });
-    if (tier) store = { ...store, tier };
-  }
   if (!key) storeCacheSet(slug, store);
   return { store, cached: false };
 }
@@ -253,14 +232,13 @@ async function renderStore(
   res: Resolution,
   url: URL,
   partial: boolean,
-  key?: string,
-  tierKey?: string
+  key?: string
 ): Promise<Response> {
   const slug = res.slug as string;
   const started = now();
 
   /* 1. resolve the tenant (slug) */
-  const { store, cached } = await getStore(slug, key, tierKey);
+  const { store, cached } = await getStore(slug, key);
 
   if (!store) {
     if (partial) return htmlNoStore('', 404);
@@ -299,48 +277,6 @@ async function renderStore(
      store without the starter marker keeps the runtime path below. */
   if (isWigStarterTenant(store)) {
     return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
-  }
-
-  /* 3c. the SKINCARE GROWTH master template, same file-for-file contract, its
-     own marker and growth tier only (src/wig/skin.ts). Its compiled router owns
-     every path under the store, so every request gets the template's shell and
-     its own router decides. It is checked after the wig rules, so no wig store
-     can reach it and a skincare store without the marker keeps the runtime. */
-  if (isSkinGrowthTenant(store)) {
-    return await skinGrowthPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
-  }
-
-  /* 3d. the SKINCARE STARTER template, same contract, its own marker and starter
-     tier only (src/wig/skin-starter.ts). Its compiled router owns every path
-     under the store, so every request gets the template's shell. Checked after
-     the growth rules, so no growth store can reach it. */
-  if (isSkinStarterTenant(store)) {
-    return await skinStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
-  }
-
-  /* A recognized master marker with the wrong package tier must never fall
-     through to the generic renderer. That looked like a template reverting
-     after a design save, but was actually an invalid marker/tier combination. */
-  const requiredTemplateTier = isWigStarter(store.theme) || isSkinStarter(store.theme)
-    ? 'starter'
-    : isWigMaster(store.theme) || isSkinGrowth(store.theme)
-      ? 'growth'
-      : null;
-  const assignedTier = resolveTier({ slug: store.slug, dbTier: store.tier }).tier;
-  if (requiredTemplateTier && assignedTier !== requiredTemplateTier) {
-    return new Response(
-      `Store template configuration error: this template requires the ${requiredTemplateTier} package, but this store is assigned to ${assignedTier}.`,
-      {
-        status: 409,
-        headers: {
-          'content-type': 'text/plain; charset=utf-8',
-          'cache-control': 'no-store',
-          'x-anaxx-template-error': 'tier-mismatch',
-          'x-anaxx-required-tier': requiredTemplateTier,
-          'x-anaxx-store': store.slug,
-        },
-      }
-    );
   }
 
   /* 4. only now read the catalogue */
@@ -559,19 +495,6 @@ export default {
     const wigStarter = await wigStarterRoute(request, url, env);
     if (wigStarter) return wigStarter;
 
-    /* Skincare Growth master template. /tpl-skin/<slug>/... is its own
-       namespace: the mounted copy of the approved build, the in-memory
-       per-store rewrite of its bundle, and the runtime's catalogue bridge.
-       Returns null for every other path. */
-    const skin = await skinGrowthRoute(request, url, env);
-    if (skin) return skin;
-
-    /* Skincare Starter template. /tpl-skin-starter/<slug>/... is its own
-       namespace: the mounted copy of the approved build plus the in-memory
-       per-store rewrite. Returns null for every other path. */
-    const skinStarter = await skinStarterRoute(request, url, env);
-    if (skinStarter) return skinStarter;
-
     /* Local preview only (WIG_FIXTURE=true): the fixture store has no database
        row. The template routes from location.pathname (React Router), so it
        renders its own route table at a store's host root; the fixture is
@@ -610,13 +533,7 @@ export default {
       if (res.slug) {
         // The credential decision is made here, once, from the resolved request.
         const key = previewCredential(res.preview, env);
-        // Tier/price-unit reads use the service credential when present, even
-        // on a public page: stores.tier is invisible to the publishable key.
-        const tierKey =
-          typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
-            ? env.SUPABASE_SERVICE_KEY.trim()
-            : undefined;
-        return await renderStore(request, env, res, url, partial, key, tierKey);
+        return await renderStore(request, env, res, url, partial, key);
       }
 
       // No tenant: the index, or anything else is a 404.
