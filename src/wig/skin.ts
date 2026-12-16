@@ -372,7 +372,9 @@ export async function skinGrowthRoute(
     });
     const res = await env.ASSETS.fetch(upstream);
     if (!res.ok) return notFound('The skin layer is not in this build.');
-    return new Response(await res.text(), {
+    const layerStore = await lookup();
+    const withLogo = (await res.text()) + logoCss(layerStore?.logo_url);
+    return new Response(withLogo, {
       status: 200,
       headers: {
         'content-type': 'text/css; charset=utf-8',
@@ -495,4 +497,14 @@ export function injectSkinLayer(html: string, mount: string): string {
      router does between pages. */
   const marker = `<script>(function(){var INNER=/^\\/(about|our-story|our-philosophy|philosophy|contact|faq|faqs|privacy|terms|returns|delivery|policies|shipping|pages)(\\/|$)/;function set(){var parts=location.pathname.split('/s/');var rest=parts.length>1?('/'+parts[1].split('/').slice(1).join('/')):location.pathname;document.documentElement.setAttribute('data-ax-inner',INNER.test(rest)?'1':'0');}set();var p=history.pushState;history.pushState=function(){var r=p.apply(this,arguments);set();return r};var q=history.replaceState;history.replaceState=function(){var r=q.apply(this,arguments);set();return r};addEventListener('popstate',set);})();</script>`;
   return html.replace(/<\/head>/i, `    ${link}\n    ${marker}\n  </head>`);
+}
+
+/** Per-store CSS: a circular logo in the header when the store uploaded one, nothing otherwise. */
+export function logoCss(logoUrl: string | null | undefined): string {
+  const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
+  if (!/^https?:\/\//i.test(raw)) return '';
+  const safe = raw.replace(/["\\)]/g, '');
+  return `\n/* uploaded store logo: circular, never a box, never stretched */\n` +
+    `.brand::before,.header-brand::before{content:"";display:block;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}\n` +
+    `@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}\n`;
 }

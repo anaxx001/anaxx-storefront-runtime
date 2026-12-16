@@ -405,6 +405,9 @@ export async function skinStarterPageResponse(
     );
   }
 
+  const mark = logoCss(store.logo_url);
+  if (mark) html = html.replace('</head>', mark + '</head>');
+
   return new Response(html, {
     status: 200,
     headers: {
@@ -415,4 +418,12 @@ export async function skinStarterPageResponse(
       'x-anaxx-store': store.slug,
     },
   });
+}
+
+/** Per-store logo: a circular mark in the header when the store uploaded one, nothing otherwise. */
+export function logoCss(logoUrl: string | null | undefined): string {
+  const raw = typeof logoUrl === 'string' ? logoUrl.trim() : '';
+  if (!/^https?:\/\//i.test(raw)) return '';
+  const safe = raw.replace(/["\\)]/g, '');
+  return `<style>.brand::before,.header-brand::before{content:"";display:block;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}</style>`;
 }
