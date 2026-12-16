@@ -357,7 +357,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   else if (typeof nestedRaw === 'string' && nestedRaw.trim().startsWith('{')) {
     try { nested = JSON.parse(nestedRaw) as Record<string, unknown>; } catch (e) { nested = {}; }
   }
-  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4'];
+  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4','email','hours','location'];
   for (const key of keys) {
     const v = flat(key) || (typeof nested[key] === 'string' ? String(nested[key]).trim() : '');
     if (v) out[key] = v;
@@ -418,18 +418,18 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     wordmark: own.wordmark || name,
     // The accent beside the wordmark is a short descriptor; a long tagline
     // would break the header, so it is left empty rather than truncated.
-    submark: own.wordmarkAccent || (tagline && tagline.length <= 28 ? tagline : ''),
+    submark: own.wordmarkAccent || ((own.tagline || tagline) && (own.wordmarkAccent || tagline).length <= 28 ? (own.wordmarkAccent || own.tagline || tagline) : ''),
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
     logo: safeUrl(store.logo_url) ?? '',
-    tagline: tagline || description,
+    tagline: own.tagline || tagline || description,
     description,
     theme: wigPalette(store.theme),
     whatsapp,
-    email: '',
+    email: own.email || '',
     socials,
-    location: String(store.pickup_line ?? '').trim(),
-    hours: '',
+    location: own.location || String(store.pickup_line ?? '').trim(),
+    hours: own.hours || '',
     currency,
     locale,
     contact,
@@ -440,10 +440,10 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       eyebrow: own.heroEyebrow || LABELS.eyebrowFallback,
       lines: heroLines,
       description,
-      // Real catalogue photography when the store has any; otherwise the
-      // template's own mark so the hero renders instead of collapsing.
+      // Real store photography only; an empty image leaves the hero's designed
+      // surface visible rather than displaying a generic placeholder mark.
       image: ownHero ?? heroImage ?? '',
-      alt: heroImage ? `${name} piece` : `${name} mark`,
+      alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       position: heroPositionFor(store.theme),
       button: own.heroButton || LABELS.heroButton,
     },
@@ -463,8 +463,8 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       : {}),
     about: {
       title: (own.aboutTitle || `About ${name}`).slice(0, 60),
-      image: heroImage ?? '',
-      alt: heroImage ? `${name} piece` : `${name} mark`,
+      image: ownHero ?? heroImage ?? '',
+      alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       paragraphs: aboutParagraphs,
     },
     faq,
