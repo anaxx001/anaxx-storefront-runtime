@@ -236,13 +236,17 @@ export function applySkinBundle(
   // 8. the sample brand's own trade figures and curated edits
   if (facts) out = applySkinFacts(out, facts);
 
-  // The compiled category renderer always creates an <img>, even when the
-  // tenant category has no image. Make the element conditional at render time;
-  // a CSS hide rule still leaves an empty image node in the accessibility tree.
-  const categoryImage =
-    'l.jsx("img",{src:e.image,alt:e.name,className:"category-card__img",loading:"lazy",sizes:"(max-width: 680px) 50vw, (max-width: 1180px) 33vw, 16vw"})';
-  if (out.includes(categoryImage)) {
-    out = out.split(categoryImage).join(`e.image?${categoryImage}:null`);
+  // The compiled renderer nests the category label inside its media wrapper.
+  // Omitting only the <img> leaves an empty wrapper and overlay when no image
+  // is configured. Replace the complete media node instead: image-backed cards
+  // retain the original markup; text-only cards keep their label in a normal-flow
+  // wrapper with dedicated styling, without an empty media container.
+  const categoryMedia =
+    'l.jsxs("div",{className:"category-card__media",children:[l.jsx("img",{src:e.image,alt:e.name,className:"category-card__img",loading:"lazy",sizes:"(max-width: 680px) 50vw, (max-width: 1180px) 33vw, 16vw"}),l.jsx("div",{className:"category-card__overlay","aria-hidden":"true"}),l.jsxs("div",{className:"category-card__label-wrap",children:[l.jsx("h3",{className:"category-card__name",children:e.name}),l.jsxs("span",{className:"category-card__cta",children:["Shop now",l.jsx("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"1.5","aria-hidden":"true",children:l.jsx("path",{d:"M5 12h14M13 6l6 6-6 6"})})]})]})]})';
+  const textOnlyCategory =
+    'l.jsx("div",{className:"category-card__label-wrap category-card__label-wrap--text-only",children:[l.jsx("h3",{className:"category-card__name",children:e.name}),l.jsxs("span",{className:"category-card__cta",children:["Shop now",l.jsx("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"1.5","aria-hidden":"true",children:l.jsx("path",{d:"M5 12h14M13 6l6 6-6 6"})})]})]})';
+  if (out.includes(categoryMedia)) {
+    out = out.split(categoryMedia).join(`e.image?${categoryMedia}:${textOnlyCategory}`);
   }
 
   return out;
