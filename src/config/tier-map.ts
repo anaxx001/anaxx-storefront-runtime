@@ -22,6 +22,13 @@ export const TIER_MAP: Readonly<Record<string, 'starter' | 'growth'>> = {
   'neria-skin-starter': 'starter',
   'neria-skin-growth': 'growth',
   'glow-beauty': 'starter',
+  // Protected master QA stores also need an explicit public fallback: the
+  // Preview environment intentionally has no service-role credential, so
+  // anon reads cannot see stores.tier for these live rows.
+  'qa-wig-starter': 'starter',
+  'qa-wig-growth': 'growth',
+  'qa-skin-starter': 'starter',
+  'qa-skin-growth': 'growth',
 };
 
 export const DEFAULT_TIER: 'starter' | 'growth' = 'starter';
