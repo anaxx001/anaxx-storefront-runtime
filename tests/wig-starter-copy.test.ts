@@ -119,6 +119,8 @@ describe('neutral fallbacks', () => {
     expect(values['hero.cta.primary']).toBe('Shop the collection');
     expect(rendered).not.toContain('Hair You Love.');
     expect(rendered).not.toContain('Beauty in every detail');
+    expect(rendered).not.toContain('premium hair boutique offering hand-selected wigs');
+    expect(rendered).not.toContain('Melted hairlines, editorial finish');
     expect(rendered).toContain('image:""');
     expect(rendered).toContain('Shop the collection');
     expect(() => new Function(rendered)).not.toThrow();
