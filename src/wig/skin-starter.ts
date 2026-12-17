@@ -23,7 +23,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroImageFor } from './hero-image';
+import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 
 /** Directory inside dist/ holding the copied template build. */
@@ -421,7 +421,7 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS;
+  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS;
   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
   headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
