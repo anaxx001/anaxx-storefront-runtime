@@ -1,4 +1,4 @@
-name: Deploy storefront runtime
+name: Storefront runtime CI
 
 on:
   push:
@@ -8,23 +8,27 @@ on:
       - "src/**"
       - "public/**"
       - "scripts/**"
+      - "tests/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
       - "wrangler.toml"
       - ".github/workflows/deploy-pages.yml"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: anaxx-storefront-preview
+  group: storefront-runtime-ci
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    name: Test, build and deploy preview runtime
+  verify:
+    name: Test, typecheck and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -51,9 +55,3 @@ jobs:
 
       - name: Build runtime
         run: npm run build
-
-      - name: Deploy shared preview runtime
-        run: npx wrangler pages deploy dist --project-name anaxx-storefront-preview --branch main
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
