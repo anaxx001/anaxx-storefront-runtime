@@ -4398,3 +4398,24 @@ body {
     border-radius: 16px;
   }
 }
+
+@media (min-width: 900px) {
+  [data-tier='growth'] .hero--cutout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 0;
+    overflow: visible;
+  }
+  [data-tier='growth'] .hero--cutout .hero__panel {
+    align-self: center;
+    width: 100%;
+    padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + 8px));
+  }
+  [data-tier='growth'] .hero--cutout .hero__figure {
+    position: relative;
+    inset: auto;
+    align-self: stretch;
+    width: calc(100% - clamp(24px, 4vw, 56px));
+    margin-block: clamp(24px, 4vw, 56px);
+  }
+}
