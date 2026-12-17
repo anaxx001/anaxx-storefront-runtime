@@ -78,7 +78,7 @@ function storeInitials(name: string): string {
 
 function logoMark(vm: ViewModel): string {
   if (vm.logoUrl) {
-    return `<img class="brand__logo" src="${attrUrl(vm.logoUrl)}" alt="" width="30" height="30" decoding="async">`;
+    return `<img class="brand__logo" src="${attrUrl(vm.logoUrl)}" alt="${esc(vm.name)}" width="280" height="50" decoding="async">`;
   }
   return `<span class="brand__mark" aria-hidden="true">${esc(storeInitials(vm.name))}</span>`;
 }
