@@ -821,3 +821,14 @@ export function copyProbeCounts(text: string): Array<{ key: string; count: numbe
     return { key: probe.key, count: window.split(probe.literal).length - 1 };
   });
 }
+
+
+/**
+ * A newly-created Starter store must not inherit the demo photography bundled
+ * with the design. Keep the image elements/layout in place, but clear every
+ * local template photo URL from the served JS/CSS. Uploaded store media is
+ * supplied separately through store data/config and is therefore unaffected.
+ */
+export function clearStarterDemoImages(text: string): string {
+  return text.replace(/\\/images\\/[A-Za-z0-9._/-]+/g, '');
+}
