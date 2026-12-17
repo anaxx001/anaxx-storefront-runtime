@@ -121,6 +121,22 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).toContain('defaultTitle:"Naya Skin | Everyday care"');
     expect(rendered).toContain('defaultDescription:"Thoughtful skincare for everyday routines."');
   });
+  it('starts a fresh skincare starter store without sample marketing copy', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const theme = JSON.stringify({
+      template: 'skin-starter',
+      blankCopy: true,
+      copy: JSON.stringify({ benefit1Title: 'Chosen with care' }),
+    });
+    const rendered = applySkinStarterBundle(source, { ...STORE, tagline: null, theme } as any, 'https://runtime.example', []);
+    expect(rendered).not.toContain('Radiant · Healthy · Confident');
+    expect(rendered).not.toContain('Premium Skincare for');
+    expect(rendered).not.toContain('Thoughtfully Curated');
+    expect(rendered).toContain('title:"Chosen with care"');
+    expect(rendered).toContain('label:"Shop now"');
+    expect(rendered).toContain('label:"Order on WhatsApp"');
+  });
+
   it('replaces sample category tiles with this store categories and product photos', () => {
     const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
