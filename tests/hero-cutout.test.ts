@@ -73,7 +73,7 @@ describe('transparent hero cutout', () => {
     expect(block).toContain('object-position: right bottom');
     expect(block).toContain('justify-content: flex-start');
     expect(block).toContain('@media (max-width: 899px)');
-    expect(block).toContain('width: min(76%, 580px)');
+    expect(block).toContain('width: min(70%, 560px)');
   });
 
   it('adds the matching composition to wig and skincare template pipelines without editing their vendor trees', () => {
