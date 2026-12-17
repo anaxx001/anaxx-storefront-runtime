@@ -765,11 +765,13 @@ function Header() {
                       s.jsx("button", {
                         type: "button",
                         className: "site-nav__drop-trigger",
-                        onClick: (event) =>
-                          event.currentTarget.parentElement
-                            .querySelector("a")
-                            ?.focus(),
+                        onClick: (event) => {
+                          const dropdown = event.currentTarget.parentElement;
+                          const isOpen = dropdown.classList.toggle("is-open");
+                          event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+                        },
                         "aria-haspopup": "true",
+                        "aria-expanded": "false",
                         children: "Categories",
                       }),
                       s.jsx("div", {
