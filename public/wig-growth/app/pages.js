@@ -183,8 +183,9 @@ function HeroFrame({ side, src, alt }) {
     };
   }, [src]);
 
-  return box(
-    "hero__frame hero__frame--" + side,
+  return h(
+    "div",
+    { className: "hero__frame hero__frame--" + side, ref: frameRef },
     image(src, alt, {
       loading: "eager",
       fetchpriority: "high",
