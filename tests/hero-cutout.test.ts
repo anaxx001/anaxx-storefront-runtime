@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildViewModel } from '../src/lib/view-model';
 import { hero } from '../src/render/markup';
+import { heroImagesFor } from '../src/wig/hero-image';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -47,6 +48,29 @@ const read = (path: string) =>
   readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
 
 describe('transparent hero cutout', () => {
+  it('resolves three independent hero uploads while preserving the legacy single-image fallback', () => {
+    expect(heroImagesFor({
+      hero_image_left_url: 'https://cdn.example.test/left.jpg',
+      hero_image_center_url: 'https://cdn.example.test/center.jpg',
+      hero_image_right_url: 'https://cdn.example.test/right.jpg',
+      hero_image_url: 'https://cdn.example.test/legacy.jpg',
+    })).toEqual({
+      left: 'https://cdn.example.test/left.jpg',
+      center: 'https://cdn.example.test/center.jpg',
+      right: 'https://cdn.example.test/right.jpg',
+    });
+    expect(heroImagesFor({ hero_image_url: 'https://cdn.example.test/legacy.jpg' })).toEqual({
+      left: '',
+      center: 'https://cdn.example.test/legacy.jpg',
+      right: '',
+    });
+    expect(heroImagesFor({ hero_image_left_url: '//bad.example/image.jpg' })).toEqual({
+      left: '',
+      center: '',
+      right: '',
+    });
+  });
+
   it('uses the same PNG hero asset in a theme-aware split composition across standard themes', () => {
     const theme = { preset: 'ivory-bronze', hero_image_url: 'https://cdn.example.test/cutout.png' };
     const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
