@@ -2,7 +2,7 @@
 // The admin saves hero_image_url on the store row; nothing read it before.
 
 const SAMPLE_HERO: Record<'wig-starter' | 'skin-growth' | 'skin-starter', string[]> = {
-  'wig-starter': ['hero-campaign.jpg'],
+  'wig-starter': ['/images/hero-campaign.jpg'],
   'skin-growth': ['hero.jpg'],
   'skin-starter': ['hero.jpg'],
 };
