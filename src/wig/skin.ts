@@ -26,7 +26,7 @@
 import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
-import type { Product, Store } from '../lib/types';
+import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
 import { applyHeroImage } from './hero-image';
@@ -139,7 +139,7 @@ function setPaletteTokens(text: string, palette: Record<string, string>): string
  */
 export interface SkinFacts {
   products: number;
-  categories: Array<{ name: string; slug: string }>;
+  categories: Array<{ name: string; slug: string; image?: string }>;
 }
 
 export function applySkinBundle(
@@ -328,7 +328,7 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
   if (out.includes(SAMPLE_STATS)) out = out.split(SAMPLE_STATS).join(rebuilt);
 
   const tiles = categories.map(
-    (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:""}`
+    (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:${JSON.stringify(c.image || '')}}`
   );
   out = replaceArrayAfter(out, '$n=[{slug:"cleansers"', `$n=[${tiles.join(',')}]`);
 
@@ -353,14 +353,22 @@ export async function skinFactsFor(
       fetchStoreProducts(store.id, { limit: 500, ...opts }),
       fetchStoreCategories(store.id, { limit: 100, ...opts }),
     ]);
+    const imageFor = (name: string): string => {
+      const match = products.find(
+        (product) =>
+          String(product.category || '').trim().toLowerCase() === name.toLowerCase() &&
+          gallery(product).some((url) => /^https:\/\//i.test(url)),
+      );
+      return match ? gallery(match).find((url) => /^https:\/\//i.test(url)) || '' : '';
+    };
     const named = rows
       .map((c) => ({ name: String(c.name || '').trim() }))
       .filter((c) => c.name)
-      .map((c) => ({ name: c.name, slug: slugifyCategory(c.name) }));
+      .map((c) => ({ name: c.name, slug: slugifyCategory(c.name), image: imageFor(c.name) }));
     const categories = named.length
       ? named
       : [...new Set(products.map((p) => (p.category || '').trim()).filter(Boolean))].map(
-          (name) => ({ name, slug: slugifyCategory(name) })
+          (name) => ({ name, slug: slugifyCategory(name), image: imageFor(name) })
         );
     return { products: products.length, categories };
   } catch {
