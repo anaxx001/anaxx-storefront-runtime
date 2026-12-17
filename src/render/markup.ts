@@ -266,7 +266,10 @@ function heroFullbleed(vm: ViewModel): string {
 function heroSplit(vm: ViewModel): string {
   const cta = vm.whatsapp.contactUrl;
   const [first, second] = vm.hero.lines;
-  return `<section class="hero hero--split" aria-labelledby="hero-title">
+  // An owner-selected hero asset opts into the transparent cutout composition.
+  // Product-photo fallbacks keep the established split/full-bleed treatment.
+  const cutout = Boolean(vm.theme.palette.hero_image_url && vm.hero.image);
+  return `<section class="hero hero--split${cutout ? ' hero--cutout' : ''}"${cutout ? ' data-hero-cutout="1"' : ''} aria-labelledby="hero-title">
   <div class="hero__panel">
     <p class="eyebrow">${esc(vm.hero.eyebrow)}</p>
     <h1 class="hero__title hero__title--split" id="hero-title">
