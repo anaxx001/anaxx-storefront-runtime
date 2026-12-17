@@ -188,8 +188,6 @@ export const SKIN_HERO_CUTOUT_CSS = `
     font-size: clamp(2.35rem, 10.4vw, 3.25rem);
   }
 }
-`;
-
 
 /* Theme-tinted blur spills across the transparent PNG edge for a soft blend. */
 .hero:has(.hero__media-img[src*=".png"]) .hero__media {
@@ -268,3 +266,4 @@ export const SKIN_HERO_CUTOUT_CSS = `
     font-size: clamp(2.8rem, 11.5vw, 3.7rem);
   }
 }
+`;
