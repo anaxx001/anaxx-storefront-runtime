@@ -222,7 +222,8 @@ export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string;
     const value = blank
       ? (own[entry.key] ?? blankUiDefaults[entry.key] ?? '')
       : (own[entry.key] ?? entry.fallback);
-    if (typeof value === 'string' && (blank || (value.length > 0 && value !== entry.sample))) {
+    const explicitlySet = Object.prototype.hasOwnProperty.call(own, entry.key);
+    if (typeof value === 'string' && (blank || explicitlySet || (value.length > 0 && value !== entry.sample))) {
       out.push({ sample: entry.sample, value });
     }
   }
