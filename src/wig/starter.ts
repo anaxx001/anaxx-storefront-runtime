@@ -302,7 +302,10 @@ async function readStarterAsset(
 
   if (!TEXT_EXT.has(extOf(rest))) return new Response(res.body, { status: 200, headers });
 
-  let text = rewriteTreeRefs(await res.text(), mount);
+  // Keep the original template paths until tenant-specific hero replacement
+  // has run. Rewriting first made the hero substitution depend on matching a
+  // mounted path and could leave the bundled campaign image in place.
+  let text = await res.text();
   const blankCopy = starterCopyFor(store)['site.blankCopy'] === 'true';
   // Wig Starter's compiled page does not link its per-store palette layer by
   // default. Add it to this tenant's HTML only when the store has a custom
@@ -324,6 +327,9 @@ async function readStarterAsset(
     text = applyStarterCopy(text, starterCopyFor(store), cartStorageKey(store.slug));
     text = applyStarterProductFlags(text);
     text = applyStarterCategories(text, categories);
+    // Replace the source hero path before rewriteTreeRefs changes it to the
+    // tenant mount. This is shared by every store using Wig Starter.
+    text = applyHeroImage(text, 'wig-starter', store.theme);
     // Keep the configured brand as one complete wordmark. Splitting it into
     // first/remaining words caused the second half to be pushed into the mobile
     // menu and styled at a smaller size. The mobile footer also shipped a
@@ -365,11 +371,10 @@ async function readStarterAsset(
     if (editorialStart >= 0 && newArrivalsStart > editorialStart) {
       text = text.slice(0, editorialStart) + text.slice(newArrivalsStart);
     }
-    // Apply the tenant's uploaded hero before removing any remaining bundled
-    // demo image paths. Doing this in the opposite order turns the hero into
-    // an empty placeholder, which is why an uploaded image appeared as a tint.
-    text = applyHeroImage(text, 'wig-starter', store.theme);
   }
+  // Rewrite remaining template-owned root paths only after tenant-specific
+  // substitutions, so uploaded absolute URLs are never rewritten.
+  text = rewriteTreeRefs(text, mount);
   if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
     text = clearStarterDemoImages(text);
   }
