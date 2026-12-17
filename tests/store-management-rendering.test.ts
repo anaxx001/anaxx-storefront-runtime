@@ -29,7 +29,8 @@ describe('store-specific storefront presentation', () => {
       categories: [],
       mount: '/tpl/naya-hair',
     });
-    expect((result.store as any).logo).toContain('/brand/wordmark-123.svg');
+    expect((result.store as any).logo).toBe('https://cdn.example/logo.png');
+    expect((result.store as any).wordmarkImage).toContain('/brand/wordmark-123.svg');
   });
 
   it('uses each store own brand copy and never injects a generic image placeholder', () => {
