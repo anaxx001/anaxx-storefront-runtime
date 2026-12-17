@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements } from './skin-copy';
-import { applyHeroImage } from './hero-image';
+import { applyHeroImage, heroImageFor } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
@@ -139,6 +139,7 @@ function setPaletteTokens(text: string, palette: Record<string, string>): string
  */
 export interface SkinFacts {
   products: number;
+  heroImage?: string;
   categories: Array<{ name: string; slug: string; image?: string }>;
 }
 
@@ -160,8 +161,13 @@ export function applySkinBundle(
 
   let out = text;
 
-  // 0. the store's own hero image, when it set one
-  out = applyHeroImage(out, 'skin-growth', store.theme);
+  // 0. Use the owner's chosen hero first; when none is saved, use a real
+  // product photo instead of leaving the template's sample campaign image.
+  const fallbackHero = facts?.heroImage || '';
+  const heroTheme = heroImageFor(store.theme) || !fallbackHero
+    ? store.theme
+    : { ...copy, hero_image_url: fallbackHero };
+  out = applyHeroImage(out, 'skin-growth', heroTheme);
 
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
@@ -370,7 +376,10 @@ export async function skinFactsFor(
       : [...new Set(products.map((p) => (p.category || '').trim()).filter(Boolean))].map(
           (name) => ({ name, slug: slugifyCategory(name), image: imageFor(name) })
         );
-    return { products: products.length, categories };
+    const heroImage = products
+      .flatMap((product) => gallery(product))
+      .find((url) => /^https:\/\//i.test(url)) || '';
+    return { products: products.length, heroImage, categories };
   } catch {
     return { products: 0, categories: [] };
   }
