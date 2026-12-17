@@ -50,6 +50,36 @@ export const STARTER_COPY_PROBES: CopyProbe[] = [
     fallback: "Wigs, bundles, closures and frontals for everyday wear and special occasions.",
   },
   {
+    key: "footer.shop.1",
+    literal: "All products",
+    fallback: "All products",
+    before: 'shop:[{label:"',
+  },
+  {
+    key: "footer.shop.2",
+    literal: "Lace front wigs",
+    fallback: "Lace front wigs",
+    before: 'to:"/shop"},{label:"',
+  },
+  {
+    key: "footer.shop.3",
+    literal: "Glueless wigs",
+    fallback: "Glueless wigs",
+    before: 'to:"/shop?category=lace-front-wigs"},{label:"',
+  },
+  {
+    key: "footer.shop.4",
+    literal: "HD lace wigs",
+    fallback: "HD lace wigs",
+    before: 'to:"/shop?category=glueless-wigs"},{label:"',
+  },
+  {
+    key: "footer.shop.5",
+    literal: "Bundles",
+    fallback: "Bundles",
+    before: 'to:"/shop?category=hd-lace-wigs"},{label:"',
+  },
+  {
     key: "hero.eyebrow",
     literal: "Your hair. Your confidence.",
     fallback: "Hair, chosen with care",
