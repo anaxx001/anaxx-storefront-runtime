@@ -94,6 +94,8 @@ function Home() {
   const featured = products.filter((p) => p.featured);
   const spotlight = featured.length ? featured : products.slice(0, 4);
   const recent = products.filter((p) => p.isNew && !spotlight.includes(p));
+  const heroProduct = spotlight.find((p) => p.images?.[0]?.src);
+  const heroProductImage = heroProduct?.images?.[0];
   return h(
     React.Fragment,
     null,
@@ -126,11 +128,15 @@ function Home() {
           link("/collections", "Collections", "btn btn--ghost"),
         ),
       ),
+      heroProductImage && h(
+        Link,
+        { className: "hero__product-panel", to: "/product/" + heroProduct.id, "aria-label": heroProduct.name },
+        image(heroProductImage.src, heroProductImage.alt || heroProduct.name, { loading: "eager" }),
+      ),
     ),
-    h(CategoryRow),
     benefits?.length > 0 &&
       box(
-        "marquee",
+        "marquee hero-trust",
         box(
           "marquee__track",
           h(
@@ -140,6 +146,7 @@ function Home() {
           ),
         ),
       ),
+    h(CategoryRow),
     h(
       "section",
       { className: "container picks", "aria-labelledby": "bestsellers-title" },
