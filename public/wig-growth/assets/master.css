@@ -2520,3 +2520,5 @@ body:has(.hero) .mobile-dock [href="/"] {
     transform: none !important;
   }
 }
+
+/* Final ChiChi Galore preview build includes the scoped header and complete-image fit fixes. */
