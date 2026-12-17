@@ -100,16 +100,19 @@ describe('transparent hero cutout', () => {
   });
 
 
-  it('uses the full-frame mobile hero, desktop editorial triptych, and trust strip immediately below', () => {
+  it('renders three independently uploaded hero images on desktop and only the centre image on mobile', () => {
     const css = read('public/wig-growth/assets/master.css');
-    expect(css).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(190px, .72fr)');
+    expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
+    expect(css).toContain('.hero__frame--center');
     expect(css).toContain('object-fit: contain');
     expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
     const pages = read('public/wig-growth/app/pages.js');
-    expect(pages).toContain('hero__product-panel');
+    expect(pages).toContain('heroImages.left');
+    expect(pages).toContain('heroImages.center');
+    expect(pages).toContain('heroImages.right');
+    expect(pages).not.toContain('hero__product-panel');
     expect(pages.indexOf('"marquee hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
-    expect(pages).toContain('heroProductImage.src');
   });
 
   it('uses the requested reference trust icon sequence', () => {
