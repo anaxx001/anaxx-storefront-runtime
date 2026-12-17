@@ -307,7 +307,12 @@ function heroSplit(vm: ViewModel): string {
 
 export function hero(vm: ViewModel): string {
   if (!vm.products.length) return '';
-  if (vm.theme.layout === 'split' || vm.theme.layout === 'plain') return heroSplit(vm);
+  const uploadedPng = Boolean(
+    vm.theme.palette.hero_image_url &&
+    vm.hero.image &&
+    /\.png(?:[?#]|$)/i.test(vm.hero.image)
+  );
+  if (uploadedPng || vm.theme.layout === 'split' || vm.theme.layout === 'plain') return heroSplit(vm);
   return heroFullbleed(vm);
 }
 
