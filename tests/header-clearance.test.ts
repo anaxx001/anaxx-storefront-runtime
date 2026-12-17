@@ -89,4 +89,11 @@ describe('header clearance', () => {
     expect(html).toContain('brand--image');
   });
 
+
+  it('gives an uploaded logo descriptive store-name alt text', () => {
+    const html = header(vm({ logo_url: 'https://cdn.example.com/wordmark.png' }));
+    expect(html).toContain('alt="Jolly Boys"');
+    expect(html).toContain('width="280" height="50"');
+  });
+
 });
