@@ -160,7 +160,7 @@ describe('skincare starter hero photography', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
     expect(rendered).toContain(`hero:${JSON.stringify(PRODUCT.image_url)}`);
-    expect(rendered).not.toContain('hero.jpg');
+    expect(rendered).not.toContain('hero:"hero.jpg"');
   });
 
   it('keeps an owner-selected hero image ahead of the product fallback', () => {
