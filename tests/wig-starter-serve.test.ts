@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Store } from '../src/lib/types';
 import {
   applyStarterBasename,
+  applyStarterProductFlags,
   cartStorageKey,
   generateStoreConfig,
   injectStarterLayers,
@@ -63,6 +64,12 @@ describe('the starter store config', () => {
 
 describe('the served starter bundle', () => {
   const bundle = readFileSync(BUNDLE, 'utf8');
+
+  it('uses explicit product flags for Bestsellers and New Arrivals', () => {
+    const rendered = applyStarterProductFlags(bundle);
+    expect(rendered).toContain('featured:!!e.is_featured,isNew:!!e.is_new');
+    expect(rendered).not.toContain('featured:t<8,isNew:t<3');
+  });
 
   it('carries no store-specific word when a store has said nothing', () => {
     const rendered = applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug));
