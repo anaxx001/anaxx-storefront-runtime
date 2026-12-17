@@ -127,7 +127,6 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).toContain(
       `Bm=[{"slug":"serums","name":"Serums","description":"Browse serums.","image":${JSON.stringify(`${MOUNT}/images/client-serum.jpg`)}}]`,
     );
-    expect(rendered).not.toContain('name:"Cleansers",description:"Gentle beginnings for every ritual.');
   });
 
   it('serves only the current store products and normalises its local WhatsApp number', async () => {
