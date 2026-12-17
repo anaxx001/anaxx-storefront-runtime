@@ -752,20 +752,41 @@ img.fallback {
   }
 }
 
+/* ChiChi Galore responsive image system
+   Keep the source photograph intact. Each use gets a deliberate frame ratio;
+   images are contained and centered inside that frame rather than cropped. */
+main img {
+  object-fit: contain !important;
+  object-position: center !important;
+}
 
-
-/* Uploaded campaign images: keep the complete original frame visible on every
-   viewport. The media layer now spans the whole hero instead of being cropped
-   into a narrow desktop column. */
+/* Homepage hero: an editorial split on desktop, full-width natural image on
+   mobile. The image's intrinsic ratio determines its mobile height. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: stretch;
+  min-height: clamp(520px, 44vw, 720px);
+  max-height: none;
+  overflow: hidden;
+  background: var(--wash);
+  color: var(--ink);
+}
 .hero__media {
-  inset: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  grid-column: 2;
+  grid-row: 1;
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--wash);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 .hero__media img {
   display: block;
@@ -773,147 +794,413 @@ img.fallback {
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-  background: var(--wash);
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: none !important;
+  opacity: 1 !important;
 }
 .hero__veil {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wash) 96%, transparent) 0%, color-mix(in srgb, var(--wash) 84%, transparent) 30%, transparent 74%);
+  display: none;
 }
-@media (min-width: 980px) {
-  .hero {
-    min-height: clamp(470px, 45vw, 680px);
-  }
-  .hero__media {
-    width: 100%;
-  }
-  [aria-labelledby="categories-title"] {
-    padding-block: clamp(1.8rem, 3vw, 2.6rem);
-  }
-  [aria-labelledby="categories-title"] .c-grid {
-    justify-content: center;
-    gap: clamp(0.8rem, 1.25vw, 1.25rem);
-  }
-  [aria-labelledby="categories-title"] .c-grid__cell {
-    flex: 0 1 180px;
-    max-width: 190px;
-  }
-  [aria-labelledby="categories-title"] .c-tile img {
-    width: clamp(108px, 8.5vw, 136px);
-  }
-  [aria-labelledby="categories-title"] .c-tile__name {
-    font-size: clamp(1rem, 1.12vw, 1.18rem);
-    font-weight: 750;
-    color: var(--ink);
-  }
+.hero__content {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: 100%;
+  max-width: none;
+  padding: clamp(2rem, 4.5vw, 4.5rem);
+  color: var(--ink);
+}
+.hero__eyebrow,
+.hero__line,
+.hero__support,
+.hero__ctas {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.hero__eyebrow {
+  max-width: none;
+  color: var(--ink-muted);
+  font-size: clamp(0.72rem, 0.9vw, 0.88rem);
+  letter-spacing: 0.18em;
+}
+.hero__title {
+  max-width: none;
+  margin-top: 1rem;
+  color: var(--ink);
+  font-size: clamp(2.8rem, 5.2vw, 5.4rem);
+  line-height: 0.98;
+}
+.hero__line {
+  color: inherit;
+}
+.hero__support {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  color: var(--ink-muted);
+  font-size: clamp(1rem, 1.15vw, 1.12rem);
+  line-height: 1.7;
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: none;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+.hero__ctas .btn {
+  min-height: 50px;
+  padding-inline: 1.4rem;
+  font-size: 0.88rem;
+}
+.hero__ctas .btn--ghost {
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 @media (max-width: 979px) {
   .hero {
-    min-height: clamp(420px, 112vw, 560px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
   }
   .hero__media {
+    position: relative;
+    inset: auto;
     width: 100%;
-    height: 100%;
+    height: auto;
+    min-height: 0;
+    display: block;
+    order: 0;
   }
   .hero__media img {
-    object-fit: contain;
-    object-position: center;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    object-fit: contain !important;
+    object-position: center center !important;
   }
-  .hero__veil {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--wash) 88%, transparent) 0%, color-mix(in srgb, var(--wash) 74%, transparent) 38%, transparent 82%);
+  .hero__content {
+    order: 1;
+    width: 100%;
+    padding: clamp(1.5rem, 5vw, 2.4rem) var(--gutter) clamp(2rem, 6vw, 3rem);
   }
-  [aria-labelledby="categories-title"] {
-    padding-block: 1.4rem 1.8rem;
+  .hero__eyebrow {
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
   }
-  [aria-labelledby="categories-title"] .c-grid {
-    justify-content: center;
-    gap: clamp(0.65rem, 2.2vw, 1rem);
-    overflow-x: auto;
-    padding: 0.4rem 0.2rem;
+  .hero__title {
+    max-width: none;
+    margin-top: 0.75rem;
+    font-size: clamp(2.1rem, 7.8vw, 3.5rem);
+    line-height: 1;
   }
-  [aria-labelledby="categories-title"] .c-grid__cell {
-    flex: 0 0 clamp(88px, 24vw, 116px);
-    min-width: 0;
+  .hero__support {
+    max-width: 58ch;
+    margin-top: 0.9rem;
+    font-size: clamp(0.98rem, 3.6vw, 1.08rem);
   }
-  [aria-labelledby="categories-title"] .c-tile img {
-    width: clamp(76px, 21vw, 104px);
+  .hero__ctas {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
   }
-  [aria-labelledby="categories-title"] .c-tile__name {
-    font-size: clamp(0.88rem, 3.4vw, 1rem);
-    font-weight: 750;
-    line-height: 1.25;
-    color: var(--ink);
-  }
-}
-@media (max-width: 420px) {
-  .hero {
-    min-height: 440px;
+  .hero__ctas .btn {
+    width: auto;
+    min-height: 48px;
+    padding-inline: 1.15rem;
   }
 }
 
-/* Make the store assurances readable at a glance on desktop and mobile. */
-.assure {
-  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+/* Category cards: larger square image frames and clear labels. */
+[aria-labelledby="categories-title"] {
+  padding-block: clamp(2rem, 4vw, 3.25rem);
 }
-.assure__inner {
-  gap: clamp(1rem, 2.4vw, 2rem);
+[aria-labelledby="categories-title"] .c-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  justify-content: center;
+  gap: clamp(1rem, 2.1vw, 1.65rem);
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  overflow: visible !important;
+  padding: 0.35rem 0;
 }
-.assure__item {
-  gap: 0.9rem;
-  align-items: center;
+[aria-labelledby="categories-title"] .c-grid__cell {
+  min-width: 0;
+  max-width: none !important;
+  text-align: center;
 }
-.assure__ico {
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--champagne) 20%, var(--paper));
-  color: var(--espresso);
-}
-.assure__ico .ico {
-  width: 25px;
-  height: 25px;
-}
-.assure__t {
-  font-size: clamp(0.95rem, 1.1vw, 1.08rem);
-  line-height: 1.3;
-  font-weight: 750;
+[aria-labelledby="categories-title"] .c-tile {
+  display: grid !important;
+  grid-template-rows: auto 1fr;
+  justify-items: stretch;
+  gap: 0.8rem;
+  aspect-ratio: auto !important;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
 }
-.assure__d {
-  margin-top: 0.2rem;
-  font-size: clamp(0.82rem, 0.95vw, 0.92rem);
-  line-height: 1.55;
-  color: var(--ink-muted);
+[aria-labelledby="categories-title"] .c-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 14px;
+  outline: none;
+  background: var(--beige);
 }
-@media (max-width: 760px) {
-  .assure {
-    padding-block: 1.25rem;
+[aria-labelledby="categories-title"] .c-tile__shade,
+[aria-labelledby="categories-title"] .c-tile__index,
+[aria-labelledby="categories-title"] .c-tile__cta {
+  display: none !important;
+}
+[aria-labelledby="categories-title"] .c-tile__body {
+  position: static;
+  padding: 0;
+  text-align: center;
+}
+[aria-labelledby="categories-title"] .c-tile__name {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.2vw, 1.18rem);
+  font-weight: 750;
+  line-height: 1.3;
+}
+@media (max-width: 979px) {
+  [aria-labelledby="categories-title"] {
+    padding-block: 1.8rem 2.2rem;
   }
-  .assure__inner {
-    gap: 1rem;
+  [aria-labelledby="categories-title"] .c-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+    max-width: 680px;
   }
-  .assure__item {
-    gap: 0.8rem;
-    padding-block: 0.5rem;
+  [aria-labelledby="categories-title"] .c-tile {
+    gap: 0.65rem;
   }
-  .assure__ico {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
+  [aria-labelledby="categories-title"] .c-tile__name {
+    font-size: clamp(0.96rem, 3.5vw, 1.08rem);
   }
-  .assure__ico .ico {
-    width: 23px;
-    height: 23px;
+}
+
+/* Product cards, product detail, thumbnails and quick view all share a
+   consistent portrait frame while retaining the complete product photo. */
+.p-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: clamp(1rem, 2vw, 1.8rem);
+}
+.p-card__media {
+  aspect-ratio: 4 / 5;
+  background: var(--beige);
+}
+.p-card__media > img,
+.p-card__media .p-card__media-alt {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--beige);
+}
+.p-card__body {
+  gap: 0.5rem;
+}
+.p-card__cat {
+  font-size: 0.78rem;
+}
+.p-card__name {
+  font-size: clamp(1.02rem, 1.25vw, 1.22rem);
+  line-height: 1.28;
+}
+.p-card__price {
+  font-size: clamp(0.95rem, 1.12vw, 1.08rem);
+}
+.pdp__main {
+  aspect-ratio: 4 / 5;
+  background: var(--beige);
+}
+.pdp__main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.pdp__thumbs button {
+  width: 82px;
+  aspect-ratio: 4 / 5;
+  background: var(--beige);
+}
+.pdp__thumbs img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.quickview__image {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  background: var(--beige);
+}
+.quickview__image img {
+  width: 100%;
+  height: 100%;
+  max-height: 680px;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.checkout__items img {
+  width: 64px;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--beige);
+}
+
+/* Editorial, promotion, about and inspiration imagery also stays uncropped. */
+.story img,
+.edits img,
+.split-promo img,
+.about__media img,
+.hair-edit img {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--beige);
+}
+.story img,
+.edits img {
+  aspect-ratio: 4 / 5;
+}
+.split-promo img {
+  max-height: 500px;
+}
+.about__media {
+  aspect-ratio: 4 / 5;
+  background: var(--beige);
+}
+.about__media img {
+  width: 100%;
+  height: 100%;
+}
+.hair-edit {
+  aspect-ratio: 4 / 5;
+  min-height: 0;
+  background: var(--beige);
+}
+.hair-edit img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Benefits/trust strip: target the actual .marquee markup rendered by the
+   storefront, not the unused .assure selector. */
+.marquee {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: var(--page-max);
+  margin: clamp(1.4rem, 3vw, 2.5rem) auto;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--beige);
+  color: var(--ink);
+}
+.marquee__track {
+  display: block;
+  width: 100%;
+  animation: none;
+}
+.marquee ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(0.7rem, 1.5vw, 1.25rem);
+  width: 100%;
+}
+.marquee li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ivory) 82%, white);
+  color: var(--ink);
+  font-size: clamp(1rem, 1.1vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.marquee li + li {
+  border-left: 1px solid var(--line);
+}
+.marquee li svg {
+  display: block;
+  flex: 0 0 44px;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--champagne) 24%, var(--ivory));
+  color: var(--espresso);
+}
+@media (max-width: 979px) {
+  .marquee {
+    margin-block: 1.3rem 1.8rem;
+    padding: 0.9rem;
   }
-  .assure__t {
-    font-size: 0.96rem;
-    font-weight: 750;
+  .marquee ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
   }
-  .assure__d {
-    font-size: 0.84rem;
-    line-height: 1.5;
+  .marquee li {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 0.65rem;
+    font-size: clamp(0.92rem, 3.1vw, 1.02rem);
+    line-height: 1.3;
+    text-align: left;
+  }
+  .marquee li svg {
+    flex-basis: 38px;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 8px;
+  }
+  .quickview__image {
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .quickview__image img {
+    max-height: none;
+  }
+}
+@media (max-width: 380px) {
+  .marquee li {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .marquee li svg {
+    flex-basis: 34px;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 7px;
   }
 }
