@@ -1136,3 +1136,37 @@ body:has(.hero) .mobile-dock [href="/"] {
     transform: none;
   }
 }
+
+/* Final responsive corrections: mobile-only quick dock and uncropped desktop art. */
+@media (min-width: 760px) {
+  .mobile-dock {
+    display: none !important;
+  }
+  .hero__media {
+    display: grid;
+    place-items: center;
+    background: #171412;
+  }
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+@media (max-width: 759px) {
+  .mobile-dock {
+    position: fixed;
+    right: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(calc(100% - 2rem), 640px);
+    min-height: 70px;
+    padding: .35rem .55rem;
+    transform: translateX(-50%);
+  }
+  .mobile-dock a {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
