@@ -4121,7 +4121,7 @@ body {
 @media (max-width: 899px) {
   .hero--cutout .hero__panel {
     align-self: stretch;
-    justify-content: flex-start;
+    justify-content: center;
     width: min(72%, 570px);
     min-height: 100%;
     padding: clamp(48px, 8vh, 72px) var(--gutter) 360px;
