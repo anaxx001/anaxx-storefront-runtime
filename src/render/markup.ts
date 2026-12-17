@@ -156,9 +156,9 @@ export function header(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   return `<header class="head">
   <div class="wrap head__inner">
-    <a class="brand" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(vm.name)} — top of page">
+    <a class="brand${vm.logoUrl ? ' brand--image' : ''}" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(vm.name)} — top of page">
       ${logoMark(vm)}
-      <span class="brand__word" data-long="${vm.name.length > 14 ? '1' : '0'}" title="${esc(vm.name)}">${esc(vm.name)}</span>
+      ${vm.logoUrl ? '' : `<span class="brand__word" data-long="${vm.name.length > 14 ? '1' : '0'}" title="${esc(vm.name)}">${esc(vm.name)}</span>`}
     </a>
     <nav class="head__nav" aria-label="Primary">
       <a href="${esc(vm.nav.shop)}">Shop</a>
