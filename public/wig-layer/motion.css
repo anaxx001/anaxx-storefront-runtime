@@ -171,7 +171,7 @@ html.anaxx-m .anaxx-tap.anaxx-press {
 
 /* Transparent campaign cutout: Wig Growth only (its floating mobile dock is
    unique to this template). The store's existing theme supplies the canvas. */
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
   display: flex !important;
   align-items: center !important;
   min-height: min(76svh, 820px) !important;
@@ -180,7 +180,7 @@ html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero {
   color: var(--espresso, #291c1b) !important;
   overflow: hidden !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__media {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
   inset: 0 0 0 auto !important;
   left: auto !important;
   width: min(61%, 900px) !important;
@@ -192,7 +192,7 @@ html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__media {
   background: transparent !important;
   z-index: 1 !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__media img {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media img {
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
@@ -202,10 +202,10 @@ html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__media i
   opacity: 1 !important;
   transform: none !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__veil {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
   display: none !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__content {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
   position: relative !important;
   z-index: 2 !important;
   width: 54% !important;
@@ -214,57 +214,57 @@ html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__content
   padding: clamp(54px, 8vw, 110px) 0 clamp(54px, 8vw, 110px) max(var(--gutter), 6vw) !important;
   color: var(--espresso, #291c1b) !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__eyebrow,
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__title,
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__line,
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__support {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__eyebrow,
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title,
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__line,
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__support {
   color: var(--espresso, #291c1b) !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__title {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
   max-width: 11ch !important;
   font-size: clamp(3.2rem, 6.3vw, 6.5rem) !important;
   line-height: .94 !important;
   font-weight: 600 !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__support {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__support {
   max-width: 39ch !important;
   font-size: clamp(1rem, 1.35vw, 1.15rem) !important;
   line-height: 1.6 !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas {
   justify-content: flex-start !important;
   align-items: center !important;
   gap: 12px !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas .btn--light {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn--light {
   background: var(--espresso, #291c1b) !important;
   border-color: var(--espresso, #291c1b) !important;
   color: var(--ivory, #faf6f0) !important;
 }
-html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas .btn--ghost {
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn--ghost {
   background: transparent !important;
   border-color: color-mix(in srgb, var(--espresso, #291c1b) 48%, transparent) !important;
   color: var(--espresso, #291c1b) !important;
 }
 @media (max-width: 759px) {
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
     align-items: flex-start !important;
     min-height: clamp(650px, calc(100svh - var(--header-h) - var(--announce-h)), 790px) !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__content {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
     width: 76% !important;
     max-width: 560px !important;
     padding: 42px 0 300px max(var(--gutter), 1.1rem) !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__title {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
     max-width: 9ch !important;
     font-size: clamp(2.65rem, 10.5vw, 4.1rem) !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__support {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__support {
     max-width: 30ch !important;
     font-size: .94rem !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas {
     display: flex !important;
     flex-direction: row !important;
     justify-content: flex-start !important;
@@ -273,28 +273,28 @@ html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas .b
     gap: 8px !important;
     margin-top: 16px !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas .btn {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn {
     min-height: 44px !important;
     padding: .65rem 1rem !important;
     font-size: .84rem !important;
     white-space: nowrap !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__media {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
     inset: auto 0 0 auto !important;
     width: min(78%, 590px) !important;
     height: 59% !important;
   }
 }
 @media (max-width: 390px) {
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__content {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
     width: 79% !important;
     padding-top: 34px !important;
     padding-bottom: 280px !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__title {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
     font-size: clamp(2.4rem, 10.7vw, 3.2rem) !important;
   }
-  html.anaxx-m:has(.mobile-dock):has(.hero__media img[src*=".png"]) .hero__ctas .btn {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn {
     padding-inline: .8rem !important;
     font-size: .79rem !important;
   }
