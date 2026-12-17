@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroImageFor } from './hero-image';
+import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
@@ -449,7 +449,7 @@ export function repairSkinCss(text: string, themeRaw?: unknown): string {
   let out = text;
   if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
   if (themeRaw !== undefined) out += skinPaletteCss(themeRaw);
-  out += `\n${SKIN_REVEAL_CSS}`;
+  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}`;
   return out;
 }
 
