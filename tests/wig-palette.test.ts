@@ -58,7 +58,7 @@ describe('the palette layer', () => {
       wordmark_image_url: 'https://project.supabase.co/storage/v1/object/public/media/stores/naya/brand/wordmark-123.svg',
     });
     expect(css).toContain('.wordmark__text');
-    expect(css).toContain('display: none !important');
+    expect(css).toContain('display:none !important');
     expect(css).toContain('object-fit:contain');
     expect(css).toContain('max-height:64px');
     expect(css).toContain('flex-direction:row');
