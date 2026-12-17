@@ -85,7 +85,8 @@ describe('header clearance', () => {
     const brand = html.match(/<a class="brand[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? '';
     expect(brand).toContain('class="brand__logo"');
     expect(brand).not.toContain('brand__word');
-    expect(brand).not.toContain('Jolly Boys');
+    expect(brand).not.toContain('<span class="brand__word"');
+    expect(brand).not.toContain('<span class="brand__accent"');
     expect(html).toContain('brand--image');
   });
 
