@@ -95,6 +95,9 @@ export function isWigStarterTenant(store: Store): boolean {
 }
 
 /* ------------------------------------------------------------ substitutions */
+const CATEGORY_FALLBACK = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20534%20534%22%3E%3Crect%20width%3D%22534%22%20height%3D%22534%22%20fill%3D%22%23496f50%22%2F%3E%3Cg%20fill%3D%22%23e7edf0%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%20207c-12-20%205-48%2031-47%201-37%2039-54%2071-37%2015-43%2076-44%2092-2%2036-8%2058%2030%2032%2053-17%2015-39%2013-57%207-31%2028-70%2024-94%2013-26%2018-59%2019-75%2013z%22%2F%3E%3Cpath%20d%3D%22M134%2089c-10-18%203-34%2021-34%202-26%2028-38%2050-25%2016-29%2055-20%2059%2013%2025%202%2033%2027%2012%2040-18%2011-34%204-47%200-23%2019-51%2014-67%207-12%206-22%206-28-1z%22%2F%3E%3Cpath%20d%3D%22M310%20137c-10-24%208-48%2031-43%2015-28%2051-17%2050%2015%2022%2015%2016%2043-8%2052%2024%2020%208%2050-17%2048-12%2028-47%2025-54-4-29-8-31-42-2-54z%22%2F%3E%3Cpath%20d%3D%22M80%20318c-18-34%204-74%2042-72%2010-49%2067-65%2099-29%2035-19%2076%207%2070%2045%2031%2027%2014%2073-25%2078%206%2047-42%2075-78%2047-37%2025-85%202-81-42-30%202-49-12-27-27z%22%2F%3E%3Cpath%20d%3D%22M318%20406c-18-34%205-68%2040-69%208-44%2058-60%2089-31%2034-12%2068%2014%2061%2048%2029%2022%2017%2063-20%2070-21%2031-61%2025-79%208-33%2019-76%206-77-26-8%202-14%202-14%200z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+
+
 /** Replace the starter's six baked-in category cards with this store's own rows. */
 export function applyStarterCategories(text: string, categories: StoreCategory[]): string {
   const pattern = /\[\{id:"lace-front-wigs"[\s\S]*?\}\]/;
@@ -110,7 +113,7 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
     while (seen.has(id)) id = slug(name, index) + '-' + suffix++;
     seen.add(id);
     const raw = typeof row.image_url === 'string' ? row.image_url.trim() : '';
-    const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/\s/.test(raw) && !raw.includes('\\') ? raw : '';
+    const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/\s/.test(raw) && !raw.includes('\\') ? raw : CATEGORY_FALLBACK;
     return { id, name, shortName: name, caption: '', description: '', image, imageAlt: name };
   }).filter((row) => row.name);
   return text.replace(pattern, JSON.stringify(rows));
