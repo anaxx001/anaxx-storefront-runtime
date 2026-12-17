@@ -24,6 +24,7 @@ import { isSkinGrowth } from '../src/lib/theme';
 import {
   applySkinBasename,
   applySkinBundle,
+  applySkinFacts,
   isSkinGrowthTenant,
   skinCartKey,
   skinGrowthPageResponse,
@@ -542,5 +543,30 @@ describe('skincare growth mobile chrome', () => {
     expect(res.status).toBe(200);
     const css = await res.text();
     expect(css).toContain('overflow-x: clip !important');
+  });
+});
+
+
+describe('category photography', () => {
+  it('uses a matching store product photo instead of leaving skincare category tiles image-free', () => {
+    const source = '$n=[{slug:"cleansers",name:"Cleansers",description:"",image:""}]';
+    const rendered = applySkinFacts(source, {
+      products: 1,
+      categories: [{
+        name: 'Cleansers',
+        slug: 'cleansers',
+        image: 'https://cdn.example.test/cleanser.jpg',
+      }],
+    });
+    expect(rendered).toContain('image:"https://cdn.example.test/cleanser.jpg"');
+  });
+
+  it('keeps the image empty when a category has no matching product photo', () => {
+    const source = '$n=[{slug:"cleansers",name:"Cleansers",description:"",image:""}]';
+    const rendered = applySkinFacts(source, {
+      products: 0,
+      categories: [{ name: 'Cleansers', slug: 'cleansers' }],
+    });
+    expect(rendered).toContain('image:""');
   });
 });
