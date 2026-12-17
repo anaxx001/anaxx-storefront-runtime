@@ -2147,8 +2147,8 @@ body:has(.hero) .mobile-dock [href="/"] {
 }
 
 
-/* Wig Growth desktop-only layered hero composition.
-   Inherit the existing theme, typography, copy, navigation and trust strip. */
+/* Wig Growth desktop hero: one full-width campaign scene with centred copy.
+   Desktop only. The existing mobile centre-image treatment remains untouched. */
 @media (min-width: 1100px) {
   .hero.hero--gallery-3 {
     position: relative;
@@ -2159,7 +2159,7 @@ body:has(.hero) .mobile-dock [href="/"] {
     min-height: 460px;
     height: clamp(460px, 42vw, 660px);
     max-height: 700px;
-    margin-inline: 0;
+    margin: 0;
     padding: 0;
     overflow: hidden;
   }
@@ -2179,93 +2179,108 @@ body:has(.hero) .mobile-dock [href="/"] {
     position: absolute;
     top: 0;
     bottom: 0;
+    width: 57%;
     display: block;
     overflow: visible;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
-  }
-
-  .hero.hero--gallery-3 .hero__frame--left {
-    left: 18%;
-    width: 44%;
     z-index: 1;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 78%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
   }
 
+  /* Three overlapping, evenly distributed figures spanning edge to edge. */
+  .hero.hero--gallery-3 .hero__frame--left {
+    left: -8%;
+  }
   .hero.hero--gallery-3 .hero__frame--center {
-    left: 37%;
-    width: 46%;
-    z-index: 3;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%);
+    left: 21.5%;
   }
-
   .hero.hero--gallery-3 .hero__frame--right {
-    left: 59%;
-    width: 41%;
-    z-index: 2;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%);
+    left: 51%;
   }
 
   .hero.hero--gallery-3 .hero__frame img {
     display: block;
     object-fit: contain;
+    object-position: center bottom;
     filter: none;
     opacity: 1;
     background: transparent;
-  }
-
-  .hero.hero--gallery-3 .hero__frame--center img {
-    transform: scale(1.055);
-    transform-origin: center bottom;
   }
 
   .hero.hero--gallery-3 .hero__veil {
     display: none !important;
   }
 
+  /* Copy is centred over the shared image layer, not assigned a side column. */
   .hero.hero--gallery-3 .hero__content {
     position: absolute;
-    z-index: 4;
-    inset: 0 auto 0 clamp(28px, 5.5vw, 88px);
+    z-index: 3;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    width: min(35%, 470px);
-    max-width: 470px;
+    width: 100%;
+    max-width: none;
     min-width: 0;
     min-height: 0;
-    padding: clamp(28px, 3.8vw, 56px) 12px;
+    padding: clamp(34px, 5vw, 68px) 24px;
+    margin: 0;
+    text-align: center;
+    color: var(--ivory, #fffaf4);
     background: transparent;
     isolation: isolate;
   }
 
-  /* A feathered theme-colour vignette behind copy only; never filters images. */
+  /* Soft radial shade behind the centred copy; no panel and no image blur. */
   .hero.hero--gallery-3 .hero__content::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -12% -34% -12% -20%;
+    left: 50%;
+    top: 50%;
+    width: min(76vw, 980px);
+    height: 118%;
+    transform: translate(-50%, -50%);
     background: radial-gradient(
-      ellipse at 30% 50%,
-      color-mix(in srgb, var(--espresso, #211715) 96%, transparent) 0%,
-      color-mix(in srgb, var(--espresso, #211715) 84%, transparent) 43%,
-      color-mix(in srgb, var(--espresso, #211715) 48%, transparent) 70%,
+      ellipse at center,
+      color-mix(in srgb, var(--espresso, #211715) 92%, transparent) 0%,
+      color-mix(in srgb, var(--espresso, #211715) 76%, transparent) 34%,
+      color-mix(in srgb, var(--espresso, #211715) 38%, transparent) 61%,
       transparent 100%
     );
-    filter: blur(22px);
+    filter: blur(18px);
     pointer-events: none;
+  }
+
+  .hero.hero--gallery-3 .hero__eyebrow,
+  .hero.hero--gallery-3 .hero__title,
+  .hero.hero--gallery-3 .hero__support {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+
+  .hero.hero--gallery-3 .hero__title {
+    max-width: 15ch;
+  }
+
+  .hero.hero--gallery-3 .hero__support {
+    max-width: 42ch;
   }
 
   .hero.hero--gallery-3 .hero__ctas {
     display: flex;
+    justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
     width: auto;
     max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
