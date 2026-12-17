@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { buildViewModel } from '../src/lib/view-model';
+import { hero } from '../src/render/markup';
+import type { Product, Store } from '../src/lib/types';
+import type { Resolution } from '../src/lib/resolve';
+
+const store = (theme: Record<string, string>): Store => ({
+  id: 'hero-store',
+  name: 'Example Studio',
+  slug: 'example-studio',
+  tagline: 'Hair and beauty',
+  logo_url: null,
+  theme,
+  currency: 'NGN',
+  whatsapp_number: '2348012345678',
+  status: 'live',
+  tier: 'growth',
+});
+
+const product = (image: string): Product => ({
+  id: 'p-1',
+  name: 'Signature piece',
+  description: 'A product description.',
+  price: 45000,
+  price_was: null,
+  currency: 'NGN',
+  category: 'Featured',
+  image_url: image,
+  images: null,
+  stock_status: 'in_stock',
+  sort_order: 1,
+});
+
+const resolution: Resolution = {
+  slug: 'example-studio',
+  source: 'path',
+  preview: false,
+  tierOverride: null,
+  host: 'anaxx-storefront-preview.pages.dev',
+  malformed: false,
+  reason: null,
+};
+
+const read = (path: string) =>
+  readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
+
+describe('transparent hero cutout', () => {
+  it('uses the same PNG hero asset in a theme-aware split composition across standard themes', () => {
+    const theme = { preset: 'ivory-bronze', hero_image_url: 'https://cdn.example.test/cutout.png' };
+    const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
+    const html = hero(vm);
+    expect(html).toContain('hero--cutout');
+    expect(html).toContain('data-hero-cutout="1"');
+    expect(html).toContain('https://cdn.example.test/cutout.png');
+    expect(html).toContain('hero__actions');
+    expect(html).toContain('WhatsApp');
+  });
+
+  it('does not apply the cutout treatment to ordinary JPG hero uploads', () => {
+    const theme = { preset: 'ivory-bronze', hero_image_url: 'https://cdn.example.test/campaign.jpg' };
+    const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
+    const html = hero(vm);
+    expect(html).toContain('hero--bleed');
+    expect(html).not.toContain('hero--cutout');
+  });
+
+  it('keeps copy and CTAs above the transparent image and left aligned on mobile', () => {
+    const css = read('src/styles/app.css');
+    const block = css.slice(css.indexOf('/* ── owner-selected transparent hero cutout'), css.length);
+    expect(block).toContain('object-fit: contain');
+    expect(block).toContain('object-position: right bottom');
+    expect(block).toContain('justify-content: flex-start');
+    expect(block).toContain('@media (max-width: 899px)');
+    expect(block).toContain('width: min(76%, 580px)');
+  });
+
+  it('adds the matching composition to wig and skincare template pipelines without editing their vendor trees', () => {
+    const wigLayer = read('public/wig-layer/motion.css');
+    const skinGrowth = read('src/wig/skin.ts');
+    const skinStarter = read('src/wig/skin-starter.ts');
+    expect(wigLayer).toContain('html.anaxx-m:has(.hero__media img[src*=".png"])');
+    expect(skinGrowth).toContain('SKIN_HERO_CUTOUT_CSS');
+    expect(skinStarter).toContain('SKIN_HERO_CUTOUT_CSS');
+  });
+});
