@@ -346,11 +346,17 @@ async function readStarterAsset(
     // hard-coded sample prefix; replace that with the complete store name.
     const customWordmark = starterCopy['brand.wordmark'] || store.name || 'Store';
     const customWordmarkAccent = starterCopy['brand.wordmarkAccent'] || '';
+    const customWordmarkImage = starterCopy['brand.wordmarkImage'] || '';
     text = text.replace(
       /wordmark:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\[0\],wordmarkAccent:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\.slice\(1\)\.join\(" "\)\.toLowerCase\(\)/,
       'wordmark:' + JSON.stringify(customWordmark) + ',wordmarkAccent:' + JSON.stringify(customWordmarkAccent)
     );
     text = text.replace(/children:\["[^"]*",J\.wordmarkAccent\]/, 'children:[J.name]');
+    if (customWordmarkImage) {
+      const original = 's.jsxs("span",{className:"wordmark__text",children:[J.wordmark,s.jsx("span",{className:"wordmark__accent",children:J.wordmarkAccent})]})';
+      const image = 's.jsx("img",{src:' + JSON.stringify(customWordmarkImage) + ',alt:J.name,className:"wordmark__image",style:{display:"block",maxWidth:"180px",maxHeight:"48px",width:"auto",height:"auto",objectFit:"contain"}})';
+      text = text.replace(original, image);
+    }
     // The category cards are replaced with this store's database rows below.
     // If no categories exist, remove the section rather than showing sample tiles.
     if (!categories.length) {
