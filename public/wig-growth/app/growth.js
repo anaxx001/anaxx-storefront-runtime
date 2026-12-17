@@ -337,17 +337,29 @@ const Ie = (e) => ({
         s.jsx("path", { d: "M12 14.6V20" }),
       ],
     }),
-  /* The four assurances carry a fixed icon each, in reading order. Anything
-     beyond four falls back to the star rather than inventing a symbol. */
+  /* Trust-strip icons follow the reference: quality sparkle, verified shield,
+     delivery truck and secure payment wallet. */
   BenefitIcon = ({ index = 0, ...e }) =>
     (index === 0
-      ? s.jsx(Texture, e)
+      ? s.jsx(Is, e)
       : index === 1
-        ? s.jsx(Lengths, e)
+        ? s.jsxs("svg", {
+            ...Ie(e),
+            children: [
+              s.jsx("path", { d: "M12 21s7-3.5 7-9V5l-7-2-7 2v7c0 5.5 7 9 7 9z" }),
+              s.jsx("path", { d: "m9 12 2 2 4-4" }),
+            ],
+          })
         : index === 2
           ? s.jsx(Truck, e)
           : index === 3
-            ? s.jsx(Support, e)
+            ? s.jsxs("svg", {
+                ...Ie(e),
+                children: [
+                  s.jsx("rect", { x: "3", y: "5", width: "18", height: "14", rx: "2" }),
+                  s.jsx("path", { d: "M3 9h18M7 15h4" }),
+                ],
+              })
             : s.jsx(Is, e)),
   navigation = [
     { label: "Home", to: "/" },
