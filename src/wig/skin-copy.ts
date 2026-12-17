@@ -180,7 +180,7 @@ export function suppliedCopy(themeRaw: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   for (const entry of SKIN_COPY) {
     const direct = p[`copy_${entry.key}`];
-    if (typeof direct === 'string' && direct.trim()) out[entry.key] = direct.trim();
+    if (typeof direct === 'string') out[entry.key] = direct.trim();
   }
   // Nested { copy: {…} } is the shape the admin's copy editor writes.
   const nestedRaw = p.copy;
@@ -190,7 +190,7 @@ export function suppliedCopy(themeRaw: unknown): Record<string, string> {
       for (const entry of SKIN_COPY) {
         const v = nested[entry.key];
         // A nested value never overwrites a flat one, but either is fine.
-        if (typeof v === 'string' && v.trim() && !out[entry.key]) out[entry.key] = v.trim();
+        if (typeof v === 'string' && !(entry.key in out)) out[entry.key] = v.trim();
       }
     } catch {
       /* a malformed copy blob is ignored rather than taking the page down */
