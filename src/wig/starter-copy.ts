@@ -837,5 +837,5 @@ export function copyProbeCounts(text: string): Array<{ key: string; count: numbe
  * supplied separately through store data/config and is therefore unaffected.
  */
 export function clearStarterDemoImages(text: string): string {
-  return text.replace(/\\/images\\/[A-Za-z0-9._/-]+/g, '');
+  return text.replace(/\\/images\\/[A-Za-z0-9._/-]+/g, 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=');
 }
