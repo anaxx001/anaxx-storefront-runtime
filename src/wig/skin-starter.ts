@@ -271,8 +271,14 @@ export function applySkinStarterBundle(
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
+  let nestedCopy: Record<string, unknown> = {};
+  const nestedRaw = copy.copy;
+  if (nestedRaw && typeof nestedRaw === 'object') nestedCopy = nestedRaw as Record<string, unknown>;
+  else if (typeof nestedRaw === 'string' && nestedRaw.trim().startsWith('{')) {
+    try { nestedCopy = JSON.parse(nestedRaw) as Record<string, unknown>; } catch (e) { nestedCopy = {}; }
+  }
   const supplied = (k: string): string => {
-    const v = copy[`copy_${k}`] ?? copy[k];
+    const v = copy[`copy_${k}`] ?? nestedCopy[k] ?? copy[k];
     return typeof v === 'string' ? v.trim() : '';
   };
 
