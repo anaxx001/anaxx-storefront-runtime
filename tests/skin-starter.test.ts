@@ -134,7 +134,7 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).not.toContain('Thoughtfully Curated');
     expect(rendered).toContain('title:"Chosen with care"');
     expect(rendered).toContain('label:"Shop now"');
-    expect(rendered).toContain('label:"Order on WhatsApp"');
+    expect(rendered).toContain('cta:"Order on WhatsApp"');
   });
 
   it('replaces sample category tiles with this store categories and product photos', () => {
