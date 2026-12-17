@@ -229,7 +229,7 @@ export const SKIN_HERO_CUTOUT_CSS = `
 }
 @media (max-width: 760px) {
   .hero:has(.hero__media-img[src*=".png"]) .hero__content {
-    justify-content: flex-start;
+    justify-content: center;
     width: 72%;
     padding-top: clamp(48px, 8vh, 70px);
     padding-bottom: 360px;
