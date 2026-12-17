@@ -285,6 +285,16 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), mount);
   const blankCopy = starterCopyFor(store)['site.blankCopy'] === 'true';
+  // Wig Starter's compiled page does not link its per-store palette layer by
+  // default. Add it to this tenant's HTML only when the store has a custom
+  // palette, so every decorative token (including the wordmark rule) follows
+  // the colours selected in Store Management.
+  if (rest === 'index.html' && paletteLayerCss(store.theme)) {
+    text = text.replace(
+      '</head>',
+      `<link rel="stylesheet" href="${mount}/__layer/palette.css" />\\n</head>`
+    );
+  }
   // The favicon is a root-absolute reference too, and not covered by the
   // shared five-directory rewrite.
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${mount}/favicon.svg`);
