@@ -232,7 +232,7 @@ export interface WigBridgeOutput {
 }
 
 /** Category names in the owner's order, then any product-only categories. */
-function categoryNames(store: Store, products: Product[], rows: StoreCategory[]): string[] {
+function categoryNames(store: Store, products: Product[], rows: StoreCategory[], blankCopy = false): string[] {
   const out: string[] = [];
   const add = (raw: string | null | undefined) => {
     const name = String(raw ?? '').trim();
@@ -242,12 +242,18 @@ function categoryNames(store: Store, products: Product[], rows: StoreCategory[])
   };
   for (const row of rows) add(row.name);
   for (const p of products) add(p.category);
-  if (!out.length) add(store.name || 'Collection');
+  if (!out.length && !blankCopy) add(store.name || 'Collection');
   return out;
 }
 
 export function buildWigBridge({ store, products, categories: rows, mount }: WigBridgeInput): WigBridgeOutput {
   const name = String(store.name || '').trim() || store.slug;
+  let themeObject: Record<string, unknown> = {};
+  if (store.theme && typeof store.theme === 'object') themeObject = store.theme as Record<string, unknown>;
+  else if (typeof store.theme === 'string' && store.theme.trim().startsWith('{')) {
+    try { themeObject = JSON.parse(store.theme) as Record<string, unknown>; } catch (e) { themeObject = {}; }
+  }
+  const blankCopy = themeObject.blankCopy === true;
   const tagline = String(store.tagline ?? '').trim();
   const whatsapp = wigWhatsapp(store.whatsapp_number);
   const socials = socialsOf(store);
@@ -257,7 +263,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
   const locale = currency === 'NGN' ? 'en-NG' : 'en-US';
 
   /* ---- categories: use store photography where available; otherwise keep the tile image-free. ---- */
-  const names = categoryNames(store, products, rows);
+  const names = categoryNames(store, products, rows, blankCopy);
   const usedIds = new Set<string>();
   const categoryImage = (label: string): string | null => {
     for (const p of products) {
@@ -369,20 +375,20 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   const brandDescriptor = own.wordmarkAccent || own.tagline || tagline;
   const heroImage = firstRealImage(products);
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
-  const description = own.heroSub || tagline || `${name} · order on WhatsApp.`;
+  const description = own.heroSub || tagline || (blankCopy ? name : `${name} · order on WhatsApp.`);
   const contact =
     own.contactLine || String(store.pickup_note ?? '').trim() ||
-    `Message ${name} on WhatsApp and we will help you choose the piece, length and fit.`;
+    (blankCopy ? '' : `Message ${name} on WhatsApp and we will help you choose the piece, length and fit.`);
   const delivery =
     String(store.pickup_line ?? '').trim() ||
     String(store.pickup_note ?? '').trim() ||
-    'Confirm dispatch time and delivery fees on WhatsApp before you pay. Delivery is not included in the subtotal.';
+    (blankCopy ? 'Delivery details are confirmed on WhatsApp.' : 'Confirm dispatch time and delivery fees on WhatsApp before you pay. Delivery is not included in the subtotal.');
   const aboutBody = own.aboutBody
     ? own.aboutBody.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean)
     : [];
   const aboutParagraphs = aboutBody.length
     ? aboutBody
-    : [tagline || `${name} is on WhatsApp for orders and questions.`];
+    : [blankCopy ? name : (tagline || `${name} is on WhatsApp for orders and questions.`)];
   if (!aboutBody.length && contact) aboutParagraphs.push(contact);
 
   const promoCategory = catalogueCategories[1];
@@ -422,7 +428,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
     logo: safeUrl(store.logo_url) ?? '',
-    tagline: own.tagline || tagline || description,
+    tagline: own.tagline || tagline || (blankCopy ? '' : description),
     description,
     theme: wigPalette(store.theme),
     whatsapp,
@@ -435,9 +441,9 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     contact,
     // One true line keeps the announcement bar the reference shows. There is no
     // announcement column upstream, so it states how this store takes orders.
-    announcements: [own.announce || (whatsapp ? `Order on WhatsApp · ${name}` : name)],
+    announcements: own.announce ? [own.announce] : blankCopy ? [] : [whatsapp ? `Order on WhatsApp · ${name}` : name],
     hero: {
-      eyebrow: own.heroEyebrow || LABELS.eyebrowFallback,
+      eyebrow: own.heroEyebrow || (blankCopy ? '' : LABELS.eyebrowFallback),
       lines: heroLines,
       description,
       // Real store photography only; an empty image leaves the hero's designed
@@ -447,8 +453,8 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       position: heroPositionFor(store.theme),
       button: own.heroButton || LABELS.heroButton,
     },
-    benefits: [own.benefit1, own.benefit2, own.benefit3, own.benefit4].map((v, i) => v || LABELS.benefits[i]),
-    featuredTitle: own.featuredTitle || LABELS.featuredTitle,
+    benefits: blankCopy ? [own.benefit1, own.benefit2, own.benefit3, own.benefit4].filter(Boolean) : [own.benefit1, own.benefit2, own.benefit3, own.benefit4].map((v, i) => v || LABELS.benefits[i]),
+    featuredTitle: own.featuredTitle || (blankCopy ? '' : LABELS.featuredTitle),
     ...(promoCategory && promoImage
       ? {
           promotion: {
@@ -462,7 +468,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
         }
       : {}),
     about: {
-      title: (own.aboutTitle || `About ${name}`).slice(0, 60),
+      title: (own.aboutTitle || (blankCopy ? '' : `About ${name}`)).slice(0, 60),
       image: ownHero ?? heroImage ?? '',
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       paragraphs: aboutParagraphs,
