@@ -713,21 +713,30 @@ function Header() {
               className: "wordmark",
               "aria-label": `${branding.name} — home`,
               children: [
-                store.logo && s.jsx("img", { src: store.logo, alt: "" }),
-                s.jsxs("span", {
-                  className: "wordmark__text",
-                  children: [
-                    branding.wordmark,
-                    s.jsx("span", {
-                      className: "wordmark__accent",
-                      children: branding.wordmarkAccent,
+                store.wordmarkImage
+                  ? s.jsx("img", {
+                      className: "wordmark__image",
+                      src: store.wordmarkImage,
+                      alt: branding.name,
+                    })
+                  : s.jsxs(s.Fragment, {
+                      children: [
+                        s.jsxs("span", {
+                          className: "wordmark__text",
+                          children: [
+                            branding.wordmark,
+                            s.jsx("span", {
+                              className: "wordmark__accent",
+                              children: branding.wordmarkAccent,
+                            }),
+                          ],
+                        }),
+                        s.jsx("span", {
+                          className: "wordmark__rule",
+                          "aria-hidden": "true",
+                        }),
+                      ],
                     }),
-                  ],
-                }),
-                s.jsx("span", {
-                  className: "wordmark__rule",
-                  "aria-hidden": "true",
-                }),
               ],
             }),
             s.jsx("nav", {
