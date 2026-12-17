@@ -105,7 +105,7 @@ function Home() {
     null,
     h(
       "section",
-      { className: "hero is-loaded" },
+      { className: "hero is-loaded hero--gallery-" + heroFrames.length },
       box(
         "hero__gallery",
         heroFrames.length ? heroFrames.map(([side, src]) =>
