@@ -598,5 +598,11 @@ function logoMark(logoUrl: string | null | undefined): string {
   if (!/^https?:\/\//i.test(raw)) return '';
   if (/favicon|strand\.svg/i.test(raw)) return '';
   const safe = raw.replace(/["\\)]/g, '');
-  return `<style>.wordmark{display:flex;align-items:center;gap:.55rem}.wordmark::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat}@media (min-width:980px){.wordmark::before{width:40px;height:40px}}</style>`;
+  return `<style>
+.wordmark{display:grid!important;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:.55rem;row-gap:3px;align-items:center;justify-self:start;min-width:0;max-width:100%;flex-direction:unset!important}
+.wordmark::before{content:"";grid-column:1;grid-row:1 / 3;display:block;width:34px;height:34px;border-radius:0;background:transparent url("${safe}") center/contain no-repeat}
+.wordmark__text{grid-column:2;grid-row:1;white-space:nowrap;min-width:0}
+.wordmark__rule{grid-column:2;grid-row:2;width:100%!important}
+@media (min-width:980px){.wordmark{grid-template-columns:40px minmax(0,1fr)}.wordmark::before{width:40px;height:40px}}
+</style>`;
 }
