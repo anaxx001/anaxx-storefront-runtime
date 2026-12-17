@@ -168,6 +168,6 @@ describe('skincare starter hero photography', () => {
     const theme = JSON.stringify({ template: 'skin-starter', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
     const rendered = applySkinStarterBundle(source, { ...STORE, theme } as any, 'https://runtime.example', [PRODUCT as any]);
     expect(rendered).toContain('hero:"https://cdn.example.test/owner-hero.jpg"');
-    expect(rendered).not.toContain('hero.jpg');
+    expect(rendered).not.toContain('hero:"hero.jpg"');
   });
 });
