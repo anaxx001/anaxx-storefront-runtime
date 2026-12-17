@@ -644,6 +644,7 @@ export function starterCopyFor(store: Store): StarterCopyValues {
     const items = array.fallback.map((fallback, index) => {
       const slot = `${array.key}.${index + 1}`;
       if (applied.includes(slot)) return values[slot];
+      if (theme.blankCopy === true) return '';
       return (base[index] ?? fallback).trim();
     });
     values[array.key] = items.filter(Boolean).join(' | ');
