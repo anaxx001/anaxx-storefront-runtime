@@ -35,7 +35,7 @@ import { isWigStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import type { Product, Store } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
-import { applyStarterCopy, starterCopyFor } from './starter-copy';
+import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './starter-copy';
 import { applyHeroImage } from './hero-image';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
@@ -284,6 +284,10 @@ async function readStarterAsset(
   if (!TEXT_EXT.has(extOf(rest))) return new Response(res.body, { status: 200, headers });
 
   let text = rewriteTreeRefs(await res.text(), mount);
+  const blankCopy = starterCopyFor(store)['site.blankCopy'] === 'true';
+  if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
+    text = clearStarterDemoImages(text);
+  }
   // The favicon is a root-absolute reference too, and not covered by the
   // shared five-directory rewrite.
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${mount}/favicon.svg`);
