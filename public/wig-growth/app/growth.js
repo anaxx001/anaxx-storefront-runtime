@@ -226,36 +226,38 @@ const Ie = (e) => ({
     s.jsxs("svg", {
       ...Ie(e),
       children: [
-        s.jsx("rect", { x: "2.2", y: "6.6", width: "10.6", height: "8", rx: "1.3" }),
-        s.jsx("path", { d: "M12.8 9.6h3.4l3.4 3.5v3.1h-6.8z" }),
-        s.jsx("circle", { cx: "6.3", cy: "17.3", r: "1.8" }),
-        s.jsx("circle", { cx: "16.4", cy: "17.3", r: "1.8" }),
+        s.jsx("path", { d: "M3.2 7.2h10.1v9.1H3.2z", rx: "1.4" }),
+        s.jsx("path", { d: "M13.3 10h4l3.1 3.2v3.1h-7.1z" }),
+        s.jsx("path", { d: "M5.8 5.1h5.8M3.2 10H1.8" }),
+        s.jsx("circle", { cx: "7", cy: "18", r: "1.7" }),
+        s.jsx("circle", { cx: "17.2", cy: "18", r: "1.7" }),
       ],
     }),
   Texture = (e) =>
     s.jsxs("svg", {
       ...Ie(e),
       children: [
-        s.jsx("path", { d: "M3.8 9.2c2.3-2.3 4.5-2.3 6.8 0s4.5 2.3 6.8 0" }),
-        s.jsx("path", { d: "M3.8 15.2c2.3-2.3 4.5-2.3 6.8 0s4.5 2.3 6.8 0" }),
+        s.jsx("path", { d: "M4 7.2h12.8M5.2 7.2v3.2m3-3.2v2.2m3-2.2v3.2m3-3.2v2.2" }),
+        s.jsx("path", { d: "M5.2 15.8c2.1-2.1 4.2-2.1 6.3 0s4.2 2.1 6.3 0" }),
+        s.jsx("path", { d: "M18.7 4.1l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" }),
       ],
     }),
   Lengths = (e) =>
     s.jsxs("svg", {
       ...Ie(e),
       children: [
-        s.jsx("path", { d: "M12 4.4v15.2" }),
-        s.jsx("path", { d: "M9.4 7.3L12 4.4l2.6 2.9" }),
-        s.jsx("path", { d: "M9.4 16.7L12 19.6l2.6-2.9" }),
+        s.jsx("path", { d: "M8 3.8h8v16.4H8z" }),
+        s.jsx("path", { d: "M8 7h4M8 10.2h2.5M8 13.4h4M8 16.6h2.5" }),
+        s.jsx("path", { d: "M16 7h-2M16 13.4h-2" }),
       ],
     }),
   Support = (e) =>
     s.jsxs("svg", {
       ...Ie(e),
       children: [
-        s.jsx("path", { d: "M4.4 12.7a7.6 7.6 0 0 1 15.2 0" }),
-        s.jsx("rect", { x: "2.6", y: "12.6", width: "3.8", height: "6", rx: "1.9" }),
-        s.jsx("rect", { x: "17.6", y: "12.6", width: "3.8", height: "6", rx: "1.9" }),
+        s.jsx("path", { d: "M4.2 6.2h11.6a2 2 0 0 1 2 2v6.1a2 2 0 0 1-2 2H9l-4.8 3v-3.2a2 2 0 0 1-2-2V8.2a2 2 0 0 1 2-2z" }),
+        s.jsx("path", { d: "M7.2 11.2h.1m3.5 0h.1m3.5 0h.1" }),
+        s.jsx("path", { d: "M18 4.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" }),
       ],
     }),
   nt = (e) =>
