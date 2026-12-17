@@ -22,7 +22,7 @@ import { isSkinStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
-import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor } from './skin-copy';
+import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroImageFor } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 
@@ -294,9 +294,10 @@ export function applySkinStarterBundle(
   }
   /* This template's own wording, where it differs from the growth build's. */
   const own = suppliedCopyFor(store.theme);
+  const blankCopy = isBlankCopyTheme(store.theme);
   for (const [key, sample] of Object.entries(SKIN_STARTER_SAMPLES)) {
     const value = supplied(key) || own[key] || '';
-    if (value && out.includes(sample)) out = out.split(sample).join(value);
+    if ((value || blankCopy) && out.includes(sample)) out = out.split(sample).join(value);
   }
 
   // 2. the sample brand name, wherever a literal still carries it
@@ -307,7 +308,7 @@ export function applySkinStarterBundle(
     out = out.split('AUREUM').join(wordmark.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
     out = setConfigString(out, 'wordmark', wordmark);
     out = setConfigString(out, 'wordmarkAccent', supplied('wordmarkAccent'));
-    const ritual = supplied('floatingLabel') || `The ${wordmark} Ritual`;
+    const ritual = supplied('floatingLabel') || (blankCopy ? '' : `The ${wordmark} Ritual`);
     out = out.split('The Aureum Ritual').join(ritual.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
   }
 
