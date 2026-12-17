@@ -5,8 +5,9 @@ The updated build of ANAXX-WIGS-HAIR-GROWTH-MASTER-TEMPLATE.zip (the zip you sen
 https://anaxx-wig-growth.pages.dev (the site behind https://folkapp.link/link/RuGLN7c),
 taken 14 December 2026.
 
-Every file in this zip is byte-identical to what that deployment serves. The sha256 of each
-one is in MANIFEST.json, so you can re-check any future copy against these bytes.
+This folder began as a byte-identical snapshot of that deployment. The storefront CSS has
+since received intentional, source-controlled design refinements in this repository. MANIFEST.json
+now records the exact current bytes of every file, so future copies can be verified against this tree.
 
 ## What is in here
 
