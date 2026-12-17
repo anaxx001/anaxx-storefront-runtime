@@ -111,7 +111,7 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
     seen.add(id);
     const raw = typeof row.image_url === 'string' ? row.image_url.trim() : '';
     const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/\s/.test(raw) && !raw.includes('\\') ? raw : '';
-    return { id, name, shortName: name, caption: '', description: '', image };
+    return { id, name, shortName: name, caption: '', description: '', image, imageAlt: name };
   }).filter((row) => row.name);
   return text.replace(pattern, JSON.stringify(rows));
 }
