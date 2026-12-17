@@ -659,7 +659,7 @@ function logoMark(logoUrl: string | null | undefined): string {
   return `<style>
 .wordmark{display:grid!important;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:.55rem;row-gap:3px;align-items:center;justify-self:start;min-width:0;max-width:100%;flex-direction:unset!important}
 .wordmark::before{content:"";grid-column:1;grid-row:1 / 3;display:block;width:34px;height:34px;border-radius:50%;background:transparent url("${safe}") center/cover no-repeat}
-.wordmark__text{grid-column:2;grid-row:1;white-space:nowrap;min-width:0;font-size:1.85rem!important;font-weight:650!important;letter-spacing:-.025em}\n@media (min-width:980px){.wordmark__text{font-size:2.05rem!important}}
+.wordmark__text{grid-column:2;grid-row:1;white-space:nowrap;min-width:0;font-size:1.85rem!important;font-weight:650!important;letter-spacing:-.025em}\n@media (min-width:980px){.wordmark__text{font-size:2.05rem!important}}\n.hero__media img{opacity:1!important;transform:none!important}
 .wordmark__rule{grid-column:2;grid-row:2;width:100%!important}
 @media (min-width:980px){.wordmark{grid-template-columns:40px minmax(0,1fr)}.wordmark::before{width:40px;height:40px}}
 </style>`;
