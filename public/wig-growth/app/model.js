@@ -58,6 +58,14 @@ check(
     (!store.promotion || safeUrl(store.promotion.image)),
   "campaign images",
 );
+if (store.hero.images) {
+  check(
+    ["left", "center", "right"].every((side) =>
+      !store.hero.images[side] || safeUrl(store.hero.images[side]),
+    ),
+    "hero gallery images",
+  );
+}
 store.whatsapp = store.preview
   ? ""
   : String(store.whatsapp || "").replace(/[ +()-]/g, "");

@@ -15,7 +15,27 @@ export function heroImageFor(themeRaw: unknown): string {
   }
   const v = theme.hero_image_url;
   const url = typeof v === 'string' ? v.trim() : '';
-  return /^(https?:\/\/|\/)/i.test(url) ? url : '';
+  return (/^https:\/\//i.test(url) || (/^\/(?!\/)/.test(url))) ? url : '';
+}
+
+
+/** Three independently uploaded hero photographs. Invalid/missing sides stay empty. */
+export function heroImagesFor(themeRaw: unknown, fallback = ''): { left: string; center: string; right: string } {
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  const read = (key: string) => {
+    const value = theme[key];
+    const url = typeof value === 'string' ? value.trim() : '';
+    return (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url)) ? url : '';
+  };
+  return {
+    left: read('hero_image_left_url'),
+    center: read('hero_image_center_url') || read('hero_image_url') || fallback,
+    right: read('hero_image_right_url'),
+  };
 }
 
 const HERO_POSITIONS = new Set([

@@ -94,23 +94,32 @@ function Home() {
   const featured = products.filter((p) => p.featured);
   const spotlight = featured.length ? featured : products.slice(0, 4);
   const recent = products.filter((p) => p.isNew && !spotlight.includes(p));
-  const heroProduct = spotlight.find((p) => p.images?.[0]?.src);
-  const heroProductImage = heroProduct?.images?.[0];
+  const heroImages = hero.images || { left: "", center: hero.image || "", right: "" };
+  const heroFrames = [
+    ["left", heroImages.left],
+    ["center", heroImages.center || hero.image],
+    ["right", heroImages.right],
+  ].filter(([, src]) => typeof src === "string" && src);
   return h(
     React.Fragment,
     null,
     h(
       "section",
-      { className: "hero is-loaded" },
+      { className: "hero is-loaded hero--gallery-" + heroFrames.length },
       box(
-        "hero__media",
-        hero.image ? image(hero.image, hero.alt, {
-          loading: "eager",
-          fetchpriority: "high",
-          style: { objectPosition: hero.position },
-        }) : box("hero__image-empty"),
-        box("hero__veil"),
+        "hero__gallery",
+        heroFrames.length ? heroFrames.map(([side, src]) =>
+          box(
+            "hero__frame hero__frame--" + side,
+            image(src, hero.alt, {
+              loading: "eager",
+              fetchpriority: "high",
+              style: { objectPosition: "center" },
+            }),
+          ),
+        ) : box("hero__image-empty"),
       ),
+      box("hero__veil"),
       box(
         "hero__content container",
         h("p", { className: "hero__eyebrow" }, hero.eyebrow),
@@ -127,11 +136,6 @@ function Home() {
           link("/shop", hero.button, "btn btn--light"),
           link("/collections", "Collections", "btn btn--ghost"),
         ),
-      ),
-      heroProductImage && h(
-        Link,
-        { className: "hero__product-panel", to: "/product/" + heroProduct.id, "aria-label": heroProduct.name },
-        image(heroProductImage.src, heroProductImage.alt || heroProduct.name, { loading: "eager" }),
       ),
     ),
     benefits?.length > 0 &&

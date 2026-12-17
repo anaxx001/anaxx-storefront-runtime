@@ -30,7 +30,7 @@
  * comes from the store row, its products, or the neutral label table below.
  */
 import { parsePalette, presetFor, isHex } from '../lib/theme';
-import { heroImageFor, heroPositionFor } from './hero-image';
+import { heroImageFor, heroImagesFor, heroPositionFor } from './hero-image';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
@@ -391,6 +391,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   const ownHero = heroImageFor(store.theme) || null;
   const brandDescriptor = own.wordmarkAccent || own.tagline || tagline;
   const heroImage = firstRealImage(products);
+  const heroImages = heroImagesFor(store.theme, ownHero ?? heroImage ?? '');
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
   const description = own.heroSub || tagline || (blankCopy ? name : `${name} · order on WhatsApp.`);
   const contact =
@@ -466,7 +467,8 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       description,
       // Real store photography only; an empty image leaves the hero's designed
       // surface visible rather than displaying a generic placeholder mark.
-      image: ownHero ?? heroImage ?? '',
+      image: heroImages.center || ownHero || heroImage || '',
+      images: heroImages,
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       position: heroPositionFor(store.theme),
       button: own.heroButton || LABELS.heroButton,
