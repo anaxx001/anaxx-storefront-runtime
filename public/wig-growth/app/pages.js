@@ -88,6 +88,17 @@ function CategoryRow() {
     )
   );
 }
+function HeroFrame({ side, src, alt }) {
+  return h(
+    "div",
+    { className: "hero__frame hero__frame--" + side },
+    image(src, alt, {
+      loading: "eager",
+      fetchpriority: "high",
+    }),
+  );
+}
+
 function Home() {
   useTitle("");
   const { hero, benefits, promotion } = store;
@@ -109,14 +120,7 @@ function Home() {
       box(
         "hero__gallery",
         heroFrames.length ? heroFrames.map(([side, src]) =>
-          box(
-            "hero__frame hero__frame--" + side,
-            image(src, hero.alt, {
-              loading: "eager",
-              fetchpriority: "high",
-              style: { objectPosition: "center" },
-            }),
-          ),
+          h(HeroFrame, { side, src, alt: hero.alt, key: side }),
         ) : box("hero__image-empty"),
       ),
       box("hero__veil"),

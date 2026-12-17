@@ -22,6 +22,11 @@ function tone(color, target, light) {
   }
 }
 export function apply(store) {
+  const storeIdentity = String(store.id || "") + " " + String(store.name || "");
+  document.documentElement.classList.toggle(
+    "store-chichi-galore",
+    /chichi[\s-]*galore/i.test(storeIdentity),
+  );
   const { primary, secondary, background, surface, heading, body } =
     store.theme;
   const vars = {
