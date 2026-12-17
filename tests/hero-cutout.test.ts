@@ -84,4 +84,19 @@ describe('transparent hero cutout', () => {
     expect(skinGrowth).toContain('SKIN_HERO_CUTOUT_CSS');
     expect(skinStarter).toContain('SKIN_HERO_CUTOUT_CSS');
   });
+
+  it('uses a composed desktop grid and a text-first portrait card on mobile', () => {
+    const css = read('public/wig-growth/assets/master.css');
+    expect(css).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)');
+    expect(css).toContain('max-height: 560px');
+    expect(css).toContain('aspect-ratio: 4 / 5');
+    expect(css).toContain('object-position: 50% 20%');
+    expect(css).toContain('flex-direction: column');
+    expect(css).toContain('padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px))');
+    const pages = read('public/wig-growth/app/pages.js');
+    expect(pages).toContain('hero.description');
+    expect(pages).toContain('hero.button');
+    expect(pages).toContain('hero.image');
+  });
+
 });
