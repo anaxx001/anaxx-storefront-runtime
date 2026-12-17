@@ -59,13 +59,13 @@ describe('the palette layer', () => {
     });
     expect(css).toContain('.wordmark__image');
     expect(css).toContain('object-fit:contain');
-    expect(css).toContain('max-height:50px');
+    expect(css).toContain('max-height:60px');
     expect(css).toContain('flex-direction:row');
     expect(css).toContain('aspect-ratio:auto !important');
     expect(css).toContain('border-radius:0 !important');
     expect(css).toContain('width:auto !important');
-    expect(css).toContain('height:50px !important');
-    expect(css).toContain('max-width:min(280px,30vw)');
+    expect(css).toContain('height:60px !important');
+    expect(css).toContain('max-width:min(320px,32vw)');
     expect(css).toContain(':has(.wordmark__image)');
     expect(css).toContain('::before, .site-header .wordmark:has(.wordmark__image)::after');
     expect(css).toContain('\n.site-header');
