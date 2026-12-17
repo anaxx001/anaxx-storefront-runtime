@@ -752,3 +752,168 @@ img.fallback {
   }
 }
 
+
+
+/* Uploaded campaign images: keep the complete original frame visible on every
+   viewport. The media layer now spans the whole hero instead of being cropped
+   into a narrow desktop column. */
+.hero__media {
+  inset: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+}
+.hero__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: var(--wash);
+}
+.hero__veil {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wash) 96%, transparent) 0%, color-mix(in srgb, var(--wash) 84%, transparent) 30%, transparent 74%);
+}
+@media (min-width: 980px) {
+  .hero {
+    min-height: clamp(470px, 45vw, 680px);
+  }
+  .hero__media {
+    width: 100%;
+  }
+  [aria-labelledby="categories-title"] {
+    padding-block: clamp(1.8rem, 3vw, 2.6rem);
+  }
+  [aria-labelledby="categories-title"] .c-grid {
+    justify-content: center;
+    gap: clamp(0.8rem, 1.25vw, 1.25rem);
+  }
+  [aria-labelledby="categories-title"] .c-grid__cell {
+    flex: 0 1 180px;
+    max-width: 190px;
+  }
+  [aria-labelledby="categories-title"] .c-tile img {
+    width: clamp(108px, 8.5vw, 136px);
+  }
+  [aria-labelledby="categories-title"] .c-tile__name {
+    font-size: clamp(1rem, 1.12vw, 1.18rem);
+    font-weight: 750;
+    color: var(--ink);
+  }
+}
+@media (max-width: 979px) {
+  .hero {
+    min-height: clamp(420px, 112vw, 560px);
+  }
+  .hero__media {
+    width: 100%;
+    height: 100%;
+  }
+  .hero__media img {
+    object-fit: contain;
+    object-position: center;
+  }
+  .hero__veil {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--wash) 88%, transparent) 0%, color-mix(in srgb, var(--wash) 74%, transparent) 38%, transparent 82%);
+  }
+  [aria-labelledby="categories-title"] {
+    padding-block: 1.4rem 1.8rem;
+  }
+  [aria-labelledby="categories-title"] .c-grid {
+    justify-content: center;
+    gap: clamp(0.65rem, 2.2vw, 1rem);
+    overflow-x: auto;
+    padding: 0.4rem 0.2rem;
+  }
+  [aria-labelledby="categories-title"] .c-grid__cell {
+    flex: 0 0 clamp(88px, 24vw, 116px);
+    min-width: 0;
+  }
+  [aria-labelledby="categories-title"] .c-tile img {
+    width: clamp(76px, 21vw, 104px);
+  }
+  [aria-labelledby="categories-title"] .c-tile__name {
+    font-size: clamp(0.88rem, 3.4vw, 1rem);
+    font-weight: 750;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+}
+@media (max-width: 420px) {
+  .hero {
+    min-height: 440px;
+  }
+}
+
+/* Make the store assurances readable at a glance on desktop and mobile. */
+.assure {
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+}
+.assure__inner {
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+.assure__item {
+  gap: 0.9rem;
+  align-items: center;
+}
+.assure__ico {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--champagne) 20%, var(--paper));
+  color: var(--espresso);
+}
+.assure__ico .ico {
+  width: 25px;
+  height: 25px;
+}
+.assure__t {
+  font-size: clamp(0.95rem, 1.1vw, 1.08rem);
+  line-height: 1.3;
+  font-weight: 750;
+  color: var(--ink);
+}
+.assure__d {
+  margin-top: 0.2rem;
+  font-size: clamp(0.82rem, 0.95vw, 0.92rem);
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+@media (max-width: 760px) {
+  .assure {
+    padding-block: 1.25rem;
+  }
+  .assure__inner {
+    gap: 1rem;
+  }
+  .assure__item {
+    gap: 0.8rem;
+    padding-block: 0.5rem;
+  }
+  .assure__ico {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+  .assure__ico .ico {
+    width: 23px;
+    height: 23px;
+  }
+  .assure__t {
+    font-size: 0.96rem;
+    font-weight: 750;
+  }
+  .assure__d {
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+}
