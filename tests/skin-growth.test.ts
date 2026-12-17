@@ -547,6 +547,16 @@ describe('skincare growth mobile chrome', () => {
 });
 
 
+describe('blank first-run skincare content', () => {
+  it('removes sample growth statistics and category marketing copy', () => {
+    const source = 'stats:[{value:"16",label:"Curated essentials"},{value:"8",label:"Skincare categories"},{value:"Everyday",label:"Ritual-focused care"}] Eight considered categories, each curated to help you build a routine that feels personal and effortless.';
+    const rendered = applySkinFacts(source, { products: 0, categories: [], blankCopy: true });
+    expect(rendered).toContain('stats:[]');
+    expect(rendered).not.toContain('Ritual-focused care');
+    expect(rendered).not.toContain('Eight considered categories');
+  });
+});
+
 describe('category photography', () => {
   it('uses a matching store product photo instead of leaving skincare category tiles image-free', () => {
     const source = '$n=[{slug:"cleansers",name:"Cleansers",description:"",image:""}]';
