@@ -266,6 +266,10 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
   const names = categoryNames(store, products, rows, blankCopy);
   const usedIds = new Set<string>();
   const categoryImage = (label: string): string | null => {
+    // A category's own uploaded image always takes precedence over product photography.
+    const categoryRow = rows.find((row) => String(row.name ?? '').trim().toLowerCase() === label.toLowerCase());
+    const ownImage = safeUrl(categoryRow?.image_url);
+    if (ownImage) return ownImage;
     for (const p of products) {
       if (String(p.category ?? '').trim().toLowerCase() !== label.toLowerCase()) continue;
       const first = gallery(p).map(safeUrl).find((u): u is string => Boolean(u));
