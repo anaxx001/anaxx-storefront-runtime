@@ -28,7 +28,7 @@ import { storeGate } from '../lib/gate';
 import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
-import { skinCopyReplacements } from './skin-copy';
+import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroImageFor } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
@@ -154,6 +154,7 @@ export function applySkinBundle(
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
+  const blankCopy = isBlankCopyTheme(store.theme);
   const supplied = (k: string): string => {
     const v = copy[`copy_${k}`] ?? copy[k];
     return typeof v === 'string' ? v.trim() : '';
@@ -183,12 +184,12 @@ export function applySkinBundle(
     out = out.split('AUREUM').join(wordmarkSafe);
     // The growth build also contains a Néria-specific signature and quote
     // attribution outside the config object. Replace those literals per store.
-    out = out.split('The Néria Skin philosophy').join(`The ${wordmarkSafe} philosophy`);
+    out = out.split('The Néria Skin philosophy').join(blankCopy ? '' : `The ${wordmarkSafe} philosophy`);
     out = out.split('Néria').join(wordmarkSafe);
-    out = out.split('Premium contemporary skincare').join('Skincare collection');
+    out = out.split('Premium contemporary skincare').join(blankCopy ? '' : 'Skincare collection');
     // The hero's floating card is labelled with the sample's ritual name; a
     // real store either supplies its own label or gets its own name in it.
-    const ritual = supplied('floatingLabel') || `The ${wordmark} Ritual`;
+    const ritual = supplied('floatingLabel') || (blankCopy ? '' : `The ${wordmark} Ritual`);
     out = out.split('The Aureum Ritual').join(ritual.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
   }
 
