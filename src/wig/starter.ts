@@ -97,39 +97,24 @@ export function isWigStarterTenant(store: Store): boolean {
 /* ------------------------------------------------------------ substitutions */
 /** Replace the starter's six baked-in category cards with this store's own rows. */
 export function applyStarterCategories(text: string, categories: StoreCategory[]): string {
-  const marker = '[{id:"lace-front-wigs"';
-  const start = text.indexOf(marker);
-  if (start < 0) return text;
-  let depth = 0, quote = '', escaped = false, end = -1;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
-      else if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
-    if (ch === '[') depth++;
-    else if (ch === ']') { depth--; if (depth === 0) { end = i + 1; break; } }
-  }
-  if (end < 0) return text;
+  const pattern = /\\[\\{id:\"lace-front-wigs\"[\\s\\S]*?\\}\\]/;
+  if (!pattern.test(text)) return text;
+  const seen = new Set<string>();
   const slug = (value: string, index: number) => {
     const base = value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'category-' + (index + 1);
     return ['__proto__', 'constructor', 'tostring'].includes(base) ? 'x-' + base : base;
   };
-  const seen = new Set<string>();
   const rows = categories.map((row, index) => {
     const name = String(row.name || '').trim();
     let id = slug(name, index), suffix = 2;
     while (seen.has(id)) id = slug(name, index) + '-' + suffix++;
     seen.add(id);
-    const rawImage = typeof row.image_url === 'string' ? row.image_url.trim() : '';
-    const image = (/^https:\\/\\//i.test(rawImage) || /^\\/(?!\\/)/.test(rawImage)) && !/[\\\\\\s]/.test(rawImage) ? rawImage : '';
+    const raw = typeof row.image_url === 'string' ? row.image_url.trim() : '';
+    const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/[\\\\\\s]/.test(raw) ? raw : '';
     return { id, name, shortName: name, caption: '', description: '', image };
   }).filter((row) => row.name);
-  return text.slice(0, start) + JSON.stringify(rows) + text.slice(end);
+  return text.replace(pattern, JSON.stringify(rows));
 }
 
 
