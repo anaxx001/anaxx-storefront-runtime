@@ -737,8 +737,11 @@ function replaceCategories(text: string, values: StarterCopyValues): string {
     for (const field of TILE_FIELDS) {
       const pattern = new RegExp(`(${field}:")((?:[^"\\\\]|\\\\.)*)(")`);
       const value = values[`category.${id}.${field}`];
-      if (!value) continue;
-      tile = tile.replace(pattern, (_m, open, _old, close) => open + escaped(value, '"') + close);
+      if (values['site.blankCopy'] === 'true') {
+        tile = tile.replace(pattern, (_m, open, _old, close) => open + escaped(value || '', '"') + close);
+      } else if (value) {
+        tile = tile.replace(pattern, (_m, open, _old, close) => open + escaped(value, '"') + close);
+      }
     }
     if (values['site.blankCopy'] === 'true') {
       tile = tile.replace(/image:"(?:[^"\\\\]|\\\\.)*"/, 'image:""');
@@ -776,6 +779,10 @@ export function applyStarterCopy(
   out = replaceCategories(out, values);
   if (values['site.blankCopy'] === 'true') {
     [
+      'Velora Hair is a premium hair boutique offering hand-selected wigs, bundles, closures and frontals — crafted for women who wear their confidence beautifully.',
+      'hello@velorahair.example',
+      'Design studio — address to be confirmed',
+      'Mon – Sat, 9:00am – 6:00pm (WAT)',
       'Example text — replace with your own policy.',
       'Delivery is arranged per location and confirmed on WhatsApp before dispatch. Nigeria-wide delivery is available; timelines depend on your city.',
       'Example copy for this starter store — replace with your real delivery policy, timelines and fees before launch.',
