@@ -774,6 +774,19 @@ export function applyStarterCopy(
     out = replaceArray(out, array, joined.split(' | '));
   }
   out = replaceCategories(out, values);
+  if (values['site.blankCopy'] === 'true') {
+    [
+      'Example text — replace with your own policy.',
+      'Delivery is arranged per location and confirmed on WhatsApp before dispatch. Nigeria-wide delivery is available; timelines depend on your city.',
+      'Example copy for this starter store — replace with your real delivery policy, timelines and fees before launch.',
+      'Detangle gently from the ends upward, wash with sulphate-free shampoo in cool water, and condition mid-lengths to ends.',
+      'Air dry on a stand where possible. Store on a silk wrap or in the satin bag provided between wears, and avoid heavy product at the hairline.',
+      'Heat-style below 180°C. For deep-wave and curly textures, refresh with water and a light cream rather than brushing dry.',
+      'Returns, exchanges and privacy terms are editable placeholders in this starter edition.',
+      'Before launch, replace this section with your real returns window, hygiene conditions, privacy statement and terms of sale.',
+      'Delivery timelines and fees are confirmed personally on WhatsApp before dispatch — contact us at',
+    ].forEach((sample) => { out = out.split(sample).join(''); });
+  }
   out = replaceBrand(out, values['site.name'] || 'Hair Store', cartKey);
   return out;
 }
