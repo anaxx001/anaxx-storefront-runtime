@@ -1582,3 +1582,10 @@ main img {
     height: 26px !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [aria-labelledby="categories-title"] .c-tile:active img {
+    transform: scale(.96);
+    filter: brightness(.88);
+  }
+}
