@@ -57,14 +57,13 @@ describe('the palette layer', () => {
       accent: '#c5a16b',
       wordmark_image_url: 'https://project.supabase.co/storage/v1/object/public/media/stores/naya/brand/wordmark-123.svg',
     });
-    expect(css).toContain('.wordmark__text');
-    expect(css).toContain('display:none !important');
+    expect(css).toContain('.wordmark__image');
     expect(css).toContain('object-fit:contain');
     expect(css).toContain('max-height:64px');
     expect(css).toContain('flex-direction:row');
     expect(css).toContain('aspect-ratio:auto !important');
     expect(css).toContain('border-radius:0 !important');
-    expect(css).toContain('> .wordmark__text');
+    expect(css).toContain('> img.wordmark__image');
   });
 
   it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
