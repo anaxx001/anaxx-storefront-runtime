@@ -83,6 +83,8 @@ export const PRODUCT_COLUMNS = [
   'images',
   'stock_status',
   'is_visible',
+  'is_featured',
+  'is_new',
   'sort_order',
 ] as const;
 
