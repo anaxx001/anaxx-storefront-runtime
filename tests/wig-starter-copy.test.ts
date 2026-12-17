@@ -107,8 +107,7 @@ describe('neutral fallbacks', () => {
     expect(values['hero.cta.primary']).toBe('Shop the collection');
     expect(rendered).not.toContain('Hair You Love.');
     expect(rendered).not.toContain('Beauty in every detail');
-    expect(rendered).not.toContain('/images/p-straight-lacefront.jpg');
-    expect(rendered).not.toContain('/images/p-accessory-silkwrap.jpg');
+    expect(rendered).toContain('image:""');
     expect(rendered).toContain('Shop the collection');
     expect(() => new Function(rendered)).not.toThrow();
   });
