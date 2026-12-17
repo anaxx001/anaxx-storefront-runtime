@@ -249,12 +249,12 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn--ghost {
 @media (max-width: 759px) {
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
     align-items: flex-start !important;
-    min-height: clamp(650px, calc(100svh - var(--header-h) - var(--announce-h)), 790px) !important;
+    min-height: clamp(700px, calc(100svh - var(--header-h) - var(--announce-h)), 800px) !important;
   }
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
-    width: 76% !important;
-    max-width: 560px !important;
-    padding: 42px 0 300px max(var(--gutter), 1.1rem) !important;
+    width: 70% !important;
+    max-width: 520px !important;
+    padding: 42px 0 350px max(var(--gutter), 1.1rem) !important;
   }
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
     max-width: 9ch !important;
@@ -281,15 +281,15 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn--ghost {
   }
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
     inset: auto 0 0 auto !important;
-    width: min(78%, 590px) !important;
-    height: 59% !important;
+    width: min(72%, 560px) !important;
+    height: 48% !important;
   }
 }
 @media (max-width: 390px) {
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
-    width: 79% !important;
+    width: 72% !important;
     padding-top: 34px !important;
-    padding-bottom: 280px !important;
+    padding-bottom: 340px !important;
   }
   html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
     font-size: clamp(2.4rem, 10.7vw, 3.2rem) !important;
