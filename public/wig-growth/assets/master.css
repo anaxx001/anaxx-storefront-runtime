@@ -1373,10 +1373,16 @@ body:has(.hero) .mobile-dock [href="/"] {
   max-width: 13ch;
   margin: .65rem 0 0;
   color: var(--espresso, #291c1b);
-  font-family: var(--font-display, "V-Cormorant", "Cormorant Garamond", serif);
+  font-family: "Segoe Script", "Apple Chancery", "Brush Script MT", cursive;
   font-size: clamp(2.25rem, 6vw, 4rem);
   font-weight: 500;
+  font-style: italic;
   line-height: 1.1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
