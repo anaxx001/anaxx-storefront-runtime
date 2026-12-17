@@ -103,7 +103,7 @@ function HeroFrame({ side, src, alt }) {
     };
 
     const layout = () => {
-      if (!window.matchMedia("(min-width: 1100px)").matches) {
+      if (!window.matchMedia("(min-width: 900px)").matches) {
         clearLayout();
         return;
       }
