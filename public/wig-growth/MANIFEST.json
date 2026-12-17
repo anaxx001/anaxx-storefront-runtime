@@ -44,8 +44,8 @@
     },
     {
       "path": "assets/master.css",
-      "bytes": 23322,
-      "sha256": "c73af243bc8767f93edd08156c689e224855967f2b279d1ae2e3b4cc948cfea1"
+      "bytes": 25068,
+      "sha256": "2f9e287d3acc4ffc7c09ec8b37027cede55b558c5caaa3d1879e33e3aca98396"
     },
     {
       "path": "assets/runtime.js",
