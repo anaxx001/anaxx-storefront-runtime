@@ -241,12 +241,12 @@ export function paletteLayerCss(themeRaw: unknown): string | null {
     '.site-header .wordmark .wordmark__image { display:block; width:auto !important; height:auto !important; min-width:0 !important; max-width:min(240px,48vw) !important; max-height:64px !important; flex:0 1 auto !important; aspect-ratio:auto !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; overflow:visible !important; filter:none !important; }',
     '@media (min-width:980px) { .site-header .wordmark .wordmark__image { max-width:280px !important; max-height:72px !important; } }',
     '@media (max-width:699px) { .site-header .wordmark .wordmark__image { max-width:min(200px,46vw) !important; max-height:56px !important; } }'
-  ].join('\\n') : '';
+  ].join('\n') : '';
   const benefitVisibilityCss = [1, 2, 3, 4]
     .filter((index) => theme[`benefit${index}_enabled`] === false)
     .map((index) => `.marquee__track > ul > li:nth-child(${index}) { display:none !important; }`)
-    .join('\\n');
-  const dynamicCss = [wordmarkCss, benefitVisibilityCss].filter(Boolean).join('\\n');
+    .join('\n');
+  const dynamicCss = [wordmarkCss, benefitVisibilityCss].filter(Boolean).join('\n');
   if (!paletteNeeded) return dynamicCss || null;
   const vars = derivePalette(themeRaw);
   const body = Object.entries(vars)
