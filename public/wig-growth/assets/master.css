@@ -1790,12 +1790,12 @@ body:has(.hero) .mobile-dock [href="/"] {
     padding-inline: 12px;
   }
   .site-header .wordmark:has(.wordmark__image) {
-    max-width: min(220px, calc(100vw - 116px));
+    max-width: min(220px, calc(100vw - 156px));
   }
   .site-header .wordmark .wordmark__image {
     height: 50px;
     max-height: 50px;
-    max-width: min(220px, calc(100vw - 116px));
+    max-width: min(220px, calc(100vw - 156px));
     object-position: center;
   }
   .hero {
