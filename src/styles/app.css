@@ -3909,3 +3909,165 @@ body {
     grid-auto-columns: 78px;
   }
 }
+
+
+/* ── owner-selected transparent hero cutout ───────────────────────────────
+   Opt-in only when a store has an explicit hero_image_url. The same uploaded
+   PNG is used at every viewport: copy stays left, the cutout sits right, and
+   the theme supplies the surface behind it. */
+.hero--cutout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(560px, 68vw, 780px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--hero-bg, var(--bg, #f5f1e9));
+  color: var(--ink, #171717);
+}
+.hero--cutout .hero__panel {
+  position: relative;
+  z-index: 2;
+  width: min(58%, 760px);
+  max-width: none;
+  padding: clamp(44px, 7vw, 96px) var(--gutter);
+  padding-inline-start: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + 8px));
+  gap: clamp(14px, 1.8vw, 22px);
+}
+.hero--cutout .hero__panel .eyebrow,
+.hero--cutout .hero__title--split,
+.hero--cutout .hero__lede,
+.hero--cutout .hero__stats dt,
+.hero--cutout .hero__stats dd {
+  color: var(--ink, #171717);
+}
+.hero--cutout .hero__title--split {
+  max-width: 13ch;
+  font-size: clamp(3.1rem, 6.2vw, 6.4rem);
+  line-height: 0.94;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.hero--cutout .hero__title--split em {
+  color: var(--accent-deep, var(--accent, var(--ink, #171717)));
+}
+.hero--cutout .hero__lede {
+  max-width: 40ch;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.65;
+  opacity: .88;
+}
+.hero--cutout .hero__actions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(20px, 2.4vw, 32px);
+}
+.hero--cutout .hero__actions .btn {
+  min-height: 50px;
+  padding-inline: clamp(20px, 2vw, 30px);
+  font-weight: 700;
+}
+.hero--cutout .hero__actions .btn--solid {
+  --btn-bg: var(--ink, #171717);
+  --btn-fg: var(--bg, #fff);
+}
+.hero--cutout .hero__actions .btn--ghost {
+  color: var(--ink, #171717);
+  border-color: color-mix(in srgb, var(--ink, #171717) 34%, transparent);
+}
+.hero--cutout .hero__figure {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: min(62%, 900px);
+  height: 100%;
+  overflow: visible;
+  background: transparent;
+}
+.hero--cutout .hero__figure::after {
+  display: none;
+}
+.hero--cutout .hero__figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  aspect-ratio: auto;
+}
+.hero--cutout .hero__stats {
+  position: relative;
+  z-index: 2;
+  max-width: 540px;
+  border-color: color-mix(in srgb, var(--ink, #171717) 18%, transparent);
+}
+@media (max-width: 899px) {
+  .hero--cutout {
+    min-height: 690px;
+    min-height: clamp(620px, 92svh, 760px);
+  }
+  .hero--cutout .hero__panel {
+    align-self: start;
+    width: min(76%, 560px);
+    padding: 42px var(--gutter) 0;
+    padding-inline-start: max(var(--gutter), env(safe-area-inset-left, 0px));
+    gap: 13px;
+  }
+  .hero--cutout .hero__title--split {
+    max-width: 10ch;
+    font-size: clamp(2.65rem, 10vw, 4.5rem);
+    line-height: .96;
+  }
+  .hero--cutout .hero__lede {
+    max-width: 31ch;
+    font-size: .94rem;
+  }
+  .hero--cutout .hero__actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .hero--cutout .hero__actions .btn {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: .82rem;
+  }
+  .hero--cutout .hero__figure {
+    inset: auto 0 0 auto;
+    width: min(76%, 580px);
+    height: 66%;
+  }
+  .hero--cutout .hero__stats {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .hero--cutout {
+    min-height: clamp(600px, 94svh, 700px);
+  }
+  .hero--cutout .hero__panel {
+    width: 78%;
+    padding-top: 34px;
+  }
+  .hero--cutout .hero__title--split {
+    font-size: clamp(2.35rem, 10.5vw, 3.35rem);
+  }
+  .hero--cutout .hero__actions {
+    gap: 7px;
+  }
+  .hero--cutout .hero__actions .btn {
+    min-height: 42px;
+    padding-inline: 11px;
+    font-size: .78rem;
+  }
+}
