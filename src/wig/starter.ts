@@ -305,7 +305,8 @@ async function readStarterAsset(
   rest: string,
   store: Store,
   origin: string,
-  mount: string
+  mount: string,
+  categories: StoreCategory[]
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
 
@@ -352,7 +353,7 @@ async function readStarterAsset(
     text = text.replace(/children:\["[^"]*",J\.wordmarkAccent\]/, 'children:[J.name]');
     // The category cards are replaced with this store's database rows below.
     // If no categories exist, remove the section rather than showing sample tiles.
-    if (blankCopy && !categories.length) {
+    if (!categories.length) {
       const categoryStart = text.indexOf(
         's.jsxs("section",{className:"section container","aria-labelledby":"categories-title"'
       );
@@ -525,6 +526,7 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     if (!store) return notFound('No such store.');
     if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
     if (!isWigStarterTenant(store)) return notFound('Store is not on the wig starter template.');
+    const categories = await fetchStoreCategories(store.id, auth);
     const generated = rest === 'assets/js/store-config.js'
       ? new Response(generateStoreConfig(store, mount, preview, url.origin), {
           status: 200,
@@ -539,7 +541,7 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     /* The file's own sub-resources (images, fonts) are repointed at the mount
        the browser is actually using, /p/ included: the copied file on disk is
        untouched and the rewritten text only ever exists in this response. */
-    const asset = await readStarterAsset(env, rest, store, url.origin, preview ? `${mount}/p` : mount);
+    const asset = await readStarterAsset(env, rest, store, url.origin, preview ? `${mount}/p` : mount, categories);
     return asset ?? notFound('No such template file.');
   }
 
