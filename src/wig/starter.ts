@@ -352,6 +352,13 @@ async function readStarterAsset(
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
+    // The three built-in Shop by style photographs are demo assets, not this
+    // store's photography. Hide the section until client-owned images exist.
+    const styleStart = text.indexOf('s.jsxs("section",{className:"section container","aria-labelledby":"style-title"');
+    const styleEnd = text.indexOf('s.jsx("section",{className:"section section--tight new-arrivals"', styleStart);
+    if (styleStart >= 0 && styleEnd > styleStart) {
+      text = text.slice(0, styleStart) + text.slice(styleEnd);
+    }
     // Apply the tenant's uploaded hero before removing any remaining bundled
     // demo image paths. Doing this in the opposite order turns the hero into
     // an empty placeholder, which is why an uploaded image appeared as a tint.
