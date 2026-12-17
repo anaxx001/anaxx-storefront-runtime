@@ -144,11 +144,11 @@ export const SKIN_HERO_CUTOUT_CSS = `
 @media (max-width: 760px) {
   .hero:has(.hero__media-img[src*=".png"]) .hero__grid {
     display: block;
-    min-height: clamp(640px, 92svh, 760px);
+    min-height: clamp(680px, 94svh, 760px);
   }
   .hero:has(.hero__media-img[src*=".png"]) .hero__content {
-    width: 78%;
-    padding: 36px 0 285px;
+    width: 70%;
+    padding: 36px 0 350px;
   }
   .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
     max-width: 9ch;
@@ -170,8 +170,8 @@ export const SKIN_HERO_CUTOUT_CSS = `
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 76%;
-    height: 58%;
+    width: 72%;
+    height: 48%;
     min-height: 0;
   }
   .hero:has(.hero__media-img[src*=".png"]) .hero__media-frame {
@@ -180,9 +180,9 @@ export const SKIN_HERO_CUTOUT_CSS = `
 }
 @media (max-width: 390px) {
   .hero:has(.hero__media-img[src*=".png"]) .hero__content {
-    width: 80%;
+    width: 72%;
     padding-top: 30px;
-    padding-bottom: 270px;
+    padding-bottom: 340px;
   }
   .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
     font-size: clamp(2.35rem, 10.4vw, 3.25rem);
