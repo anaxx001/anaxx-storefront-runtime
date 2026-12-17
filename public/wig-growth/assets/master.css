@@ -2504,3 +2504,19 @@ body:has(.hero) .mobile-dock [href="/"] {
     border-color: rgba(252, 244, 248, .85) !important;
   }
 }
+
+
+/* Keep the ChiChi Galore campaign header present above the hero. */
+@media (min-width: 900px) {
+  html.store-chichi-galore .site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  html.store-chichi-galore .site-header.is-hidden {
+    transform: none !important;
+  }
+}
