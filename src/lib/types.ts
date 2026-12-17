@@ -54,6 +54,8 @@ export interface Product {
   images: Array<string | { src?: string; alt?: string }> | null;
   stock_status: StockStatus;
   is_visible?: boolean;
+  is_featured?: boolean;
+  is_new?: boolean;
   sort_order: number | null;
 }
 
