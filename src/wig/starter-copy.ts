@@ -755,7 +755,7 @@ export function applyStarterCopy(
   let out = text;
   for (const probe of STARTER_COPY_PROBES) {
     const value = values[probe.key];
-    if (typeof value !== 'string' || !value) continue;
+    if (typeof value !== 'string') continue;
     out = replaceProbe(out, probe, value);
   }
   for (const field of STARTER_COPY_FIELDS) {
