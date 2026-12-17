@@ -1989,8 +1989,6 @@ body:has(.hero) .mobile-dock [href="/"] {
   opacity: 1;
 }
 .hero--gallery-1 .hero__frame--center { grid-column: 1 / -1; }
-.hero--gallery-2 .hero__frame--center { grid-column: 1; }
-.hero--gallery-2 .hero__frame--right { grid-column: 2; }
 .hero__veil {
   display: none !important;
 }
