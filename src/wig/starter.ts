@@ -325,7 +325,8 @@ async function readStarterAsset(
     text = applyStarterBasename(text, starterPublicPathFor(store.slug));
     // Every word the template ships with belongs to the store it was designed
     // for, so the copy map is applied here, in memory: nothing on disk changes.
-    text = applyStarterCopy(text, starterCopyFor(store), cartStorageKey(store.slug));
+    const starterCopy = starterCopyFor(store);
+    text = applyStarterCopy(text, starterCopy, cartStorageKey(store.slug));
     text = applyStarterProductFlags(text);
     text = applyStarterCategories(text, categories);
     // Replace the source hero path before rewriteTreeRefs changes it to the
@@ -335,9 +336,11 @@ async function readStarterAsset(
     // first/remaining words caused the second half to be pushed into the mobile
     // menu and styled at a smaller size. The mobile footer also shipped a
     // hard-coded sample prefix; replace that with the complete store name.
+    const customWordmark = starterCopy['brand.wordmark'] || store.name || 'Store';
+    const customWordmarkAccent = starterCopy['brand.wordmarkAccent'] || '';
     text = text.replace(
       /wordmark:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\[0\],wordmarkAccent:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\.slice\(1\)\.join\(" "\)\.toLowerCase\(\)/,
-      'wordmark:fe.name||"Store",wordmarkAccent:""'
+      'wordmark:' + JSON.stringify(customWordmark) + ',wordmarkAccent:' + JSON.stringify(customWordmarkAccent)
     );
     text = text.replace(/children:\["[^"]*",J\.wordmarkAccent\]/, 'children:[J.name]');
     // The category cards are replaced with this store's database rows below.
