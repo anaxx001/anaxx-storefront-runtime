@@ -112,6 +112,12 @@ describe('neutral fallbacks', () => {
     expect(() => new Function(rendered)).not.toThrow();
   });
 
+  it('honours an explicitly cleared copy field on an existing store', () => {
+    const values = starterCopyFor(store({ theme: { template: 'starter', starterCopy: { 'editorial.heading': '' } } }));
+    expect(values['editorial.heading']).toBe('');
+    expect(applyStarterCopy(text, values)).not.toContain('Beauty in every detail');
+  });
+
   it('keeps every rewordable key present', () => {
     const values = starterCopyDefaults();
     expect(values['hero.headline.1']).toBeTruthy();
