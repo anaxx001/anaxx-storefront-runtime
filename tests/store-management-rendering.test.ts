@@ -9,6 +9,29 @@ describe('store-specific storefront presentation', () => {
     expect(heroPositionFor(JSON.stringify({ hero_image_position: 'url(javascript:alert(1))' }))).toBe('50% 50%');
   });
 
+  it('prefers an uploaded wordmark asset over the circular logo field', () => {
+    const result = buildWigBridge({
+      store: {
+        id: 'store-wordmark',
+        name: 'Naya Hair House',
+        slug: 'naya-hair',
+        logo_url: 'https://cdn.example/logo.png',
+        theme: JSON.stringify({
+          template: 'wig',
+          wordmark_image_url: 'https://project.supabase.co/storage/v1/object/public/media/stores/naya-hair/brand/wordmark-123.svg',
+        }),
+        currency: 'NGN',
+        whatsapp_number: '2348012345678',
+        status: 'live',
+        tier: 'growth',
+      } as never,
+      products: [],
+      categories: [],
+      mount: '/tpl/naya-hair',
+    });
+    expect((result.store as any).logo).toContain('/brand/wordmark-123.svg');
+  });
+
   it('uses each store own brand copy and never injects a generic image placeholder', () => {
     const input = {
       store: {
