@@ -121,6 +121,15 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).toContain('defaultTitle:"Naya Skin | Everyday care"');
     expect(rendered).toContain('defaultDescription:"Thoughtful skincare for everyday routines."');
   });
+  it('replaces sample category tiles with this store categories and product photos', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain(
+      `Bm=[{"slug":"serums","name":"Serums","description":"Browse serums.","image":${JSON.stringify(`${MOUNT}/images/client-serum.jpg`)}}]`,
+    );
+    expect(rendered).not.toContain('name:"Cleansers",description:"Gentle beginnings for every ritual.');
+  });
+
   it('serves only the current store products and normalises its local WhatsApp number', async () => {
     const request = new Request(`https://runtime.example${MOUNT}/p/assets/${BUNDLE}`);
     const response = await skinStarterRoute(request, new URL(request.url), {
