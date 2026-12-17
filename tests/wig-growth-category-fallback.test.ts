@@ -11,6 +11,7 @@ describe('wig growth catalogue bridge', () => {
       mount: '/tpl/wig-fixture',
     });
     expect(result.store.logo).toBe('');
+    expect(result.store.wordmarkImage).toBe('');
     expect(result.store.wordmark).toBe(FIXTURE_STORE.name);
   });
 
@@ -22,7 +23,8 @@ describe('wig growth catalogue bridge', () => {
       categories: FIXTURE_CATEGORIES,
       mount: '/tpl/wig-fixture',
     });
-    expect(result.store.logo).toBe(wordmark);
+    expect(result.store.logo).toBe('');
+    expect(result.store.wordmarkImage).toBe(wordmark);
   });
 
   it('uses the mounted template mark when a category has no product image', () => {
