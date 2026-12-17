@@ -285,9 +285,6 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), mount);
   const blankCopy = starterCopyFor(store)['site.blankCopy'] === 'true';
-  if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
-    text = clearStarterDemoImages(text);
-  }
   // The favicon is a root-absolute reference too, and not covered by the
   // shared five-directory rewrite.
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${mount}/favicon.svg`);
@@ -299,8 +296,14 @@ async function readStarterAsset(
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
+    // Apply the tenant's uploaded hero before removing any remaining bundled
+    // demo image paths. Doing this in the opposite order turns the hero into
+    // an empty placeholder, which is why an uploaded image appeared as a tint.
     text = applyHeroImage(text, 'wig-starter', store.theme);
     text = applyNoInventedBadges(text);
+  }
+  if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
+    text = clearStarterDemoImages(text);
   }
   headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
