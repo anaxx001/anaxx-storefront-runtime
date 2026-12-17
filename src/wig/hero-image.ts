@@ -55,6 +55,17 @@ export function applyHeroImage(
   if (!url && !blankCopy) return text;
   const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   let out = text;
-  for (const sample of SAMPLE_HERO[which]) out = out.split(sample).join(url ? safe : '');
+  for (const sample of SAMPLE_HERO[which]) {
+    // readStarterAsset rewrites root-relative asset paths to the tenant mount
+    // before this substitution runs. Match both the original template path
+    // and its rewritten /tpl-starter/<slug>/... form.
+    if (sample.startsWith('/')) {
+      const escaped = sample.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const sample of SAMPLE_HERO[which]) out = out.split(sample).join(url ? safe : '');');
+      const mountedOrRoot = new RegExp(`(?:/tpl-starter/[a-z0-9-]+)?${escaped}`, 'g');
+      out = out.replace(mountedOrRoot, url ? safe : '');
+    } else {
+      out = out.split(sample).join(url ? safe : '');
+    }
+  }
   return out;
 }
