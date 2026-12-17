@@ -164,4 +164,13 @@ describe('the palette layer', () => {
     expect(accentLine.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
     expect(sheet!.toLowerCase()).not.toContain(TEMPLATE_PALETTE.champagne);
   });
+  
+  it('hides disabled trust points without changing the remaining copy', () => {
+    const css = paletteLayerCss({ benefit3_enabled: false });
+    expect(css).toContain('.marquee__track > ul > li:nth-child(3) { display:none !important; }');
+    expect(css).not.toContain('nth-child(1)');
+    expect(css).not.toContain('nth-child(2)');
+    expect(css).not.toContain('nth-child(4)');
+  });
+
 });
