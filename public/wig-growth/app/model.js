@@ -83,6 +83,7 @@ check(
   "category",
 );
 if (store.logo) check(safeUrl(store.logo), "logo");
+if (store.wordmarkImage) check(safeUrl(store.wordmarkImage), "wordmark image");
 const fmt = new Intl.NumberFormat(store.locale, {
   style: "currency",
   currency: store.currency,
