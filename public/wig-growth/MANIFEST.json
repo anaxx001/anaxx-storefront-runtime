@@ -1,276 +1,276 @@
 {
- "source": "https://anaxx-wig-growth.pages.dev",
- "taken": "2026-12-14",
- "files": [
-  {
-   "path": "app/growth.js",
-   "bytes": 58837,
-   "sha256": "65cf2b22261f91f0a3461a01cd3a341167730df977b152c205bd642457fa4a5d"
-  },
-  {
-   "path": "app/model.js",
-   "bytes": 7854,
-   "sha256": "53be6a98c910bc351dd2e9a0d18c2865d1993d2c9ecfb0b8d4c68765cdf7923e"
-  },
-  {
-   "path": "app/pages.js",
-   "bytes": 17220,
-   "sha256": "0b840a68d19620f788c18bec16bde89f16ad6769cee99c82fa17f53892540aad"
-  },
-  {
-   "path": "app/products.js",
-   "bytes": 12376,
-   "sha256": "0b2db6900ceb52df605efe51a5b9ab21d2b1a0b2d1b47049951468b1a9f21ad0"
-  },
-  {
-   "path": "app/start.js",
-   "bytes": 962,
-   "sha256": "df17b53253dd4fcae6ca97d621f6f9b0a89332098e09024c07d1659e47b470c6"
-  },
-  {
-   "path": "app/theme.js",
-   "bytes": 2256,
-   "sha256": "4bc5cf878efa644d2a220d0da19b90579c5b099e34aa237e5095e9031fb63844"
-  },
-  {
-   "path": "assets/base.css",
-   "bytes": 69995,
-   "sha256": "4c9079b06fe8b827ac1a0d7b3a28630a663c73c0aa112979bd26912c22029325"
-  },
-  {
-   "path": "assets/boutique.css",
-   "bytes": 22310,
-   "sha256": "878cf6b3f78dea9ab32a828b265de19a4f20935035f99e4da39003f19c734701"
-  },
-  {
-   "path": "assets/master.css",
-   "bytes": 12431,
-   "sha256": "243ab9a5b007d402650c214aabc68e681915ba2bfd320aa41459e1b3ba2fac8a"
-  },
-  {
-   "path": "assets/runtime.js",
-   "bytes": 165710,
-   "sha256": "16fde91c4ccfeaf02212b164acf2e0c29b464680b5828bd89f5b78eaecc67e12"
-  },
-  {
-   "path": "assets/strand.svg",
-   "bytes": 223,
-   "sha256": "2b7ce11a74e1574be45a2ef1c83e77f18b52c051302634a37905e1bd5b42b123"
-  },
-  {
-   "path": "data/catalogue.json",
-   "bytes": 5337,
-   "sha256": "68dfe32f66a0fc2cc17d2a13c3bc3b5ae3ff89fadab730f6f1610254ab1bf359"
-  },
-  {
-   "path": "data/store.json",
-   "bytes": 3689,
-   "sha256": "e8b79a88f96071283e1dd194273c239f76c5245aed0fbde545805029f854c060"
-  },
-  {
-   "path": "fonts/cormorant-300-italic-ext.woff2",
-   "bytes": 34392,
-   "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
-  },
-  {
-   "path": "fonts/cormorant-300-italic.woff2",
-   "bytes": 39260,
-   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
-  },
-  {
-   "path": "fonts/cormorant-300-normal-ext.woff2",
-   "bytes": 33736,
-   "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
-  },
-  {
-   "path": "fonts/cormorant-300-normal.woff2",
-   "bytes": 37640,
-   "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
-  },
-  {
-   "path": "fonts/cormorant-400-italic-ext.woff2",
-   "bytes": 34392,
-   "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
-  },
-  {
-   "path": "fonts/cormorant-400-italic.woff2",
-   "bytes": 39260,
-   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
-  },
-  {
-   "path": "fonts/cormorant-400-normal-ext.woff2",
-   "bytes": 33736,
-   "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
-  },
-  {
-   "path": "fonts/cormorant-400-normal.woff2",
-   "bytes": 37640,
-   "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
-  },
-  {
-   "path": "fonts/cormorant-500-italic-ext.woff2",
-   "bytes": 34392,
-   "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
-  },
-  {
-   "path": "fonts/cormorant-500-italic.woff2",
-   "bytes": 39260,
-   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
-  },
-  {
-   "path": "fonts/cormorant-500-normal-ext.woff2",
-   "bytes": 33736,
-   "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
-  },
-  {
-   "path": "fonts/cormorant-500-normal.woff2",
-   "bytes": 37640,
-   "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
-  },
-  {
-   "path": "fonts/cormorant-600-italic-ext.woff2",
-   "bytes": 34392,
-   "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
-  },
-  {
-   "path": "fonts/cormorant-600-italic.woff2",
-   "bytes": 39260,
-   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
-  },
-  {
-   "path": "fonts/cormorant-600-normal-ext.woff2",
-   "bytes": 33736,
-   "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
-  },
-  {
-   "path": "fonts/cormorant-600-normal.woff2",
-   "bytes": 37640,
-   "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
-  },
-  {
-   "path": "fonts/cormorant-700-normal-ext.woff2",
-   "bytes": 33736,
-   "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
-  },
-  {
-   "path": "fonts/cormorant-700-normal.woff2",
-   "bytes": 37640,
-   "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
-  },
-  {
-   "path": "fonts/dmsans-300-normal-ext.woff2",
-   "bytes": 31292,
-   "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
-  },
-  {
-   "path": "fonts/dmsans-300-normal.woff2",
-   "bytes": 62724,
-   "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
-  },
-  {
-   "path": "fonts/dmsans-400-italic-ext.woff2",
-   "bytes": 15344,
-   "sha256": "2a32f58c4865640d84d60e6bade92c9345d8ad70376e6bdae4c0553d2f5b6f31"
-  },
-  {
-   "path": "fonts/dmsans-400-italic.woff2",
-   "bytes": 28464,
-   "sha256": "71f3c9851c5a94ad14308d00b15ea2ec207b65ba80a0e9a43d45b2ee9ea631bd"
-  },
-  {
-   "path": "fonts/dmsans-400-normal-ext.woff2",
-   "bytes": 31292,
-   "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
-  },
-  {
-   "path": "fonts/dmsans-400-normal.woff2",
-   "bytes": 62724,
-   "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
-  },
-  {
-   "path": "fonts/dmsans-500-normal-ext.woff2",
-   "bytes": 31292,
-   "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
-  },
-  {
-   "path": "fonts/dmsans-500-normal.woff2",
-   "bytes": 62724,
-   "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
-  },
-  {
-   "path": "fonts/dmsans-700-normal-ext.woff2",
-   "bytes": 31292,
-   "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
-  },
-  {
-   "path": "fonts/dmsans-700-normal.woff2",
-   "bytes": 62724,
-   "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
-  },
-  {
-   "path": "images/campaign.jpg",
-   "bytes": 112270,
-   "sha256": "ec660ecea18083c25811ad1831db8539ca380e19daad2fb686b844acb5b6396a"
-  },
-  {
-   "path": "images/hero-campaign.jpg",
-   "bytes": 199403,
-   "sha256": "b7f6a2c5dbfa6b774bfd05a66e5865c729d486502f2fab26bfe02f723c22d6a3"
-  },
-  {
-   "path": "images/p-bodywave-lacefront.jpg",
-   "bytes": 217564,
-   "sha256": "43de1d540d09070e3a0b3acf2c5270b386455c2366113dcf4b8c2f787ed8832a"
-  },
-  {
-   "path": "images/p-bundles-bodywave.jpg",
-   "bytes": 297410,
-   "sha256": "c788c649d3f4349d8613cafa971011f50679af55aec3446c1273c6151d4158a2"
-  },
-  {
-   "path": "images/p-bundles-straight.jpg",
-   "bytes": 316904,
-   "sha256": "a1e5f42f029e3d196097221731696cb40470910a3022c37cbcb6e17506ba0d53"
-  },
-  {
-   "path": "images/p-closure-hd.jpg",
-   "bytes": 403129,
-   "sha256": "96c829589cb91b2f3dd5f2540658c43439fb0099772693cfb4a60cacfb9b5068"
-  },
-  {
-   "path": "images/p-closure-straight.jpg",
-   "bytes": 360321,
-   "sha256": "28c9c73ec75c5171f6bc2dba63f32cd396a0fa4ce3755dbcbad6559e134b54f2"
-  },
-  {
-   "path": "images/p-glueless-bob.jpg",
-   "bytes": 122966,
-   "sha256": "616f53ce582b1930e159d1dd0eb0e19a380e2e9affdf6b9a8bd40d7c8a427c67"
-  },
-  {
-   "path": "images/p-glueless-deepwave.jpg",
-   "bytes": 264500,
-   "sha256": "3791af6ae3560d505a832b0d7dfa149cb5935579c7bed6c780c5ce8171e00fe7"
-  },
-  {
-   "path": "images/p-hd-lace-wavy.jpg",
-   "bytes": 218828,
-   "sha256": "2955faf543085acb519c091980d895d819bb30a91ce36383a139b06aa859e783"
-  },
-  {
-   "path": "images/p-straight-lacefront.jpg",
-   "bytes": 158391,
-   "sha256": "988c45740dbbacedaa33769ebed6eb6be949773acec0a00bcdd3a1bcd445ea0d"
-  },
-  {
-   "path": "images/wave-detail.jpg",
-   "bytes": 128731,
-   "sha256": "621f5693cf8816323b72bddcca8eff072b81c67b3a9bfc2a3cbea5bdd5020418"
-  },
-  {
-   "path": "index.html",
-   "bytes": 816,
-   "sha256": "9726bed1a38030458132a0ea625433b98f8780c21f3423500451d03d504062e6"
-  }
- ]
+  "source": "https://anaxx-wig-growth.pages.dev",
+  "taken": "2026-12-14",
+  "files": [
+    {
+      "path": "app/growth.js",
+      "bytes": 58837,
+      "sha256": "65cf2b22261f91f0a3461a01cd3a341167730df977b152c205bd642457fa4a5d"
+    },
+    {
+      "path": "app/model.js",
+      "bytes": 7854,
+      "sha256": "53be6a98c910bc351dd2e9a0d18c2865d1993d2c9ecfb0b8d4c68765cdf7923e"
+    },
+    {
+      "path": "app/pages.js",
+      "bytes": 17220,
+      "sha256": "0b840a68d19620f788c18bec16bde89f16ad6769cee99c82fa17f53892540aad"
+    },
+    {
+      "path": "app/products.js",
+      "bytes": 12376,
+      "sha256": "0b2db6900ceb52df605efe51a5b9ab21d2b1a0b2d1b47049951468b1a9f21ad0"
+    },
+    {
+      "path": "app/start.js",
+      "bytes": 962,
+      "sha256": "df17b53253dd4fcae6ca97d621f6f9b0a89332098e09024c07d1659e47b470c6"
+    },
+    {
+      "path": "app/theme.js",
+      "bytes": 2256,
+      "sha256": "4bc5cf878efa644d2a220d0da19b90579c5b099e34aa237e5095e9031fb63844"
+    },
+    {
+      "path": "assets/base.css",
+      "bytes": 69995,
+      "sha256": "4c9079b06fe8b827ac1a0d7b3a28630a663c73c0aa112979bd26912c22029325"
+    },
+    {
+      "path": "assets/boutique.css",
+      "bytes": 22310,
+      "sha256": "878cf6b3f78dea9ab32a828b265de19a4f20935035f99e4da39003f19c734701"
+    },
+    {
+      "path": "assets/master.css",
+      "bytes": 20470,
+      "sha256": "a555439048d5caede1484380123f40f26a8c4f6457c8afc917b4f49c40dd3a85"
+    },
+    {
+      "path": "assets/runtime.js",
+      "bytes": 165710,
+      "sha256": "16fde91c4ccfeaf02212b164acf2e0c29b464680b5828bd89f5b78eaecc67e12"
+    },
+    {
+      "path": "assets/strand.svg",
+      "bytes": 223,
+      "sha256": "2b7ce11a74e1574be45a2ef1c83e77f18b52c051302634a37905e1bd5b42b123"
+    },
+    {
+      "path": "data/catalogue.json",
+      "bytes": 5337,
+      "sha256": "68dfe32f66a0fc2cc17d2a13c3bc3b5ae3ff89fadab730f6f1610254ab1bf359"
+    },
+    {
+      "path": "data/store.json",
+      "bytes": 3689,
+      "sha256": "e8b79a88f96071283e1dd194273c239f76c5245aed0fbde545805029f854c060"
+    },
+    {
+      "path": "fonts/cormorant-300-italic-ext.woff2",
+      "bytes": 34392,
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
+    },
+    {
+      "path": "fonts/cormorant-300-italic.woff2",
+      "bytes": 39260,
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
+    },
+    {
+      "path": "fonts/cormorant-300-normal-ext.woff2",
+      "bytes": 33736,
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
+    },
+    {
+      "path": "fonts/cormorant-300-normal.woff2",
+      "bytes": 37640,
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
+    },
+    {
+      "path": "fonts/cormorant-400-italic-ext.woff2",
+      "bytes": 34392,
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
+    },
+    {
+      "path": "fonts/cormorant-400-italic.woff2",
+      "bytes": 39260,
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
+    },
+    {
+      "path": "fonts/cormorant-400-normal-ext.woff2",
+      "bytes": 33736,
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
+    },
+    {
+      "path": "fonts/cormorant-400-normal.woff2",
+      "bytes": 37640,
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
+    },
+    {
+      "path": "fonts/cormorant-500-italic-ext.woff2",
+      "bytes": 34392,
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
+    },
+    {
+      "path": "fonts/cormorant-500-italic.woff2",
+      "bytes": 39260,
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
+    },
+    {
+      "path": "fonts/cormorant-500-normal-ext.woff2",
+      "bytes": 33736,
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
+    },
+    {
+      "path": "fonts/cormorant-500-normal.woff2",
+      "bytes": 37640,
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
+    },
+    {
+      "path": "fonts/cormorant-600-italic-ext.woff2",
+      "bytes": 34392,
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415"
+    },
+    {
+      "path": "fonts/cormorant-600-italic.woff2",
+      "bytes": 39260,
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55"
+    },
+    {
+      "path": "fonts/cormorant-600-normal-ext.woff2",
+      "bytes": 33736,
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
+    },
+    {
+      "path": "fonts/cormorant-600-normal.woff2",
+      "bytes": 37640,
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
+    },
+    {
+      "path": "fonts/cormorant-700-normal-ext.woff2",
+      "bytes": 33736,
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d"
+    },
+    {
+      "path": "fonts/cormorant-700-normal.woff2",
+      "bytes": 37640,
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235"
+    },
+    {
+      "path": "fonts/dmsans-300-normal-ext.woff2",
+      "bytes": 31292,
+      "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
+    },
+    {
+      "path": "fonts/dmsans-300-normal.woff2",
+      "bytes": 62724,
+      "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
+    },
+    {
+      "path": "fonts/dmsans-400-italic-ext.woff2",
+      "bytes": 15344,
+      "sha256": "2a32f58c4865640d84d60e6bade92c9345d8ad70376e6bdae4c0553d2f5b6f31"
+    },
+    {
+      "path": "fonts/dmsans-400-italic.woff2",
+      "bytes": 28464,
+      "sha256": "71f3c9851c5a94ad14308d00b15ea2ec207b65ba80a0e9a43d45b2ee9ea631bd"
+    },
+    {
+      "path": "fonts/dmsans-400-normal-ext.woff2",
+      "bytes": 31292,
+      "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
+    },
+    {
+      "path": "fonts/dmsans-400-normal.woff2",
+      "bytes": 62724,
+      "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
+    },
+    {
+      "path": "fonts/dmsans-500-normal-ext.woff2",
+      "bytes": 31292,
+      "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
+    },
+    {
+      "path": "fonts/dmsans-500-normal.woff2",
+      "bytes": 62724,
+      "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
+    },
+    {
+      "path": "fonts/dmsans-700-normal-ext.woff2",
+      "bytes": 31292,
+      "sha256": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54"
+    },
+    {
+      "path": "fonts/dmsans-700-normal.woff2",
+      "bytes": 62724,
+      "sha256": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890"
+    },
+    {
+      "path": "images/campaign.jpg",
+      "bytes": 112270,
+      "sha256": "ec660ecea18083c25811ad1831db8539ca380e19daad2fb686b844acb5b6396a"
+    },
+    {
+      "path": "images/hero-campaign.jpg",
+      "bytes": 199403,
+      "sha256": "b7f6a2c5dbfa6b774bfd05a66e5865c729d486502f2fab26bfe02f723c22d6a3"
+    },
+    {
+      "path": "images/p-bodywave-lacefront.jpg",
+      "bytes": 217564,
+      "sha256": "43de1d540d09070e3a0b3acf2c5270b386455c2366113dcf4b8c2f787ed8832a"
+    },
+    {
+      "path": "images/p-bundles-bodywave.jpg",
+      "bytes": 297410,
+      "sha256": "c788c649d3f4349d8613cafa971011f50679af55aec3446c1273c6151d4158a2"
+    },
+    {
+      "path": "images/p-bundles-straight.jpg",
+      "bytes": 316904,
+      "sha256": "a1e5f42f029e3d196097221731696cb40470910a3022c37cbcb6e17506ba0d53"
+    },
+    {
+      "path": "images/p-closure-hd.jpg",
+      "bytes": 403129,
+      "sha256": "96c829589cb91b2f3dd5f2540658c43439fb0099772693cfb4a60cacfb9b5068"
+    },
+    {
+      "path": "images/p-closure-straight.jpg",
+      "bytes": 360321,
+      "sha256": "28c9c73ec75c5171f6bc2dba63f32cd396a0fa4ce3755dbcbad6559e134b54f2"
+    },
+    {
+      "path": "images/p-glueless-bob.jpg",
+      "bytes": 122966,
+      "sha256": "616f53ce582b1930e159d1dd0eb0e19a380e2e9affdf6b9a8bd40d7c8a427c67"
+    },
+    {
+      "path": "images/p-glueless-deepwave.jpg",
+      "bytes": 264500,
+      "sha256": "3791af6ae3560d505a832b0d7dfa149cb5935579c7bed6c780c5ce8171e00fe7"
+    },
+    {
+      "path": "images/p-hd-lace-wavy.jpg",
+      "bytes": 218828,
+      "sha256": "2955faf543085acb519c091980d895d819bb30a91ce36383a139b06aa859e783"
+    },
+    {
+      "path": "images/p-straight-lacefront.jpg",
+      "bytes": 158391,
+      "sha256": "988c45740dbbacedaa33769ebed6eb6be949773acec0a00bcdd3a1bcd445ea0d"
+    },
+    {
+      "path": "images/wave-detail.jpg",
+      "bytes": 128731,
+      "sha256": "621f5693cf8816323b72bddcca8eff072b81c67b3a9bfc2a3cbea5bdd5020418"
+    },
+    {
+      "path": "index.html",
+      "bytes": 816,
+      "sha256": "9726bed1a38030458132a0ea625433b98f8780c21f3423500451d03d504062e6"
+    }
+  ]
 }
