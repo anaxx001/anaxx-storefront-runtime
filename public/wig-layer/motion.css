@@ -604,3 +604,62 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
     object-position: 50% 20% !important;
   }
 }
+
+
+/* Uploaded transparent hero assets use the same intentional card treatment. */
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: clamp(24px, 4vw, 56px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: clamp(24px, 4vw, 56px) max(var(--gutter), 1.2rem) !important;
+  overflow: visible !important;
+  background: var(--ivory, #faf6f0) !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
+  grid-column: 1 !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
+  position: relative !important;
+  grid-column: 2 !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5 !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  background: var(--ivory, #faf6f0) !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media img {
+  object-fit: cover !important;
+  object-position: 50% 20% !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
+  display: none !important;
+}
+@media (max-width: 759px) {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+    padding: 0 0 calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
+    order: 0 !important;
+    width: 100% !important;
+    padding: 28px max(var(--gutter), 1.1rem) 0 !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
+    order: 1 !important;
+    width: calc(100% - 2 * max(var(--gutter), 1.1rem)) !important;
+    margin: 0 auto !important;
+    aspect-ratio: 4 / 3 !important;
+  }
+}
