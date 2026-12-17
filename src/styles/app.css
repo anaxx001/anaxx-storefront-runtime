@@ -4008,13 +4008,13 @@ body {
 }
 @media (max-width: 899px) {
   .hero--cutout {
-    min-height: 690px;
-    min-height: clamp(620px, 92svh, 760px);
+    min-height: 700px;
+    min-height: clamp(680px, 94svh, 760px);
   }
   .hero--cutout .hero__panel {
     align-self: start;
-    width: min(76%, 560px);
-    padding: 42px var(--gutter) 0;
+    width: min(70%, 520px);
+    padding: 42px var(--gutter) 350px;
     padding-inline-start: max(var(--gutter), env(safe-area-inset-left, 0px));
     gap: 13px;
   }
@@ -4044,8 +4044,8 @@ body {
   }
   .hero--cutout .hero__figure {
     inset: auto 0 0 auto;
-    width: min(76%, 580px);
-    height: 66%;
+    width: min(70%, 560px);
+    height: 48%;
   }
   .hero--cutout .hero__stats {
     display: none;
@@ -4053,11 +4053,11 @@ body {
 }
 @media (max-width: 420px) {
   .hero--cutout {
-    min-height: clamp(600px, 94svh, 700px);
+    min-height: clamp(680px, 94svh, 740px);
   }
   .hero--cutout .hero__panel {
-    width: 78%;
-    padding-top: 34px;
+    width: 70%;
+    padding-top: 30px;
   }
   .hero--cutout .hero__title--split {
     font-size: clamp(2.35rem, 10.5vw, 3.35rem);
