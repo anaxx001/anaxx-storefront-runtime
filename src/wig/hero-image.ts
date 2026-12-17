@@ -189,3 +189,82 @@ export const SKIN_HERO_CUTOUT_CSS = `
   }
 }
 `;
+
+
+/* Theme-tinted blur spills across the transparent PNG edge for a soft blend. */
+.hero:has(.hero__media-img[src*=".png"]) .hero__media {
+  isolation: isolate;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media-frame {
+  position: relative;
+  isolation: isolate;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: -3%;
+  bottom: -3%;
+  left: -30%;
+  width: 66%;
+  background: linear-gradient(90deg,
+    var(--ivory, #f7f4eb) 0%,
+    color-mix(in srgb, var(--ivory, #f7f4eb) 88%, transparent) 40%,
+    transparent 100%);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 100%);
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+  max-width: 11ch;
+  font-size: clamp(4rem, 7vw, 7.2rem);
+  line-height: .9;
+  letter-spacing: -.045em;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__subtext {
+  max-width: 37ch;
+  font-size: clamp(1.08rem, 1.55vw, 1.28rem);
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .hero:has(.hero__media-img[src*=".png"]) .hero__content {
+    justify-content: flex-start;
+    width: 72%;
+    padding-top: clamp(48px, 8vh, 70px);
+    padding-bottom: 360px;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+    max-width: 9ch;
+    font-size: clamp(3rem, 11vw, 4.3rem);
+    line-height: .92;
+    letter-spacing: -.04em;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__subtext {
+    max-width: 29ch;
+    font-size: clamp(1rem, 3.5vw, 1.12rem);
+    line-height: 1.5;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__media-frame::before {
+    top: -20%;
+    left: -34%;
+    width: 76%;
+    background: linear-gradient(180deg,
+      var(--ivory, #f7f4eb) 0%,
+      color-mix(in srgb, var(--ivory, #f7f4eb) 90%, transparent) 36%,
+      transparent 100%);
+    -webkit-backdrop-filter: blur(26px);
+    backdrop-filter: blur(26px);
+    mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+  }
+}
+@media (max-width: 390px) {
+  .hero:has(.hero__media-img[src*=".png"]) .hero__content {
+    width: 74%;
+    padding-top: 42px;
+    padding-bottom: 350px;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+    font-size: clamp(2.8rem, 11.5vw, 3.7rem);
+  }
+}
