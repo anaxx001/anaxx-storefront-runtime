@@ -3,6 +3,28 @@ import { buildWigBridge } from '../src/wig/bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE } from '../src/wig/fixture';
 
 describe('wig growth catalogue bridge', () => {
+  it('uses brand text when no dedicated wordmark exists, not the circular store logo', () => {
+    const result = buildWigBridge({
+      store: { ...FIXTURE_STORE, logo_url: 'https://cdn.example.test/logo.png' },
+      products: FIXTURE_PRODUCTS,
+      categories: FIXTURE_CATEGORIES,
+      mount: '/tpl/wig-fixture',
+    });
+    expect(result.store.logo).toBe('');
+    expect(result.store.wordmark).toBe(FIXTURE_STORE.name);
+  });
+
+  it('uses the dedicated wordmark image when one exists', () => {
+    const wordmark = 'https://cdn.example.test/brand/wordmark-test.svg';
+    const result = buildWigBridge({
+      store: { ...FIXTURE_STORE, logo_url: 'https://cdn.example.test/logo.png', theme: { template: 'wig', wordmark_image_url: wordmark } },
+      products: FIXTURE_PRODUCTS,
+      categories: FIXTURE_CATEGORIES,
+      mount: '/tpl/wig-fixture',
+    });
+    expect(result.store.logo).toBe(wordmark);
+  });
+
   it('uses the mounted template mark when a category has no product image', () => {
     const products = FIXTURE_PRODUCTS.map((product) => ({
       ...product,
