@@ -165,6 +165,15 @@ export const SKIN_COPY: SkinCopyEntry[] = [
   },
 ];
 
+/** True only for freshly created stores that must not inherit demo marketing copy. */
+export function isBlankCopyTheme(themeRaw: unknown): boolean {
+  let raw: unknown = themeRaw;
+  if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+    try { raw = JSON.parse(raw); } catch { return false; }
+  }
+  return !!raw && typeof raw === 'object' && (raw as Record<string, unknown>).blankCopy === true;
+}
+
 /** Values the store supplied itself, keyed by copy key. */
 export function suppliedCopy(themeRaw: unknown): Record<string, string> {
   const p = parsePalette(themeRaw);
@@ -201,10 +210,11 @@ export function suppliedCopyFor(themeRaw: unknown): Record<string, string> {
 
 export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string; value: string }> {
   const own = suppliedCopy(themeRaw);
+  const blank = isBlankCopyTheme(themeRaw);
   const out: Array<{ sample: string; value: string }> = [];
   for (const entry of SKIN_COPY) {
-    const value = own[entry.key] ?? entry.fallback;
-    if (typeof value === 'string' && value.length > 0 && value !== entry.sample) {
+    const value = blank ? (own[entry.key] ?? '') : (own[entry.key] ?? entry.fallback);
+    if (typeof value === 'string' && (blank || (value.length > 0 && value !== entry.sample))) {
       out.push({ sample: entry.sample, value });
     }
   }
