@@ -609,6 +609,20 @@ export function starterCopyFor(store: Store): StarterCopyValues {
   if (theme.starterCopy && typeof theme.starterCopy === 'string') {
     try { theme.starterCopy = JSON.parse(theme.starterCopy as string); } catch { /* leave as-is */ }
   }
+  if (theme.blankCopy === true) {
+    for (const key of Object.keys(values)) values[key] = '';
+    // Keep essential interface actions legible; brand voice and promotional copy stay blank.
+    values['hero.cta.primary'] = 'Shop the collection';
+    values['hero.cta.secondary'] = 'Browse collections';
+    values['promo.cta.label'] = 'Explore';
+    values['whatsapp.float'] = 'WhatsApp';
+    values['whatsapp.floatLabel'] = 'Chat with us';
+    values['whatsapp.contactQuestion'] = 'Ask a question';
+    values['whatsapp.askRecommendation'] = 'Ask for a recommendation';
+    values['whatsapp.productQuestion'] = 'Ask about this product';
+    values['cart.empty'] = 'Your cart is empty';
+    values['site.name'] = clean(store.name) ?? '';
+  }
   const overrides = (theme.starterCopy && typeof theme.starterCopy === 'object'
     ? theme.starterCopy
     : {}) as Record<string, unknown>;
