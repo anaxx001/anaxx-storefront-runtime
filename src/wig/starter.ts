@@ -510,7 +510,7 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     if (!store) return notFound('No such store.');
     if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
     if (!isWigStarterTenant(store)) return notFound('Store is not on the wig starter template.');
-    const categories = await fetchStoreCategories(store.id, auth);
+    const categories = isBundle(rest) ? await fetchStoreCategories(store.id, auth) : [];
     const generated = rest === 'assets/js/store-config.js'
       ? new Response(generateStoreConfig(store, mount, preview, url.origin), {
           status: 200,
