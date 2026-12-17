@@ -363,9 +363,9 @@ export async function skinFactsFor(
       const match = products.find(
         (product) =>
           String(product.category || '').trim().toLowerCase() === name.toLowerCase() &&
-          gallery(product).some((url) => /^https:\/\//i.test(url)),
+          gallery(product).some((url) => /^(https:\/\/|\/)/i.test(url)),
       );
-      return match ? gallery(match).find((url) => /^https:\/\//i.test(url)) || '' : '';
+      return match ? gallery(match).find((url) => /^(https:\/\/|\/)/i.test(url)) || '' : '';
     };
     const named = rows
       .map((c) => ({ name: String(c.name || '').trim() }))
@@ -378,7 +378,7 @@ export async function skinFactsFor(
         );
     const heroImage = products
       .flatMap((product) => gallery(product))
-      .find((url) => /^https:\/\//i.test(url)) || '';
+      .find((url) => /^(https:\/\/|\/)/i.test(url)) || '';
     return { products: products.length, heroImage, categories };
   } catch {
     return { products: 0, categories: [] };
