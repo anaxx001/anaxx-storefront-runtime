@@ -1261,3 +1261,14 @@ body:has(.hero) .mobile-dock [href="/"] {
 .edits img {
   object-position: center center;
 }
+
+/* Keep the mobile navigation drawer above the floating quick dock. */
+@media (max-width: 759px) {
+  .mobile-menu {
+    z-index: 110 !important;
+  }
+  body:has(.mobile-menu.is-open) .mobile-dock {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
