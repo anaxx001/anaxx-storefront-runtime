@@ -268,7 +268,7 @@ function heroSplit(vm: ViewModel): string {
   const [first, second] = vm.hero.lines;
   // An owner-selected hero asset opts into the transparent cutout composition.
   // Product-photo fallbacks keep the established split/full-bleed treatment.
-  const cutout = Boolean(vm.theme.palette.hero_image_url && vm.hero.image);
+  const cutout = Boolean(vm.theme.palette.hero_image_url && vm.hero.image && /\.png(?:[?#]|$)/i.test(vm.hero.image));
   return `<section class="hero hero--split${cutout ? ' hero--cutout' : ''}"${cutout ? ' data-hero-cutout="1"' : ''} aria-labelledby="hero-title">
   <div class="hero__panel">
     <p class="eyebrow">${esc(vm.hero.eyebrow)}</p>
