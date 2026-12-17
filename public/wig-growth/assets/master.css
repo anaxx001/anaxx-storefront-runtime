@@ -918,110 +918,221 @@ img.fallback {
   }
 }
 
-/* ChiChi Galore: preserve the boutique composition while giving hair imagery
-   more room. The campaign remains an image-led overlay, not a split panel. */
-.p-card__media {
-  aspect-ratio: 4 / 5;
+/* Editorial campaign direction: full-bleed image, expressive type and a
+   simple floating dock. Keep the existing store data and components intact. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-height: min(calc(100svh - var(--header-h) - var(--announce-h)), 900px);
+  max-height: none;
   overflow: hidden;
+  background: #171412;
+  color: #fff;
 }
-.p-card__media img {
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  background: #171412;
+}
+.hero__media img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center 35%;
+  opacity: 1;
+  transform: none;
 }
-[aria-labelledby="categories-title"] .c-tile img {
-  width: clamp(76px, 8.4vw, 112px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  outline: 1px solid color-mix(in srgb, var(--champagne) 62%, var(--line));
-  outline-offset: 3px;
-  box-shadow: 0 7px 18px -10px color-mix(in srgb, var(--espresso) 58%, transparent);
-  transition: transform 260ms var(--ease-out), filter 260ms var(--ease-soft), box-shadow 260ms var(--ease-soft);
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(13,11,10,.12) 0%, rgba(13,11,10,.10) 24%, rgba(13,11,10,.56) 61%, rgba(13,11,10,.88) 100%),
+    linear-gradient(90deg, rgba(13,11,10,.34), transparent 85%);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [aria-labelledby="categories-title"] .c-tile:hover img {
-    transform: translateY(-3px) scale(1.045);
-    filter: brightness(.94) saturate(1.06);
-    box-shadow: 0 12px 22px -10px color-mix(in srgb, var(--espresso) 62%, transparent);
+.hero__content {
+  width: 100%;
+  max-width: 860px;
+  padding-top: clamp(7rem, 18vh, 11rem);
+  padding-bottom: clamp(7.8rem, 13vh, 10rem);
+  color: #fff;
+}
+.hero__eyebrow {
+  max-width: 100%;
+  color: rgba(255,255,255,.9);
+  font-size: clamp(.68rem, 1vw, .8rem);
+  font-weight: 650;
+  letter-spacing: .22em;
+}
+.hero__title {
+  max-width: 100%;
+  margin-top: 1.05rem;
+  color: #fff;
+  font-family: "Segoe Script", "Apple Chancery", "Brush Script MT", cursive;
+  font-size: clamp(3.15rem, 8.2vw, 6.1rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -.045em;
+  line-height: .96;
+  text-wrap: balance;
+}
+.hero__line,
+.hero__line:last-child,
+.hero__line--em {
+  display: block;
+  color: #fff;
+  font-style: inherit;
+}
+.hero__support {
+  max-width: 48ch;
+  margin-top: 1.35rem;
+  color: rgba(255,255,255,.88);
+  font-size: clamp(.98rem, 1.35vw, 1.15rem);
+  line-height: 1.55;
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem;
+  max-width: none;
+  margin-top: 1.7rem;
+}
+.hero__ctas .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 52px;
+  padding: .8rem 1.55rem;
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 999px;
+  font-size: .96rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hero__ctas .btn--light {
+  border-color: #fff;
+  background: #fff;
+  color: #171412;
+}
+.hero__ctas .btn--ghost {
+  border-color: rgba(255,255,255,.7);
+  background: rgba(12,10,9,.12);
+  color: #fff;
+}
+.site-header,
+.site-header.is-scrolled {
+  background: #fff;
+  color: #171412;
+  border-color: rgba(20,16,14,.1);
+}
+.mobile-dock {
+  position: fixed;
+  z-index: 80;
+  right: auto;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  width: min(calc(100% - 2rem), 640px);
+  min-height: 70px;
+  padding: .35rem .55rem;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 999px;
+  background: #080808;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28);
+}
+.mobile-dock a {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255,255,255,.62);
+  font-size: .72rem;
+  font-weight: 500;
+}
+.mobile-dock a:is(:hover, :focus-visible),
+body:has(.hero) .mobile-dock [href="/"] {
+  background: transparent;
+  color: #fff;
+}
+.mobile-dock svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 759px) {
+  .hero {
+    min-height: clamp(620px, calc(100svh - var(--header-h) - var(--announce-h)), 900px);
   }
-}
-[aria-labelledby="categories-title"] .c-tile:active img {
-  transform: scale(.965);
-  filter: brightness(.92);
-}
-@media (max-width: 699px) {
-  [aria-labelledby="categories-title"] .c-tile img {
-    width: clamp(70px, 20vw, 92px);
-    outline-offset: 2px;
+  .hero__media img {
+    object-position: center 32%;
   }
-  .marquee {
-    overflow: hidden;
+  .hero__veil {
+    background:
+      linear-gradient(180deg, rgba(12,10,9,.12) 0%, rgba(12,10,9,.18) 30%, rgba(12,10,9,.68) 65%, rgba(12,10,9,.94) 100%),
+      linear-gradient(90deg, rgba(12,10,9,.24), transparent 95%);
   }
-  .marquee ul {
-    display: flex;
+  .hero__content {
+    padding-top: 8rem;
+    padding-bottom: calc(8.3rem + env(safe-area-inset-bottom));
+  }
+  .hero__title {
+    max-width: 100%;
+    font-size: clamp(3rem, 11.5vw, 4.4rem);
+    line-height: .97;
+  }
+  .hero__support {
+    max-width: 42ch;
+    font-size: .98rem;
+    line-height: 1.55;
+  }
+  .hero__ctas {
     flex-wrap: nowrap;
-    align-items: center;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    gap: .55rem;
+    margin-top: 1.5rem;
   }
-  .marquee ul::-webkit-scrollbar {
-    display: none;
-  }
-  .marquee li {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: .45rem;
-    min-width: 0;
-    padding-inline: .72rem;
+  .hero__ctas .btn {
+    min-height: 48px;
+    padding-inline: clamp(.85rem, 4vw, 1.35rem);
+    font-size: clamp(.82rem, 3.5vw, .94rem);
     white-space: nowrap;
-    font-size: .72rem;
   }
-  .marquee li svg {
-    width: 25px;
-    height: 25px;
-    flex: 0 0 25px;
+  .mobile-dock {
+    bottom: calc(.9rem + env(safe-area-inset-bottom));
+    min-height: 68px;
+  }
+}
+@media (max-width: 370px) {
+  .hero__ctas {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 760px) {
+  .hero__content {
+    padding-top: clamp(6rem, 18vh, 10rem);
+    padding-bottom: clamp(6rem, 12vh, 9rem);
+  }
+  .hero__title {
+    max-width: 72%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [aria-labelledby="categories-title"] .c-tile img {
+  .hero__media img,
+  .hero__line {
     transition: none;
-  }
-}
-
-/* Keep the custom assurance illustrations legible without changing their art. */
-.marquee li {
-  gap: .65rem;
-}
-.marquee li svg {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-}
-@media (max-width: 699px) {
-  .hero__content {
-    position: relative;
-    z-index: 2;
-  }
-  .hero__content::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: 5%;
-    bottom: 5%;
-    left: var(--gutter);
-    width: min(68%, 340px);
-    border: 1px solid color-mix(in srgb, var(--ivory) 34%, transparent);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--wash) 48%, transparent);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
-    pointer-events: none;
+    transform: none;
   }
 }
