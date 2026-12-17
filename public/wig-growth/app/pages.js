@@ -88,6 +88,113 @@ function CategoryRow() {
     )
   );
 }
+function HeroFrame({ side, src, alt }) {
+  const frameRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const frame = frameRef.current;
+    const img = frame?.querySelector("img");
+    if (!frame || !img) return;
+
+    const clearLayout = () => {
+      ["position", "width", "height", "left", "top", "maxWidth", "maxHeight", "objectFit"].forEach((key) => {
+        img.style[key] = "";
+      });
+    };
+
+    const layout = () => {
+      if (!window.matchMedia("(min-width: 1100px)").matches) {
+        clearLayout();
+        return;
+      }
+      if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;
+
+      const width = img.naturalWidth;
+      const height = img.naturalHeight;
+      let bounds = { left: 0, top: 0, right: width, bottom: height };
+
+      // Trim transparent PNG padding when the image host permits canvas access.
+      // If CORS blocks pixel access, keep the complete image rather than fail.
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(img, 0, 0);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        let left = width, top = height, right = -1, bottom = -1;
+        for (let y = 0; y < height; y += 2) {
+          for (let x = 0; x < width; x += 2) {
+            if (pixels[(y * width + x) * 4 + 3] > 12) {
+              if (x < left) left = x;
+              if (x > right) right = x;
+              if (y < top) top = y;
+              if (y > bottom) bottom = y;
+            }
+          }
+        }
+        if (right >= left && bottom >= top) {
+          bounds = { left, top, right: right + 1, bottom: bottom + 1 };
+        }
+      } catch {
+        // Cross-origin images without CORS headers use their full PNG canvas.
+      }
+
+      const frameBox = frame.getBoundingClientRect();
+      if (!frameBox.width || !frameBox.height) return;
+      const subjectWidth = Math.max(1, bounds.right - bounds.left);
+      const subjectHeight = Math.max(1, bounds.bottom - bounds.top);
+      const scale = Math.min(
+        frameBox.height / subjectHeight,
+        (frameBox.width * 1.55) / width,
+      );
+      const renderedWidth = width * scale;
+      const renderedHeight = height * scale;
+      const subjectCenterX = (bounds.left + bounds.right) / 2;
+      const left = frameBox.width / 2 - subjectCenterX * scale;
+      const top = frameBox.height - bounds.bottom * scale;
+
+      Object.assign(img.style, {
+        position: "absolute",
+        width: renderedWidth + "px",
+        height: renderedHeight + "px",
+        left: left + "px",
+        top: top + "px",
+        maxWidth: "none",
+        maxHeight: "none",
+        objectFit: "fill",
+      });
+    };
+
+    const onLoad = () => layout();
+    img.addEventListener("load", onLoad);
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(layout)
+      : null;
+    observer?.observe(frame);
+    window.addEventListener("resize", layout);
+    if (img.complete) layout();
+
+    return () => {
+      img.removeEventListener("load", onLoad);
+      observer?.disconnect();
+      window.removeEventListener("resize", layout);
+      clearLayout();
+    };
+  }, [src]);
+
+  return box(
+    "hero__frame hero__frame--" + side,
+    h("img", {
+      src,
+      alt: alt || "",
+      crossOrigin: "anonymous",
+      loading: "eager",
+      fetchpriority: "high",
+    }),
+  );
+}
+
 function Home() {
   useTitle("");
   const { hero, benefits, promotion } = store;
@@ -109,14 +216,7 @@ function Home() {
       box(
         "hero__gallery",
         heroFrames.length ? heroFrames.map(([side, src]) =>
-          box(
-            "hero__frame hero__frame--" + side,
-            image(src, hero.alt, {
-              loading: "eager",
-              fetchpriority: "high",
-              style: { objectPosition: "center" },
-            }),
-          ),
+          h(HeroFrame, { side, src, alt: hero.alt, key: side }),
         ) : box("hero__image-empty"),
       ),
       box("hero__veil"),
