@@ -41,7 +41,7 @@ import { gallery, type Product, type Store, type StoreCategory } from '../lib/ty
  * template pairs each tile with.
  */
 const LABELS = {
-  benefits: ['Style guide', 'Lengths & fit', 'Delivery advice', 'Styling support'],
+  benefits: ['Style guide', 'Length & fit', 'Delivery service', 'Styling support'],
   featuredTitle: 'Featured pieces',
   heroButton: 'Shop all',
   eyebrowFallback: 'New in',
