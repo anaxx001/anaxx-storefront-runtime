@@ -91,7 +91,7 @@ describe('store-specific storefront presentation', () => {
     expect(store.footer).toBe('Message us for help choosing.');
     expect(store.email).toBe('hello@naya.example');
     expect(store.hours).toBe('Mon–Sat, 9–5');
-    expect(result.catalogue.categories[0].image).toBe('');
+    expect(result.catalogue.categories[0].image).toBe('/tpl/naya-hair/assets/strand.svg');
     expect(result.catalogue.products[0].images).toEqual([]);
     expect(store.hero.image).toBe('');
     expect(store.about.image).toBe('');
