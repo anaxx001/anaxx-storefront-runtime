@@ -359,6 +359,14 @@ async function readStarterAsset(
     if (styleStart >= 0 && styleEnd > styleStart) {
       text = text.slice(0, styleStart) + text.slice(styleEnd);
     }
+    // The editorial portrait and featured-collection promo both ship with
+    // template demo photography. This tenant has not supplied those images,
+    // so remove those two entire sections rather than leaving broken frames.
+    const editorialStart = text.indexOf('s.jsx("section",{className:"editorial"');
+    const newArrivalsStart = text.indexOf('s.jsx("section",{className:"section section--tight new-arrivals"', editorialStart);
+    if (editorialStart >= 0 && newArrivalsStart > editorialStart) {
+      text = text.slice(0, editorialStart) + text.slice(newArrivalsStart);
+    }
     // Apply the tenant's uploaded hero before removing any remaining bundled
     // demo image paths. Doing this in the opposite order turns the hero into
     // an empty placeholder, which is why an uploaded image appeared as a tint.
