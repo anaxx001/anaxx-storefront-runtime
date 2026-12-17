@@ -242,7 +242,12 @@ export function paletteLayerCss(themeRaw: unknown): string | null {
     '@media (min-width:980px) { .site-header .wordmark > img[src*="wordmark-"] { max-width:280px !important; max-height:72px !important; } }',
     '@media (max-width:699px) { .site-header .wordmark > img[src*="wordmark-"] { max-width:min(200px,46vw) !important; max-height:56px !important; } }'
   ].join('\\n') : '';
-  if (!paletteNeeded) return wordmarkCss || null;
+  const benefitVisibilityCss = [1, 2, 3, 4]
+    .filter((index) => theme[`benefit${index}_enabled`] === false)
+    .map((index) => `.marquee__track > ul > li:nth-child(${index}) { display:none !important; }`)
+    .join('\\n');
+  const dynamicCss = [wordmarkCss, benefitVisibilityCss].filter(Boolean).join('\\n');
+  if (!paletteNeeded) return dynamicCss || null;
   const vars = derivePalette(themeRaw);
   const body = Object.entries(vars)
     .map(([k, v]) => `  ${k}: ${v};`)
@@ -272,5 +277,5 @@ ${body}
 .field select:focus {
   box-shadow: 0 0 0 3px ${rgba(accent, 0.18)};
 }
-` + wordmarkCss;
+` + dynamicCss;
 }
