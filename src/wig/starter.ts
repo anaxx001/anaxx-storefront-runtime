@@ -114,7 +114,15 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
     const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/\s/.test(raw) && !raw.includes('\\') ? raw : '';
     return { id, name, shortName: name, caption: '', description: '', image, imageAlt: name };
   }).filter((row) => row.name);
-  return text.replace(pattern, JSON.stringify(rows));
+  let out = text.replace(pattern, JSON.stringify(rows));
+  // Footer Shop navigation must reflect this store's actual category rows,
+  // not the starter template's sample category names and IDs.
+  const shopLinks = [
+    { label: 'All products', to: '/shop' },
+    ...rows.map((row) => ({ label: row.name, to: '/shop?category=' + row.id })),
+  ];
+  out = out.replace(/\$i=\{shop:\[.*?\],house:/, '$i={shop:' + JSON.stringify(shopLinks) + ',house:');
+  return out;
 }
 
 
