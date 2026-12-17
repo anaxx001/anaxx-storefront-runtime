@@ -63,7 +63,10 @@ describe('the palette layer', () => {
     expect(css).toContain('flex-direction:row');
     expect(css).toContain('aspect-ratio:auto !important');
     expect(css).toContain('border-radius:0 !important');
-    expect(css).toContain('> img.wordmark__image');
+    expect(css).toContain(':has(.wordmark__image)');
+    expect(css).toContain('::before, .site-header .wordmark:has(.wordmark__image)::after');
+    expect(css).toContain('\n.site-header');
+    expect(css).not.toContain('\\n.site-header');
   });
 
   it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
