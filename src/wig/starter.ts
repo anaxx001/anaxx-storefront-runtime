@@ -308,10 +308,10 @@ async function readStarterAsset(
     // menu and styled at a smaller size. The mobile footer also shipped a
     // hard-coded sample prefix; replace that with the complete store name.
     text = text.replace(
-      /wordmark:\\(fe\\.name\\|\\|"[^"]*"\\)\\.split\\(" " \\)\\[0\\],wordmarkAccent:\\(fe\\.name\\|\\|"[^"]*"\\)\\.split\\(" " \\)\\.slice\\(1\\)\\.join\\(" " \\)\\.toLowerCase\\(\\)/,
+      /wordmark:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\[0\],wordmarkAccent:\(fe\.name\|\|"[^"]*"\)\.split\(" "\)\.slice\(1\)\.join\(" "\)\.toLowerCase\(\)/,
       'wordmark:fe.name||"Store",wordmarkAccent:""'
     );
-    text = text.replace(/children:\\["[^"]*",J\\.wordmarkAccent\\]/, 'children:[J.name]');
+    text = text.replace(/children:\["[^"]*",J\.wordmarkAccent\]/, 'children:[J.name]');
     // A blank Starter store has no categories until the owner creates them.
     // Remove the complete sample category section, not just its images.
     if (blankCopy) {
