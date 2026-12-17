@@ -638,11 +638,6 @@ img.fallback {
 .hero__veil {
   background: linear-gradient(90deg, var(--wash) 21%, transparent 47%);
 }
-.site-nav__dropdown:focus-within .site-nav__panel {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
 .site-header:has(.site-nav__panel:focus-within) {
   transform: none;
 }
