@@ -93,7 +93,7 @@ export const PRODUCT_LIMIT = 200;
  * Columns of public.store_categories (migration 011) the storefront needs.
  * Only these three are ever requested; nothing owner-private lives here.
  */
-export const CATEGORY_COLUMNS = ['id', 'name', 'display_order'] as const;
+export const CATEGORY_COLUMNS = ['id', 'name', 'display_order', 'image_url'] as const;
 
 /**
  * A store's category list is small (a handful per store). The cap only stops a
