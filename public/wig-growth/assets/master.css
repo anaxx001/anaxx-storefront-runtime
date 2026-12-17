@@ -2284,3 +2284,223 @@ body:has(.hero) .mobile-dock [href="/"] {
     margin-right: auto;
   }
 }
+
+
+/* ChiChi Galore desktop campaign treatment — adapted from the supplied stylesheet. */
+/* CHICHI GLORE — desktop hero: panoramic overlay banner. Scoped to this store via its own favicon/scoped link, desktop only. */
+@media (min-width: 900px) {
+  html.store-chichi-galore .site-header {
+    background: linear-gradient(180deg, rgba(20, 8, 17, .88) 0%, rgba(20, 8, 17, .58) 55%, rgba(20, 8, 17, .12) 88%, rgba(20, 8, 17, 0) 100%) !important;
+    border-bottom: 1px solid transparent !important;
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+    backdrop-filter: blur(6px) saturate(115%);
+    margin-bottom: calc(-1 * var(--header-h, 89px)) !important;
+  }
+  html.store-chichi-galore .site-header.is-scrolled {
+    background: rgba(24, 9, 20, .97) !important;
+  }
+  html.store-chichi-galore .site-header,
+  html.store-chichi-galore .site-header a,
+  html.store-chichi-galore .site-header button {
+    color: var(--ivory, #FCF4F8) !important;
+  }
+  html.store-chichi-galore .site-nav a,
+  html.store-chichi-galore .site-header__inner nav a {
+    color: rgba(252, 244, 248, .88) !important;
+  }
+  html.store-chichi-galore .site-nav a:hover,
+  html.store-chichi-galore .site-nav a[aria-current],
+  html.store-chichi-galore .site-nav a.is-active {
+    color: #fff !important;
+    border-bottom-color: var(--champagne, #A04C79) !important;
+  }
+  html.store-chichi-galore .site-header .wordmark__image {
+    filter: invert(1) saturate(0) brightness(1.35);
+    mix-blend-mode: screen;
+  }
+
+  /* HERO: full-bleed panoramic band, images behind the copy */
+  html.store-chichi-galore .hero {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: clamp(420px, 54vh, 560px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--espresso, #3B1B33) !important;
+    color: var(--ivory, #FCF4F8) !important;
+  }
+  html.store-chichi-galore .hero__gallery {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: var(--espresso, #3B1B33) !important;
+  }
+  html.store-chichi-galore .hero__frame {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+    background: var(--espresso, #3B1B33) !important;
+  }
+  html.store-chichi-galore .hero__frame img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html.store-chichi-galore .hero__frame--left img {
+    -webkit-mask-image: linear-gradient(90deg, #000 93%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(90deg, #000 93%, rgba(0, 0, 0, 0) 100%);
+  }
+  html.store-chichi-galore .hero__frame--center img {
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
+  }
+  html.store-chichi-galore .hero__frame--right img {
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 8%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 8%);
+  }
+
+  html.store-chichi-galore .hero__veil {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+    background-image:
+      linear-gradient(90deg, rgba(22, 8, 18, .95) 0%, rgba(26, 10, 22, .90) 24%, rgba(31, 13, 27, .70) 47%, rgba(34, 15, 29, .34) 68%, rgba(34, 15, 29, .08) 86%, rgba(34, 15, 29, 0) 100%),
+      linear-gradient(180deg, rgba(20, 7, 16, .62) 0%, rgba(20, 7, 16, .10) 34%, rgba(20, 7, 16, 0) 60%, rgba(20, 7, 16, .28) 100%) !important;
+  }
+
+  html.store-chichi-galore .hero__content {
+    position: relative !important;
+    z-index: 3 !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: calc(var(--header-h, 89px) + 28px) clamp(28px, 6vw, 92px) 56px !important;
+    background: none !important;
+    color: var(--ivory, #FCF4F8) !important;
+  }
+  html.store-chichi-galore .hero__eyebrow {
+    margin: 0 0 16px !important;
+    color: rgba(252, 244, 248, .74) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: .22em !important;
+    text-transform: uppercase !important;
+  }
+  html.store-chichi-galore .hero__title {
+    max-width: 15ch !important;
+    margin: 0 !important;
+    color: #fff !important;
+    font-family: var(--font-display, "Cormorant Garamond", "Times New Roman", serif) !important;
+    font-size: clamp(2.9rem, 3.8vw, 4.15rem) !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: 1.02 !important;
+    letter-spacing: -.015em !important;
+    text-wrap: balance;
+    overflow: visible !important;
+  }
+  html.store-chichi-galore .hero__line {
+    display: block !important;
+    color: #fff !important;
+  }
+  html.store-chichi-galore .hero__line + .hero__line::before {
+    content: none !important;
+  }
+  html.store-chichi-galore .hero__line:nth-child(2) {
+    color: #E9C6A6 !important;
+    font-style: italic !important;
+    font-weight: 400 !important;
+  }
+  html.store-chichi-galore .hero__support {
+    max-width: 34ch !important;
+    margin: 20px 0 0 !important;
+    color: rgba(252, 244, 248, .88) !important;
+    font-size: clamp(15px, 1.15vw, 17px) !important;
+    line-height: 1.6 !important;
+  }
+  html.store-chichi-galore .hero__ctas {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    width: auto !important;
+    max-width: none !important;
+    margin-top: 32px !important;
+  }
+  html.store-chichi-galore .hero__ctas .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-height: 50px !important;
+    padding: 14px 30px !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: .015em !important;
+    white-space: nowrap !important;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease !important;
+  }
+  html.store-chichi-galore .hero__ctas .btn--light {
+    background: var(--champagne, #A04C79) !important;
+    background-color: var(--champagne, #A04C79) !important;
+    background-image: none !important;
+    border: 1px solid var(--champagne, #A04C79) !important;
+    color: var(--espresso, #3B1B33) !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  html.store-chichi-galore .hero__ctas .btn--light:hover {
+    background: var(--champagne-deep, #76264F) !important;
+    border-color: var(--champagne-deep, #76264F) !important;
+  }
+  html.store-chichi-galore .hero__ctas .btn--light::after {
+    content: "\2192";
+    margin-left: 10px;
+    font-size: 15px;
+    line-height: 1;
+  }
+  html.store-chichi-galore .hero__ctas .btn--ghost {
+    background: transparent !important;
+    border: 1px solid rgba(252, 244, 248, .55) !important;
+    color: var(--ivory, #FCF4F8) !important;
+  }
+  html.store-chichi-galore .hero__ctas .btn--ghost:hover {
+    background: rgba(252, 244, 248, .12) !important;
+    border-color: rgba(252, 244, 248, .85) !important;
+  }
+}
