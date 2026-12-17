@@ -97,12 +97,11 @@ export function isWigStarterTenant(store: Store): boolean {
 /* ------------------------------------------------------------ substitutions */
 /** Replace the starter's six baked-in category cards with this store's own rows. */
 export function applyStarterCategories(text: string, categories: StoreCategory[]): string {
-  const pattern = /\\[\\{id:\"lace-front-wigs\"[\\s\\S]*?\\}\\]/;
+  const pattern = /\[\{id:"lace-front-wigs"[\s\S]*?\}\]/;
   if (!pattern.test(text)) return text;
   const seen = new Set<string>();
   const slug = (value: string, index: number) => {
-    const base = value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'category-' + (index + 1);
+    const base = value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'category-' + (index + 1);
     return ['__proto__', 'constructor', 'tostring'].includes(base) ? 'x-' + base : base;
   };
   const rows = categories.map((row, index) => {
@@ -111,7 +110,7 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
     while (seen.has(id)) id = slug(name, index) + '-' + suffix++;
     seen.add(id);
     const raw = typeof row.image_url === 'string' ? row.image_url.trim() : '';
-    const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/[\\\\\\s]/.test(raw) ? raw : '';
+    const image = (raw.startsWith('https://') || (raw.startsWith('/') && !raw.startsWith('//'))) && !/\s/.test(raw) && !raw.includes('\\') ? raw : '';
     return { id, name, shortName: name, caption: '', description: '', image };
   }).filter((row) => row.name);
   return text.replace(pattern, JSON.stringify(rows));
