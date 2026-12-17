@@ -15,7 +15,7 @@ export function heroImageFor(themeRaw: unknown): string {
   }
   const v = theme.hero_image_url;
   const url = typeof v === 'string' ? v.trim() : '';
-  return /^(https?:\/\/|\/)/i.test(url) ? url : '';
+  return (/^https:\/\//i.test(url) || (/^\/(?!\/)/.test(url))) ? url : '';
 }
 
 
