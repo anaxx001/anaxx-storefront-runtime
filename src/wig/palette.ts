@@ -239,7 +239,7 @@ export function paletteLayerCss(themeRaw: unknown): string | null {
     
     '.site-header .wordmark:has(.wordmark__image)::before, .site-header .wordmark:has(.wordmark__image)::after { content:none !important; display:none !important; }',
     '.site-header .wordmark .wordmark__image { display:block; width:auto !important; height:auto !important; min-width:0 !important; max-width:min(260px,50vw) !important; max-height:68px !important; flex:0 1 auto !important; aspect-ratio:auto !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; overflow:visible !important; filter:contrast(1.12) !important; transform:scale(1.035); transform-origin:center; }',
-    '@media (min-width:980px) { .site-header .site-nav { grid-column:1; justify-self:start; } .site-header .wordmark .wordmark__image { max-width:300px !important; max-height:76px !important; } }',
+    '@media (min-width:980px) { .site-header .site-nav { grid-column:1; justify-self:start; } .site-header .site-header__actions { grid-column:3; justify-self:end; } .site-header .wordmark .wordmark__image { max-width:300px !important; max-height:76px !important; } }',
     '@media (max-width:699px) { .site-header .wordmark .wordmark__image { max-width:min(220px,50vw) !important; max-height:60px !important; } }'
   ].join('\n') : '';
   const benefitVisibilityCss = [1, 2, 3, 4]
