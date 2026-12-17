@@ -212,8 +212,16 @@ export function skinCopyReplacements(themeRaw: unknown): Array<{ sample: string;
   const own = suppliedCopy(themeRaw);
   const blank = isBlankCopyTheme(themeRaw);
   const out: Array<{ sample: string; value: string }> = [];
+  const blankUiDefaults: Record<string, string> = {
+    heroPrimaryCta: 'Shop now',
+    heroSecondaryCta: 'Browse products',
+    storyCta: 'Our story',
+    promoCta: 'Shop now',
+  };
   for (const entry of SKIN_COPY) {
-    const value = blank ? (own[entry.key] ?? '') : (own[entry.key] ?? entry.fallback);
+    const value = blank
+      ? (own[entry.key] ?? blankUiDefaults[entry.key] ?? '')
+      : (own[entry.key] ?? entry.fallback);
     if (typeof value === 'string' && (blank || (value.length > 0 && value !== entry.sample))) {
       out.push({ sample: entry.sample, value });
     }
