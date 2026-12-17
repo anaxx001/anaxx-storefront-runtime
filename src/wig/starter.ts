@@ -308,18 +308,23 @@ async function readStarterAsset(
     // menu and styled at a smaller size. The mobile footer also shipped a
     // hard-coded sample prefix; replace that with the complete store name.
     text = text.replace(
-      'wordmark:(fe.name||"Velora Hair").split(" ")[0],wordmarkAccent:(fe.name||"Velora Hair").split(" ").slice(1).join(" ").toLowerCase()',
-      'wordmark:(fe.name||"Velora Hair"),wordmarkAccent:""'
+      /wordmark:\\(fe\\.name\\|\\|"[^"]*"\\)\\.split\\(" " \\)\\[0\\],wordmarkAccent:\\(fe\\.name\\|\\|"[^"]*"\\)\\.split\\(" " \\)\\.slice\\(1\\)\\.join\\(" " \\)\\.toLowerCase\\(\\)/,
+      'wordmark:fe.name||"Store",wordmarkAccent:""'
     );
-    text = text.replace('children:["Velora ",J.wordmarkAccent]', 'children:[J.name]');
-    // Blank Starter stores have no categories until the owner creates them.
-    // Hide the sample category section entirely instead of showing six
-    // template categories with empty/placeholder photography.
+    text = text.replace(/children:\\["[^"]*",J\\.wordmarkAccent\\]/, 'children:[J.name]');
+    // A blank Starter store has no categories until the owner creates them.
+    // Remove the complete sample category section, not just its images.
     if (blankCopy) {
-      text = text.replace(
-        /s\\.jsxs\\("section",\\{className:"section container",\\\\"aria-labelledby\\\\"categories-title"[\\s\\S]*?\\]\\}\\),s\\.jsxs\\("section",\\{className:"section section--flush-top container"/,
-        's.jsx(s.Fragment,{children:null}),s.jsxs("section",{className:"section section--flush-top container"'
+      const categoryStart = text.indexOf(
+        's.jsxs("section",{className:"section container","aria-labelledby":"categories-title"'
       );
+      const categoryEnd = text.indexOf(
+        's.jsxs("section",{className:"section section--flush-top container"',
+        categoryStart
+      );
+      if (categoryStart >= 0 && categoryEnd > categoryStart) {
+        text = text.slice(0, categoryStart) + text.slice(categoryEnd);
+      }
     }
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
