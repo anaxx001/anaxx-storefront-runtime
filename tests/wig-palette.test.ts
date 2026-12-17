@@ -49,6 +49,20 @@ describe('the palette layer', () => {
     ).toBe(false);
   });
 
+  it('serves the uploaded wordmark treatment even when the store needs no palette remapping', () => {
+    const css = paletteLayerCss({
+      template: 'wig',
+      ink: '#291c1b',
+      cream: '#faf6f0',
+      accent: '#c5a16b',
+      wordmark_image_url: 'https://project.supabase.co/storage/v1/object/public/media/stores/naya/brand/wordmark-123.svg',
+    });
+    expect(css).toContain('.wordmark__text');
+    expect(css).toContain('display: none !important');
+    expect(css).toContain('object-fit:contain');
+    expect(css).toContain('max-height:64px');
+  });
+
   it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
     const vars = derivePalette(AJEH);
 
