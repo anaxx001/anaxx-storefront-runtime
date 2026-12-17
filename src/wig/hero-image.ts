@@ -68,3 +68,124 @@ export function applyHeroImage(
   }
   return out;
 }
+
+
+/** Responsive transparent-PNG composition for both skincare master templates. */
+export const SKIN_HERO_CUTOUT_CSS = `
+.hero:has(.hero__media-img[src*=".png"]) {
+  padding-block: 0;
+  background: var(--ivory, #f7f4eb);
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  gap: 0;
+  align-items: stretch;
+  min-height: min(76svh, 780px);
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  padding: clamp(42px, 7vw, 92px) clamp(24px, 4vw, 64px) clamp(42px, 7vw, 92px) 0;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+  max-width: 12ch;
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: .96;
+  font-weight: 600;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__subtext {
+  max-width: 40ch;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__actions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 100%;
+  background: transparent;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media-frame {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  aspect-ratio: auto;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.hero:has(.hero__media-img[src*=".png"]) .hero__media-overlay {
+  display: none;
+}
+@media (max-width: 760px) {
+  .hero:has(.hero__media-img[src*=".png"]) .hero__grid {
+    display: block;
+    min-height: clamp(640px, 92svh, 760px);
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__content {
+    width: 78%;
+    padding: 36px 0 285px;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+    max-width: 9ch;
+    font-size: clamp(2.55rem, 10vw, 4rem);
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__subtext {
+    max-width: 30ch;
+    font-size: .94rem;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__media {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 76%;
+    height: 58%;
+    min-height: 0;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__media-frame {
+    min-height: 0;
+  }
+}
+@media (max-width: 390px) {
+  .hero:has(.hero__media-img[src*=".png"]) .hero__content {
+    width: 80%;
+    padding-top: 30px;
+    padding-bottom: 270px;
+  }
+  .hero:has(.hero__media-img[src*=".png"]) .hero__heading {
+    font-size: clamp(2.35rem, 10.4vw, 3.25rem);
+  }
+}
+`;
