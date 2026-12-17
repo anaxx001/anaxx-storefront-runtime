@@ -354,7 +354,7 @@ async function readStarterAsset(
     text = text.replace(/children:\["[^"]*",J\.wordmarkAccent\]/, 'children:[J.name]');
     if (customWordmarkImage) {
       const original = 's.jsxs("span",{className:"wordmark__text",children:[J.wordmark,s.jsx("span",{className:"wordmark__accent",children:J.wordmarkAccent})]})';
-      const image = 's.jsx("img",{src:' + JSON.stringify(customWordmarkImage) + ',alt:J.name,className:"wordmark__image",style:{display:"block",maxWidth:"180px",maxHeight:"48px",width:"auto",height:"auto",objectFit:"contain"}})';
+      const image = 's.jsx("img",{src:' + JSON.stringify(customWordmarkImage) + ',alt:J.name,className:"wordmark__image",style:{display:"block",maxWidth:"min(240px, 48vw)",maxHeight:"64px",width:"auto",height:"auto",objectFit:"contain"}})';
       text = text.replace(original, image);
     }
     // The category cards are replaced with this store's database rows below.
