@@ -78,6 +78,7 @@ export interface StoreCategory {
   id: string;
   name: string;
   display_order: number | null;
+  image_url?: string | null;
 }
 
 export function categoryOf(p: Product): string {
