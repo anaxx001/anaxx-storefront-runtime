@@ -29,7 +29,7 @@ export function heroImagesFor(themeRaw: unknown, fallback = ''): { left: string;
   const read = (key: string) => {
     const value = theme[key];
     const url = typeof value === 'string' ? value.trim() : '';
-    return /^(https?:\\/\\/|\\/)/i.test(url) ? url : '';
+    return /^(https?:\/\/|\/)/i.test(url) ? url : '';
   };
   return {
     left: read('hero_image_left_url'),
