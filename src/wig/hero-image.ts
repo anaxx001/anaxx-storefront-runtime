@@ -45,9 +45,16 @@ export function applyHeroImage(
   themeRaw: unknown
 ): string {
   const url = heroImageFor(themeRaw);
-  if (!url) return text;
+  let blankCopy = false;
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch (e) { theme = {}; }
+  }
+  blankCopy = theme.blankCopy === true;
+  if (!url && !blankCopy) return text;
   const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   let out = text;
-  for (const sample of SAMPLE_HERO[which]) out = out.split(sample).join(safe);
+  for (const sample of SAMPLE_HERO[which]) out = out.split(sample).join(url ? safe : '');
   return out;
 }
