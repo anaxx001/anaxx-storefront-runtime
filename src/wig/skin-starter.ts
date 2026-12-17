@@ -301,8 +301,16 @@ export function applySkinStarterBundle(
   /* This template's own wording, where it differs from the growth build's. */
   const own = suppliedCopyFor(store.theme);
   const blankCopy = isBlankCopyTheme(store.theme);
+  const blankUiDefaults: Record<string, string> = {
+    heroPrimaryCta: 'Shop now',
+    featuredTitle: 'Products',
+    collectionTitle: 'Shop products',
+    bagEmptyTitle: 'Your bag is empty',
+    bagEmptyText: 'Add products to your bag to get started.',
+    bagCta: 'Order on WhatsApp',
+  };
   for (const [key, sample] of Object.entries(SKIN_STARTER_SAMPLES)) {
-    const value = supplied(key) || own[key] || '';
+    const value = supplied(key) || own[key] || (blankCopy ? (blankUiDefaults[key] || '') : '');
     if ((value || blankCopy) && out.includes(sample)) out = out.split(sample).join(value);
   }
 
