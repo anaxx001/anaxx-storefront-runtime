@@ -225,18 +225,35 @@ body.wl-open {
 .wordmark:has(.wordmark__image) .wordmark__rule {
   display: none !important;
 }
+.wordmark:has(.wordmark__image) { flex: 0 0 auto !important; gap: 0 !important; }
 .wordmark .wordmark__image {
   display: block;
   width: auto;
-  height: auto;
-  max-width: min(240px, 48vw) !important;
-  max-height: 64px !important;
+  height: 48px !important;
+  max-width: 280px !important;
+  max-height: 48px !important;
   object-fit: contain;
+  object-position: center;
+  border-radius: 0 !important;
   filter: contrast(1.12);
 }
-@media (min-width: 980px) {
-  .wordmark .wordmark__image {
-    max-width: 280px !important;
-    max-height: 72px !important;
+.site-header__inner { min-height: 80px; }
+@media (max-width: 699px) {
+  .site-header__inner { min-height: 64px; padding-inline: 12px; }
+  .wordmark:has(.wordmark__image) {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: min(190px, calc(100vw - 124px)) !important;
   }
+  .wordmark .wordmark__image {
+    height: 44px !important;
+    max-width: 190px !important;
+    max-height: 44px !important;
+  }
+}
+@media (min-width: 980px) {
+  .site-nav > ul { gap: clamp(1.25rem, 1.8vw, 1.75rem); }
+  .site-header__actions { gap: .65rem; margin-left: .7rem; }
 }
