@@ -128,17 +128,9 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
  * (test/starter-tree.test.ts holds it to that), so the substitution either
  * lands or is provably absent.
  */
-// The starter's own bundle marks the first three products as new by array
-// position (isNew:t<3), so every store shows a NEW badge on products nobody
-// called new. The store's rows carry no such flag, so the badge is switched
-// off rather than invented. In memory: public/wig-starter stays byte identical.
 /** Make homepage merchandising owner-controlled instead of position-based. */
 export function applyStarterProductFlags(text: string): string {
   return text.replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new');
-}
-
-export function applyNoInventedBadges(text: string): string {
-  return text.replace('featured:t<8,isNew:t<3', 'featured:t<8,isNew:!1');
 }
 
 export function applyStarterBasename(text: string, basename: string): string {
@@ -377,7 +369,6 @@ async function readStarterAsset(
     // demo image paths. Doing this in the opposite order turns the hero into
     // an empty placeholder, which is why an uploaded image appeared as a tint.
     text = applyHeroImage(text, 'wig-starter', store.theme);
-    text = applyNoInventedBadges(text);
   }
   if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
     text = clearStarterDemoImages(text);
