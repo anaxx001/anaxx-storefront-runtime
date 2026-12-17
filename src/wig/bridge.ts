@@ -47,7 +47,7 @@ const LABELS = {
   eyebrowFallback: 'New in',
 } as const;
 
-/** Legacy path helper; the live bridge no longer emits generic image placeholders. */
+/** Store-scoped template asset used when a category has no product photography. */
 export function placeholderImage(mount: string): string {
   return `${mount}/assets/strand.svg`;
 }
@@ -262,7 +262,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     .toUpperCase();
   const locale = currency === 'NGN' ? 'en-NG' : 'en-US';
 
-  /* ---- categories: use store photography where available; otherwise keep the tile image-free. ---- */
+  /* ---- categories: use store photography where available; otherwise use the template's own mounted strand mark. ---- */
   const names = categoryNames(store, products, rows, blankCopy);
   const usedIds = new Set<string>();
   const categoryImage = (label: string): string | null => {
@@ -282,8 +282,8 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     return {
       id,
       name: label,
-      // No photograph: the tile keeps its designed background without a fake image.
-      image: categoryImage(label) ?? '',
+      // No category photograph: use the template's own mark so the model contract always receives a safe URL.
+      image: categoryImage(label) ?? placeholderImage(mount),
       caption: count === 1 ? '1 piece' : `${count} pieces`,
     };
   });
