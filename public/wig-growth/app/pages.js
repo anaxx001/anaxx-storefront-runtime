@@ -186,9 +186,9 @@ function HeroFrame({ side, src, alt }) {
   return box(
     "hero__frame hero__frame--" + side,
     h("img", {
+      crossOrigin: "anonymous",
       src,
       alt: alt || "",
-      crossOrigin: "anonymous",
       loading: "eager",
       fetchpriority: "high",
     }),
