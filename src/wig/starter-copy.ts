@@ -629,7 +629,8 @@ export function starterCopyFor(store: Store): StarterCopyValues {
     : {}) as Record<string, unknown>;
   const applied: string[] = [];
   for (const [key, raw] of Object.entries(overrides)) {
-    if (typeof raw === 'string' && key in values) {
+    const isArrayCopy = STARTER_COPY_ARRAYS.some((array) => key === array.key || key.startsWith(`${array.key}.`));
+    if (typeof raw === 'string' && key in values && (raw.trim() !== '' || !isArrayCopy)) {
       values[key] = raw.trim();
       applied.push(key);
     }
