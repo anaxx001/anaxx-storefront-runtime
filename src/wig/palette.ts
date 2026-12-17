@@ -235,18 +235,17 @@ export function paletteLayerCss(themeRaw: unknown): string | null {
   const wordmarkNeeded = /^https:\/\//i.test(wordmarkUrl) && wordmarkUrl.includes('wordmark-');
   const wordmarkCss = wordmarkNeeded ? [
     '/* An uploaded wordmark replaces the text lockup; it is not a round logo. */',
-    '.site-header .wordmark:has(.wordmark__image) { position:absolute !important; left:50% !important; top:50% !important; transform:translate(-50%,-50%) !important; display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:0 !important; width:auto !important; height:auto !important; min-width:0 !important; min-height:0 !important; max-width:min(300px,52vw) !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; aspect-ratio:auto !important; overflow:visible !important; }',
+    '.site-header .wordmark:has(> img.wordmark__image) { display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:0 !important; width:auto !important; height:auto !important; min-width:0 !important; min-height:0 !important; max-width:min(280px,48vw) !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; aspect-ratio:auto !important; overflow:visible !important; }',
     
-    '.site-header .wordmark:has(.wordmark__image)::before, .site-header .wordmark:has(.wordmark__image)::after { content:none !important; display:none !important; }',
-    '.site-header .wordmark .wordmark__image { display:block; width:auto !important; height:auto !important; min-width:0 !important; max-width:min(260px,50vw) !important; max-height:68px !important; flex:0 1 auto !important; aspect-ratio:auto !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; overflow:visible !important; filter:contrast(1.12) !important; transform:scale(1.035); transform-origin:center; }',
-    '@media (min-width:980px) { .site-header .site-nav { grid-column:1; justify-self:start; } .site-header .site-header__actions { grid-column:3; justify-self:end; } .site-header .wordmark .wordmark__image { max-width:300px !important; max-height:76px !important; } }',
-    '@media (max-width:699px) { .site-header .wordmark .wordmark__image { max-width:min(220px,50vw) !important; max-height:60px !important; } }'
-  ].join('\n') : '';
+    '.site-header .wordmark > img.wordmark__image { display:block; width:auto !important; height:auto !important; min-width:0 !important; max-width:min(240px,48vw) !important; max-height:64px !important; flex:0 1 auto !important; aspect-ratio:auto !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; overflow:visible !important; filter:none !important; }',
+    '@media (min-width:980px) { .site-header .wordmark > img.wordmark__image { max-width:280px !important; max-height:72px !important; } }',
+    '@media (max-width:699px) { .site-header .wordmark > img.wordmark__image { max-width:min(200px,46vw) !important; max-height:56px !important; } }'
+  ].join('\\n') : '';
   const benefitVisibilityCss = [1, 2, 3, 4]
     .filter((index) => theme[`benefit${index}_enabled`] === false)
     .map((index) => `.marquee__track > ul > li:nth-child(${index}) { display:none !important; }`)
-    .join('\n');
-  const dynamicCss = [wordmarkCss, benefitVisibilityCss].filter(Boolean).join('\n');
+    .join('\\n');
+  const dynamicCss = [wordmarkCss, benefitVisibilityCss].filter(Boolean).join('\\n');
   if (!paletteNeeded) return dynamicCss || null;
   const vars = derivePalette(themeRaw);
   const body = Object.entries(vars)
