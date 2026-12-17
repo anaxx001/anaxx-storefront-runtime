@@ -219,3 +219,24 @@
 body.wl-open {
   overflow: hidden;
 }
+
+
+/* Uploaded wordmarks replace the text treatment, including its decorative rule. */
+.wordmark:has(.wordmark__image) .wordmark__rule {
+  display: none !important;
+}
+.wordmark .wordmark__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(240px, 48vw) !important;
+  max-height: 64px !important;
+  object-fit: contain;
+  filter: contrast(1.12);
+}
+@media (min-width: 980px) {
+  .wordmark .wordmark__image {
+    max-width: 280px !important;
+    max-height: 72px !important;
+  }
+}
