@@ -381,3 +381,142 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
     font-size: clamp(2.8rem, 11.5vw, 3.7rem) !important;
   }
 }
+
+
+/* Transparent hero refinement: proportionate desktop hierarchy and a compact,
+   deliberate mobile composition. One uploaded PNG remains in use everywhere. */
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__eyebrow {
+  font-size: clamp(.78rem, .95vw, .94rem) !important;
+  line-height: 1.35 !important;
+  letter-spacing: .2em !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
+  font-size: clamp(4.25rem, 7.5vw, 7.8rem) !important;
+  line-height: .9 !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__support {
+  font-size: clamp(1.15rem, 1.65vw, 1.42rem) !important;
+  line-height: 1.55 !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
+  gap: clamp(18px, 2vw, 28px) !important;
+  width: 56% !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  margin-top: 8px !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn {
+  min-height: 58px !important;
+  padding: 1rem 2rem !important;
+  font-size: 1rem !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
+  width: min(68%, 1020px) !important;
+}
+html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
+  left: -43% !important;
+  width: 82% !important;
+  -webkit-backdrop-filter: blur(38px) !important;
+  backdrop-filter: blur(38px) !important;
+  background: linear-gradient(90deg,
+    var(--ivory, #faf6f0) 0%,
+    color-mix(in srgb, var(--ivory, #faf6f0) 94%, transparent) 34%,
+    color-mix(in srgb, var(--ivory, #faf6f0) 45%, transparent) 70%,
+    transparent 100%) !important;
+}
+@media (max-width: 759px) {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
+    display: block !important;
+    position: relative !important;
+    min-height: clamp(720px, 96svh, 820px) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 30px max(var(--gutter), 1.25rem) 0 !important;
+    gap: 14px !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__eyebrow {
+    font-size: .76rem !important;
+    letter-spacing: .17em !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
+    max-width: 12ch !important;
+    font-size: clamp(3rem, 10vw, 4rem) !important;
+    line-height: .94 !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__support {
+    max-width: 32ch !important;
+    font-size: 1.08rem !important;
+    line-height: 1.5 !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    margin-top: 8px !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__ctas .btn {
+    min-height: 50px !important;
+    padding: .8rem 1.35rem !important;
+    font-size: .94rem !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
+    position: absolute !important;
+    inset: auto 0 118px auto !important;
+    width: min(88%, 560px) !important;
+    height: 45% !important;
+    max-height: 390px !important;
+    z-index: 1 !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: right bottom !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
+    top: -18% !important;
+    bottom: -2% !important;
+    left: -40% !important;
+    width: 88% !important;
+    background: linear-gradient(180deg,
+      var(--ivory, #faf6f0) 0%,
+      color-mix(in srgb, var(--ivory, #faf6f0) 94%, transparent) 30%,
+      color-mix(in srgb, var(--ivory, #faf6f0) 42%, transparent) 68%,
+      transparent 100%) !important;
+    -webkit-backdrop-filter: blur(32px) !important;
+    backdrop-filter: blur(32px) !important;
+    mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%) !important;
+  }
+}
+@media (max-width: 390px) {
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero {
+    min-height: 740px !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__content {
+    padding-top: 26px !important;
+    gap: 12px !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__title {
+    font-size: clamp(2.8rem, 10.8vw, 3.55rem) !important;
+  }
+  html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
+    bottom: 112px !important;
+    width: 90% !important;
+    height: 44% !important;
+  }
+}
