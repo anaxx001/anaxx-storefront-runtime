@@ -623,6 +623,7 @@ export function starterCopyFor(store: Store): StarterCopyValues {
     values['cart.empty'] = 'Your cart is empty';
     values['site.name'] = clean(store.name) ?? '';
   }
+  if (theme.blankCopy === true) values['site.blankCopy'] = 'true';
   const overrides = (theme.starterCopy && typeof theme.starterCopy === 'object'
     ? theme.starterCopy
     : {}) as Record<string, unknown>;
@@ -738,6 +739,9 @@ function replaceCategories(text: string, values: StarterCopyValues): string {
       const value = values[`category.${id}.${field}`];
       if (!value) continue;
       tile = tile.replace(pattern, (_m, open, _old, close) => open + escaped(value, '"') + close);
+    }
+    if (values['site.blankCopy'] === 'true') {
+      tile = tile.replace(/image:"(?:[^"\\\\]|\\\\.)*"/, 'image:""');
     }
     block = block.slice(0, tileAt) + tile + block.slice(tileEnd);
   }
