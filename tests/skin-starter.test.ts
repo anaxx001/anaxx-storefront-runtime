@@ -153,3 +153,21 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(bundle).toContain('Skincare for\nyour everyday routine');
   });
 });
+
+
+describe('skincare starter hero photography', () => {
+  it('uses a real product photo when the owner has not selected a hero image', () => {
+    const source = 'hero:"hero.jpg",';
+    const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain(`hero:${JSON.stringify(PRODUCT.image_url)}`);
+    expect(rendered).not.toContain('hero.jpg');
+  });
+
+  it('keeps an owner-selected hero image ahead of the product fallback', () => {
+    const source = 'hero:"hero.jpg",';
+    const theme = JSON.stringify({ template: 'skin-starter', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
+    const rendered = applySkinStarterBundle(source, { ...STORE, theme } as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain('hero:"https://cdn.example.test/owner-hero.jpg"');
+    expect(rendered).not.toContain('client-serum.jpg');
+  });
+});
