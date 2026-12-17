@@ -225,7 +225,24 @@ function sameAnchor(a: string, b: string): boolean {
  * reads these properties from the root element, so nothing else needs scoping.
  */
 export function paletteLayerCss(themeRaw: unknown): string | null {
-  if (!needsPaletteLayer(themeRaw)) return null;
+  const paletteNeeded = needsPaletteLayer(themeRaw);
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  const wordmarkUrl = typeof theme.wordmark_image_url === 'string' ? theme.wordmark_image_url.trim() : '';
+  const wordmarkNeeded = /^https:\/\//i.test(wordmarkUrl) && wordmarkUrl.includes('/brand/wordmark-');
+  const wordmarkCss = wordmarkNeeded ? [
+    '/* Uploaded wordmarks replace the text lockup, not sit beside it as a round logo. */',
+    '.site-header .wordmark:has(> img[src*="/brand/wordmark-"]) { gap: 0; max-width: min(280px, 48vw); }',
+    '.site-header .wordmark:has(> img[src*="/brand/wordmark-"]) .wordmark__text,',
+    '.site-header .wordmark:has(> img[src*="/brand/wordmark-"]) .wordmark__rule { display: none !important; }',
+    '.site-header .wordmark img[src*="/brand/wordmark-"] { display:block; width:auto !important; height:auto !important; max-width:min(240px,48vw) !important; max-height:64px !important; flex:0 1 auto !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; overflow:visible !important; filter:contrast(1.12); }',
+    '@media (min-width:980px) { .site-header .wordmark img[src*="/brand/wordmark-"] { max-width:280px !important; max-height:72px !important; } }',
+    '@media (max-width:699px) { .site-header .wordmark img[src*="/brand/wordmark-"] { max-width:min(200px,46vw) !important; max-height:56px !important; } }'
+  ].join('\n') : '';
+  if (!paletteNeeded) return wordmarkCss || null;
   const vars = derivePalette(themeRaw);
   const body = Object.entries(vars)
     .map(([k, v]) => `  ${k}: ${v};`)
@@ -255,5 +272,5 @@ ${body}
 .field select:focus {
   box-shadow: 0 0 0 3px ${rgba(accent, 0.18)};
 }
-`;
+` + wordmarkCss;
 }
