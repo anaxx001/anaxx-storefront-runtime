@@ -352,9 +352,9 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch (e) { theme = {}; }
   }
   const out: Record<string, string> = {};
-  const flat = (k: string): string => {
+  const flat = (k: string): string | null => {
     const v = theme['copy_' + k];
-    return typeof v === 'string' ? v.trim() : '';
+    return typeof v === 'string' ? v.trim() : null;
   };
   const nestedRaw = theme.copy;
   let nested: Record<string, unknown> = {};
@@ -364,8 +364,11 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   }
   const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4','email','hours','location'];
   for (const key of keys) {
-    const v = flat(key) || (typeof nested[key] === 'string' ? String(nested[key]).trim() : '');
-    if (v) out[key] = v;
+    const direct = flat(key);
+    if (direct !== null) { out[key] = direct; continue; }
+    if (Object.prototype.hasOwnProperty.call(nested, key) && typeof nested[key] === 'string') {
+      out[key] = String(nested[key]).trim();
+    }
   }
   return out;
 }
