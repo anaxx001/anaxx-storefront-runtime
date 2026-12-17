@@ -609,6 +609,8 @@ export function starterCopyFor(store: Store): StarterCopyValues {
   if (theme.starterCopy && typeof theme.starterCopy === 'string') {
     try { theme.starterCopy = JSON.parse(theme.starterCopy as string); } catch { /* leave as-is */ }
   }
+  const wordmarkImage = clean(theme.wordmark_image_url);
+  if (wordmarkImage) values['brand.wordmarkImage'] = wordmarkImage;
   if (theme.blankCopy === true) {
     for (const key of Object.keys(values)) values[key] = '';
     // Keep essential interface actions legible; brand voice and promotional copy stay blank.
