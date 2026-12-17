@@ -553,6 +553,24 @@ describe('skincare growth mobile chrome', () => {
 });
 
 
+describe('blank first-run skincare customer copy', () => {
+  it('removes setup placeholders while retaining the functional storefront', () => {
+    const theme = JSON.stringify({ template: 'skin-growth', blankCopy: true });
+    const setupNote = 'l.jsxs("p",{className:"form-hint",style:{marginTop:"16px",color:"var(--forest-soft)"},children:[l.jsx("strong",{children:"Note:"})," The WhatsApp number is currently set to a placeholder (",O.phoneDisplay,"). Update it in ",l.jsx("code",{children:"src/config/store-config.ts"})," before going live."]})';
+    const source = [
+      'Full ingredient information for this product is supplied by the vendor and will be published here once approved.',
+      'Delivery: To be confirmed',
+      'Total: To be confirmed (including delivery)',
+      setupNote,
+    ].join(' ');
+    const rendered = applySkinBundle(source, { ...STORE, theme } as any, 'https://runtime.example');
+    expect(rendered).not.toContain('Full ingredient information');
+    expect(rendered).not.toContain('Delivery: To be confirmed');
+    expect(rendered).not.toContain('Total: To be confirmed');
+    expect(rendered).not.toContain('currently set to a placeholder');
+  });
+});
+
 describe('blank first-run skincare content', () => {
   it('removes sample growth statistics and category marketing copy', () => {
     const source = 'stats:[{value:"16",label:"Curated essentials"},{value:"8",label:"Skincare categories"},{value:"Everyday",label:"Ritual-focused care"}] Eight considered categories, each curated to help you build a routine that feels personal and effortless.';
