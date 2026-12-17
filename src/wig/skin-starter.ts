@@ -156,6 +156,69 @@ function starterProducts(products: Product[], mount: string, assetMount: string)
   });
 }
 
+function starterCategories(
+  products: Product[],
+  mount: string,
+  assetMount: string,
+): Array<{ slug: string; name: string; description: string; image: string }> {
+  const seen = new Set<string>();
+  const categories: Array<{ slug: string; name: string; description: string; image: string }> = [];
+  for (const product of products) {
+    const name = String(product.category || '').trim();
+    const slug = slugify(name);
+    if (!name || !slug || seen.has(slug)) continue;
+    seen.add(slug);
+    const image = gallery(product)
+      .map((url) => (url === mount || url.startsWith(`${mount}/`) ? assetMount + url.slice(mount.length) : url))
+      .find((url) => /^https:\/\//i.test(url) || /^\/(?!\/)/.test(url)) || '';
+    categories.push({
+      slug,
+      name,
+      description: `Browse ${name.toLowerCase()}.`,
+      image,
+    });
+  }
+  return categories;
+}
+
+function replaceStarterCategories(
+  text: string,
+  categories: Array<{ slug: string; name: string; description: string; image: string }>,
+): string {
+  const marker = 'Bm=[';
+  const start = text.indexOf(marker);
+  if (start < 0 || text.indexOf(marker, start + marker.length) >= 0) {
+    throw new Error('The skincare starter bundle does not have one replaceable category list.');
+  }
+
+  let depth = 0;
+  let quote = '';
+  let escaped = false;
+  let end = -1;
+  for (let i = start + marker.length - 1; i < text.length; i += 1) {
+    const char = text[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '[') depth += 1;
+    else if (char === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end < 0 || text.slice(end, end + 4) !== ',Wm=') {
+    throw new Error('The skincare starter bundle category boundary changed.');
+  }
+  return `${text.slice(0, start)}Bm=${JSON.stringify(categories)}${text.slice(end)}`;
+}
+
 function replaceStarterCatalogue(text: string, products: Array<Record<string, unknown>>): string {
   const marker = 'Vm=[';
   const start = text.indexOf(marker);
@@ -267,10 +330,12 @@ export function applySkinStarterBundle(
   // 4. palette
   out = setPaletteTokens(out, palette);
 
-  // 5. this store's own products
+  // 5. this store's own categories and products; never keep the sample categories.
+  const storeMount = skinStarterMountFor(store.slug);
+  out = replaceStarterCategories(out, starterCategories(products, storeMount, assetMount));
   out = replaceStarterCatalogue(
     out,
-    starterProducts(products, skinStarterMountFor(store.slug), assetMount),
+    starterProducts(products, storeMount, assetMount),
   );
 
   // 6. route table
