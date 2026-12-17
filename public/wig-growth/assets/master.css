@@ -1232,3 +1232,32 @@ body:has(.hero) .mobile-dock [href="/"] {
     height: 21px !important;
   }
 }
+
+/* Desktop campaign image: size by its natural aspect ratio, not by the hero
+   box, so the complete uploaded frame remains visible as it does on mobile. */
+@media (min-width: 980px) {
+  .hero__media {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero__media img {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+  }
+}
+/* A small centering adjustment for the rest of the storefront photography. */
+.p-card__media img,
+.story img,
+.edits img {
+  object-position: center center;
+}
