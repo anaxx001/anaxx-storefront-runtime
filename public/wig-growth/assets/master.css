@@ -2149,7 +2149,7 @@ body:has(.hero) .mobile-dock [href="/"] {
 
 /* Wig Growth desktop hero: one full-width campaign scene with centred copy.
    Desktop only. The existing mobile centre-image treatment remains untouched. */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   .hero.hero--gallery-3 {
     position: relative;
     display: block !important;
