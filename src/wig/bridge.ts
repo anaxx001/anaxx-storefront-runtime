@@ -444,7 +444,8 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     submark: brandDescriptor && brandDescriptor.length <= 28 ? brandDescriptor : '',
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
-    logo: wordmarkImageFor(store.theme) ?? '',
+    logo: safeUrl(store.logo_url) ?? '',
+    wordmarkImage: wordmarkImageFor(store.theme) ?? '',
     tagline: own.tagline || tagline || (blankCopy ? '' : description),
     description,
     theme: wigPalette(store.theme),
