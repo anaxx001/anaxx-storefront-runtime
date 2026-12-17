@@ -99,6 +99,18 @@ describe('neutral fallbacks', () => {
     }
   });
 
+  it('keeps fresh client stores blank while retaining essential shop controls', () => {
+    const values = starterCopyFor(store({ theme: { template: 'starter', blankCopy: true } }));
+    const rendered = applyStarterCopy(text, values);
+    expect(values['hero.headline.1']).toBe('');
+    expect(values['editorial.heading']).toBe('');
+    expect(values['hero.cta.primary']).toBe('Shop the collection');
+    expect(rendered).not.toContain('Hair You Love.');
+    expect(rendered).not.toContain('Beauty in every detail');
+    expect(rendered).toContain('Shop the collection');
+    expect(() => new Function(rendered)).not.toThrow();
+  });
+
   it('keeps every rewordable key present', () => {
     const values = starterCopyDefaults();
     expect(values['hero.headline.1']).toBeTruthy();
