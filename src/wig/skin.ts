@@ -141,6 +141,7 @@ export interface SkinFacts {
   products: number;
   heroImage?: string;
   categories: Array<{ name: string; slug: string; image?: string }>;
+  blankCopy?: boolean;
 }
 
 export function applySkinBundle(
@@ -328,10 +329,11 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
 
   const products = Math.max(0, facts.products | 0);
   const categories = facts.categories.filter((c) => c && c.name);
-  const rebuilt =
-    `stats:[{value:"${products}",label:"Curated essentials"},` +
-    `{value:"${categories.length}",label:"Skincare categories"},` +
-    '{value:"Everyday",label:"Ritual-focused care"}]';
+  const rebuilt = facts.blankCopy
+    ? 'stats:[]'
+    : `stats:[{value:"${products}",label:"Curated essentials"},` +
+      `{value:"${categories.length}",label:"Skincare categories"},` +
+      '{value:"Everyday",label:"Ritual-focused care"}]';
   if (out.includes(SAMPLE_STATS)) out = out.split(SAMPLE_STATS).join(rebuilt);
 
   const tiles = categories.map(
@@ -343,7 +345,7 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
 
   const n = categories.length;
   out = out.split(SAMPLE_CAT_DESC).join(
-    `${n} considered ${n === 1 ? 'category' : 'categories'}, each curated to help you build a routine that feels personal and effortless.`
+    facts.blankCopy ? '' : `${n} considered ${n === 1 ? 'category' : 'categories'}, each curated to help you build a routine that feels personal and effortless.`
   );
 
   out = replaceArrayAfter(out, 'Aa=[{slug:"dryness"', CONCERNS_EMPTY);
@@ -380,9 +382,9 @@ export async function skinFactsFor(
     const heroImage = products
       .flatMap((product) => gallery(product))
       .find((url) => /^(https:\/\/|\/)/i.test(url)) || '';
-    return { products: products.length, heroImage, categories };
+    return { products: products.length, heroImage, categories, blankCopy: isBlankCopyTheme(store.theme) };
   } catch {
-    return { products: 0, categories: [] };
+    return { products: 0, categories: [], blankCopy: isBlankCopyTheme(store.theme) };
   }
 }
 
