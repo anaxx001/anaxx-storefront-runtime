@@ -82,7 +82,7 @@ describe('header clearance', () => {
 
   it('an uploaded header logo occupies the brand slot by itself', () => {
     const html = header(vm({ logo_url: 'https://cdn.example.com/wordmark.png' }));
-    const brand = html.match(/<a class="brand[^"]*"[^>]*>([\\s\\S]*?)<\\/a>/)?.[1] ?? '';
+    const brand = html.match(/<a class="brand[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? '';
     expect(brand).toContain('class="brand__logo"');
     expect(brand).not.toContain('brand__word');
     expect(brand).not.toContain('Jolly Boys');
