@@ -46,4 +46,20 @@ describe('wig growth catalogue bridge', () => {
     expect(emptyCategory?.image).toBe('/tpl/wig-fixture/assets/strand.svg');
     expect(result.catalogue.categories.every((category) => category.image.startsWith('https://') || category.image.startsWith('/'))).toBe(true);
   });
+  
+  it('prefers a category image uploaded in Store Management over product photography', () => {
+    const categoryImage = 'https://cdn.example.test/categories/girlfriend.jpg';
+    const categories = [
+      ...FIXTURE_CATEGORIES,
+      { id: 'fx-cat-own-image', name: 'Girlfriend', display_order: 5, image_url: categoryImage },
+    ];
+    const result = buildWigBridge({
+      store: FIXTURE_STORE,
+      products: FIXTURE_PRODUCTS,
+      categories,
+      mount: '/tpl/wig-fixture',
+    });
+    expect(result.catalogue.categories.find((category) => category.name === 'Girlfriend')?.image).toBe(categoryImage);
+  });
+
 });
