@@ -2147,9 +2147,8 @@ body:has(.hero) .mobile-dock [href="/"] {
 }
 
 
-/* Wig Growth desktop blended hero. The three transparent uploads share one
-   stage; image alpha bounds are measured at runtime and each subject is
-   bottom-aligned without stretching. Tablet and mobile layouts stay intact. */
+/* Wig Growth desktop-only layered hero composition.
+   Inherit the existing theme, typography, copy, navigation and trust strip. */
 @media (min-width: 1100px) {
   .hero.hero--gallery-3 {
     position: relative;
@@ -2163,15 +2162,12 @@ body:has(.hero) .mobile-dock [href="/"] {
     margin-inline: 0;
     padding: 0;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse at 76% 52%, color-mix(in srgb, var(--accent, #c5a16b) 18%, var(--wash, #f7f0eb)) 0%, transparent 54%),
-      var(--wash, #f7f0eb);
   }
 
   .hero.hero--gallery-3 .hero__gallery {
     position: absolute;
     inset: 0;
-    z-index: auto;
+    z-index: 1;
     display: block;
     overflow: hidden;
     padding: 0;
@@ -2192,29 +2188,40 @@ body:has(.hero) .mobile-dock [href="/"] {
   }
 
   .hero.hero--gallery-3 .hero__frame--left {
-    left: 26%;
-    width: 38%;
+    left: 18%;
+    width: 44%;
     z-index: 1;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 78%, transparent 100%);
   }
 
   .hero.hero--gallery-3 .hero__frame--center {
-    left: 42%;
-    width: 42%;
+    left: 37%;
+    width: 46%;
     z-index: 3;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%);
   }
 
   .hero.hero--gallery-3 .hero__frame--right {
-    left: 65%;
-    width: 35%;
+    left: 59%;
+    width: 41%;
     z-index: 2;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%);
   }
 
   .hero.hero--gallery-3 .hero__frame img {
     display: block;
-    object-fit: fill;
+    object-fit: contain;
     filter: none;
     opacity: 1;
     background: transparent;
+  }
+
+  .hero.hero--gallery-3 .hero__frame--center img {
+    transform: scale(1.055);
+    transform-origin: center bottom;
   }
 
   .hero.hero--gallery-3 .hero__veil {
@@ -2234,54 +2241,31 @@ body:has(.hero) .mobile-dock [href="/"] {
     min-width: 0;
     min-height: 0;
     padding: clamp(28px, 3.8vw, 56px) 12px;
-    color: var(--ink, #291c1b);
     background: transparent;
     isolation: isolate;
   }
 
+  /* A feathered theme-colour vignette behind copy only; never filters images. */
   .hero.hero--gallery-3 .hero__content::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -8% -32% -8% -18%;
+    inset: -12% -34% -12% -20%;
     background: radial-gradient(
       ellipse at 30% 50%,
-      color-mix(in srgb, var(--wash, #f7f0eb) 98%, transparent) 0%,
-      color-mix(in srgb, var(--wash, #f7f0eb) 91%, transparent) 42%,
-      color-mix(in srgb, var(--wash, #f7f0eb) 52%, transparent) 68%,
+      color-mix(in srgb, var(--espresso, #211715) 96%, transparent) 0%,
+      color-mix(in srgb, var(--espresso, #211715) 84%, transparent) 43%,
+      color-mix(in srgb, var(--espresso, #211715) 48%, transparent) 70%,
       transparent 100%
     );
-    filter: blur(24px);
+    filter: blur(22px);
     pointer-events: none;
-  }
-
-  .hero.hero--gallery-3 .hero__eyebrow,
-  .hero.hero--gallery-3 .hero__title,
-  .hero.hero--gallery-3 .hero__support {
-    max-width: 100%;
-    color: var(--ink, #291c1b);
-  }
-
-  .hero.hero--gallery-3 .hero__title {
-    max-width: 9ch;
-    font-size: clamp(2.7rem, 4.15vw, 4.65rem);
-    line-height: .98;
-    overflow-wrap: normal;
-  }
-
-  .hero.hero--gallery-3 .hero__support {
-    max-width: 36ch;
-    font-size: clamp(.96rem, 1.05vw, 1.1rem);
-    line-height: 1.5;
   }
 
   .hero.hero--gallery-3 .hero__ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     width: auto;
     max-width: 100%;
-    margin-top: 22px;
   }
 }
-
