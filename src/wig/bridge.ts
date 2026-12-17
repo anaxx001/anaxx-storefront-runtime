@@ -344,6 +344,16 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
     });
   }
 
+// A dedicated wordmark asset is separate from the optional circular logo.
+function wordmarkImageFor(themeRaw: unknown): string | null {
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  return safeUrl(theme.wordmark_image_url) ?? null;
+}
+
 // The store's own wording, from theme.copy or flat theme.copy_* keys.
 function storeCopy(themeRaw: unknown): Record<string, string> {
   let theme: Record<string, unknown> = {};
@@ -430,7 +440,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     submark: brandDescriptor && brandDescriptor.length <= 28 ? brandDescriptor : '',
     // A logo is optional brand content. Never substitute a decorative mark;
     // the template conditionally renders the image only when this URL exists.
-    logo: safeUrl(store.logo_url) ?? '',
+    logo: wordmarkImageFor(store.theme) ?? safeUrl(store.logo_url) ?? '',
     tagline: own.tagline || tagline || (blankCopy ? '' : description),
     description,
     theme: wigPalette(store.theme),
