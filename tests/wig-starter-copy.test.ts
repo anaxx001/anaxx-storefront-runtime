@@ -118,6 +118,25 @@ describe('neutral fallbacks', () => {
     expect(applyStarterCopy(text, values)).not.toContain('Beauty in every detail');
   });
 
+  it('removes customer-facing policy and care placeholders for fresh stores', () => {
+    const values = starterCopyFor(store({ theme: { template: 'starter', blankCopy: true } }));
+    const source = [
+      'Example text — replace with your own policy.',
+      'Delivery is arranged per location and confirmed on WhatsApp before dispatch. Nigeria-wide delivery is available; timelines depend on your city.',
+      'Example copy for this starter store — replace with your real delivery policy, timelines and fees before launch.',
+      'Detangle gently from the ends upward, wash with sulphate-free shampoo in cool water, and condition mid-lengths to ends.',
+      'Returns, exchanges and privacy terms are editable placeholders in this starter edition.',
+      'Before launch, replace this section with your real returns window, hygiene conditions, privacy statement and terms of sale.',
+    ].join(' ');
+    const rendered = applyStarterCopy(source, values);
+    expect(rendered).not.toContain('Example text');
+    expect(rendered).not.toContain('Nigeria-wide delivery');
+    expect(rendered).not.toContain('Example copy for this starter store');
+    expect(rendered).not.toContain('Detangle gently');
+    expect(rendered).not.toContain('editable placeholders');
+    expect(rendered).not.toContain('Before launch, replace');
+  });
+
   it('keeps every rewordable key present', () => {
     const values = starterCopyDefaults();
     expect(values['hero.headline.1']).toBeTruthy();
