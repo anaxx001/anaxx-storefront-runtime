@@ -3915,7 +3915,7 @@ body {
    Opt-in only when a store has an explicit hero_image_url. The same uploaded
    PNG is used at every viewport: copy stays left, the cutout sits right, and
    the theme supplies the surface behind it. */
-.hero--cutout {
+[data-tier='growth'] .hero--cutout {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3925,7 +3925,7 @@ body {
   background: var(--hero-bg, var(--bg, #f5f1e9));
   color: var(--ink, #171717);
 }
-.hero--cutout .hero__panel {
+[data-tier='growth'] .hero--cutout .hero__panel {
   position: relative;
   z-index: 2;
   width: min(58%, 760px);
@@ -3934,49 +3934,49 @@ body {
   padding-inline-start: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + 8px));
   gap: clamp(14px, 1.8vw, 22px);
 }
-.hero--cutout .hero__panel .eyebrow,
-.hero--cutout .hero__title--split,
-.hero--cutout .hero__lede,
-.hero--cutout .hero__stats dt,
-.hero--cutout .hero__stats dd {
+[data-tier='growth'] .hero--cutout .hero__panel .eyebrow,
+[data-tier='growth'] .hero--cutout .hero__title--split,
+[data-tier='growth'] .hero--cutout .hero__lede,
+[data-tier='growth'] .hero--cutout .hero__stats dt,
+[data-tier='growth'] .hero--cutout .hero__stats dd {
   color: var(--ink, #171717);
 }
-.hero--cutout .hero__title--split {
+[data-tier='growth'] .hero--cutout .hero__title--split {
   max-width: 13ch;
   font-size: clamp(3.1rem, 6.2vw, 6.4rem);
   line-height: 0.94;
   font-weight: 600;
   text-wrap: balance;
 }
-.hero--cutout .hero__title--split em {
+[data-tier='growth'] .hero--cutout .hero__title--split em {
   color: var(--accent-deep, var(--accent, var(--ink, #171717)));
 }
-.hero--cutout .hero__lede {
+[data-tier='growth'] .hero--cutout .hero__lede {
   max-width: 40ch;
   font-size: clamp(1rem, 1.35vw, 1.15rem);
   line-height: 1.65;
   opacity: .88;
 }
-.hero--cutout .hero__actions {
+[data-tier='growth'] .hero--cutout .hero__actions {
   justify-content: flex-start;
   align-items: center;
   gap: 12px;
   margin-top: clamp(20px, 2.4vw, 32px);
 }
-.hero--cutout .hero__actions .btn {
+[data-tier='growth'] .hero--cutout .hero__actions .btn {
   min-height: 50px;
   padding-inline: clamp(20px, 2vw, 30px);
   font-weight: 700;
 }
-.hero--cutout .hero__actions .btn--solid {
+[data-tier='growth'] .hero--cutout .hero__actions .btn--solid {
   --btn-bg: var(--ink, #171717);
   --btn-fg: var(--bg, #fff);
 }
-.hero--cutout .hero__actions .btn--ghost {
+[data-tier='growth'] .hero--cutout .hero__actions .btn--ghost {
   color: var(--ink, #171717);
   border-color: color-mix(in srgb, var(--ink, #171717) 34%, transparent);
 }
-.hero--cutout .hero__figure {
+[data-tier='growth'] .hero--cutout .hero__figure {
   position: absolute;
   z-index: 1;
   inset: 0 0 0 auto;
@@ -3988,10 +3988,10 @@ body {
   overflow: visible;
   background: transparent;
 }
-.hero--cutout .hero__figure::after {
+[data-tier='growth'] .hero--cutout .hero__figure::after {
   display: none;
 }
-.hero--cutout .hero__figure img {
+[data-tier='growth'] .hero--cutout .hero__figure img {
   display: block;
   width: 100%;
   height: 100%;
@@ -4000,34 +4000,34 @@ body {
   object-position: right bottom;
   aspect-ratio: auto;
 }
-.hero--cutout .hero__stats {
+[data-tier='growth'] .hero--cutout .hero__stats {
   position: relative;
   z-index: 2;
   max-width: 540px;
   border-color: color-mix(in srgb, var(--ink, #171717) 18%, transparent);
 }
 @media (max-width: 899px) {
-  .hero--cutout {
+  [data-tier='growth'] .hero--cutout {
     min-height: 700px;
     min-height: clamp(680px, 94svh, 760px);
   }
-  .hero--cutout .hero__panel {
+  [data-tier='growth'] .hero--cutout .hero__panel {
     align-self: start;
     width: min(70%, 520px);
     padding: 42px var(--gutter) 350px;
     padding-inline-start: max(var(--gutter), env(safe-area-inset-left, 0px));
     gap: 13px;
   }
-  .hero--cutout .hero__title--split {
+  [data-tier='growth'] .hero--cutout .hero__title--split {
     max-width: 10ch;
     font-size: clamp(2.65rem, 10vw, 4.5rem);
     line-height: .96;
   }
-  .hero--cutout .hero__lede {
+  [data-tier='growth'] .hero--cutout .hero__lede {
     max-width: 31ch;
     font-size: .94rem;
   }
-  .hero--cutout .hero__actions {
+  [data-tier='growth'] .hero--cutout .hero__actions {
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
@@ -4037,35 +4037,35 @@ body {
     gap: 9px;
     margin-top: 14px;
   }
-  .hero--cutout .hero__actions .btn {
+  [data-tier='growth'] .hero--cutout .hero__actions .btn {
     min-height: 44px;
     padding-inline: 14px;
     font-size: .82rem;
   }
-  .hero--cutout .hero__figure {
+  [data-tier='growth'] .hero--cutout .hero__figure {
     inset: auto 0 0 auto;
     width: min(70%, 560px);
     height: 48%;
   }
-  .hero--cutout .hero__stats {
+  [data-tier='growth'] .hero--cutout .hero__stats {
     display: none;
   }
 }
 @media (max-width: 420px) {
-  .hero--cutout {
+  [data-tier='growth'] .hero--cutout {
     min-height: clamp(680px, 94svh, 740px);
   }
-  .hero--cutout .hero__panel {
+  [data-tier='growth'] .hero--cutout .hero__panel {
     width: 70%;
     padding-top: 30px;
   }
-  .hero--cutout .hero__title--split {
+  [data-tier='growth'] .hero--cutout .hero__title--split {
     font-size: clamp(2.35rem, 10.5vw, 3.35rem);
   }
-  .hero--cutout .hero__actions {
+  [data-tier='growth'] .hero--cutout .hero__actions {
     gap: 7px;
   }
-  .hero--cutout .hero__actions .btn {
+  [data-tier='growth'] .hero--cutout .hero__actions .btn {
     min-height: 42px;
     padding-inline: 11px;
     font-size: .78rem;
@@ -4074,7 +4074,7 @@ body {
 
 
 /* Cutout blend + stronger editorial copy hierarchy. */
-.hero--cutout .hero__panel {
+[data-tier='growth'] .hero--cutout .hero__panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -4083,25 +4083,25 @@ body {
   width: min(60%, 820px);
   padding-block: clamp(64px, 8vw, 112px);
 }
-.hero--cutout .hero__title--split {
+[data-tier='growth'] .hero--cutout .hero__title--split {
   max-width: 11ch;
   font-size: clamp(4rem, 7.1vw, 7.4rem);
   line-height: .9;
   letter-spacing: -.045em;
 }
-.hero--cutout .hero__lede {
+[data-tier='growth'] .hero--cutout .hero__lede {
   max-width: 37ch;
   font-size: clamp(1.08rem, 1.55vw, 1.3rem);
   line-height: 1.55;
 }
-.hero--cutout .hero__figure {
+[data-tier='growth'] .hero--cutout .hero__figure {
   isolation: isolate;
 }
-.hero--cutout .hero__figure img {
+[data-tier='growth'] .hero--cutout .hero__figure img {
   position: relative;
   z-index: 0;
 }
-.hero--cutout .hero__figure::before {
+[data-tier='growth'] .hero--cutout .hero__figure::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -4119,25 +4119,25 @@ body {
   mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 100%);
 }
 @media (max-width: 899px) {
-  .hero--cutout .hero__panel {
+  [data-tier='growth'] .hero--cutout .hero__panel {
     align-self: stretch;
     justify-content: center;
     width: min(72%, 570px);
     min-height: 100%;
     padding: clamp(48px, 8vh, 72px) var(--gutter) 360px;
   }
-  .hero--cutout .hero__title--split {
+  [data-tier='growth'] .hero--cutout .hero__title--split {
     max-width: 9ch;
     font-size: clamp(3.1rem, 10.8vw, 4.7rem);
     line-height: .92;
     letter-spacing: -.04em;
   }
-  .hero--cutout .hero__lede {
+  [data-tier='growth'] .hero--cutout .hero__lede {
     max-width: 30ch;
     font-size: clamp(1rem, 3.4vw, 1.12rem);
     line-height: 1.5;
   }
-  .hero--cutout .hero__figure::before {
+  [data-tier='growth'] .hero--cutout .hero__figure::before {
     top: -18%;
     left: -35%;
     width: 76%;
@@ -4151,15 +4151,15 @@ body {
   }
 }
 @media (max-width: 420px) {
-  .hero--cutout .hero__panel {
+  [data-tier='growth'] .hero--cutout .hero__panel {
     width: 74%;
     padding-top: 42px;
     padding-bottom: 340px;
   }
-  .hero--cutout .hero__title--split {
+  [data-tier='growth'] .hero--cutout .hero__title--split {
     font-size: clamp(2.8rem, 11.4vw, 3.8rem);
   }
-  .hero--cutout .hero__lede {
+  [data-tier='growth'] .hero--cutout .hero__lede {
     font-size: 1rem;
   }
 }
