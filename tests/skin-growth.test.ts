@@ -381,7 +381,7 @@ describe('copy is per store', () => {
 
   it('honours an explicitly cleared skincare copy field', () => {
     const replacements = skinCopyReplacements(JSON.stringify({ copy: JSON.stringify({ heroHeadline: '' }) }));
-    const headline = replacements.find((entry) => entry.sample === 'Premium Skincare for\\nYour Natural Glow');
+    const headline = replacements.find((entry) => entry.sample.startsWith('Premium Skincare for'));
     expect(headline?.value).toBe('');
   });
 
