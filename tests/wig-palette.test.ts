@@ -60,7 +60,7 @@ describe('the palette layer', () => {
     expect(css).toContain('.wordmark__text');
     expect(css).toContain('display: none !important');
     expect(css).toContain('object-fit:contain');
-    expect(css).toContain('max-height:64px');
+    expect(css).toContain('max-height:64px');\n    expect(css).toContain('flex-direction:row');\n    expect(css).toContain('aspect-ratio:auto !important');\n    expect(css).toContain('border-radius:0 !important');\n    expect(css).toContain('> .wordmark__text');
   });
 
   it('derives every role from the store tokens: accent for gold, ink for dark, cream for light', () => {
