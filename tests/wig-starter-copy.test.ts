@@ -20,6 +20,7 @@ import {
   STARTER_COPY_FIELDS,
   STARTER_COPY_PROBES,
   applyStarterCopy,
+  clearStarterDemoImages,
   copyProbeCounts,
   starterCopyDefaults,
   starterCopyFor,
@@ -97,6 +98,17 @@ describe('neutral fallbacks', () => {
     for (const claim of ['Nationwide delivery across Nigeria', 'Port Harcourt', 'HD Swiss lace']) {
       expect(joined.includes(claim)).toBe(false);
     }
+  });
+
+  it('removes all bundled template photography for a blank new store without touching uploaded URLs', () => {
+    const cleared = clearStarterDemoImages([
+      'image:{src:"/images/hero-campaign.jpg"}',
+      'image:"/images/p-straight-lacefront.jpg"',
+      'background-image:url(/images/p-bodywave-lacefront.jpg)',
+      'src:"https://cdn.example.test/customer-upload.jpg"',
+    ].join(';'));
+    expect(cleared).not.toContain('/images/');
+    expect(cleared).toContain('https://cdn.example.test/customer-upload.jpg');
   });
 
   it('keeps fresh client stores blank while retaining essential shop controls', () => {
