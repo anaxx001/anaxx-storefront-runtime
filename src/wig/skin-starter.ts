@@ -170,7 +170,7 @@ function starterCategories(
     seen.add(slug);
     const image = gallery(product)
       .map((url) => (url === mount || url.startsWith(`${mount}/`) ? assetMount + url.slice(mount.length) : url))
-      .find((url) => /^https:\/\//i.test(url) || /^\/(?!\/)/.test(url)) || '';
+      .find((url) => /^(https:\/\/|\/)/i.test(url) || /^\/(?!\/)/.test(url)) || '';
     categories.push({
       slug,
       name,
@@ -282,7 +282,7 @@ export function applySkinStarterBundle(
   // photo so the Starter template never falls back to sample campaign art.
   const fallbackHero = products
     .flatMap((product) => gallery(product))
-    .find((url) => /^https:\/\//i.test(url)) || '';
+    .find((url) => /^(https:\/\/|\/)/i.test(url)) || '';
   const heroTheme = heroImageFor(store.theme) || !fallbackHero
     ? store.theme
     : { ...copy, hero_image_url: fallbackHero };
