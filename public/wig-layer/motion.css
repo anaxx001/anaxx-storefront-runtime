@@ -520,3 +520,87 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
     height: 44% !important;
   }
 }
+
+
+/* Mobile campaign hero: readable copy first, then a real image card.
+   The dock remains fixed; the card ends above it instead of sitting behind it. */
+@media (max-width: 759px) {
+  html.anaxx-m:has(.hero__media img) .hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 18px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 0 calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow: visible !important;
+    background: var(--ivory, #faf6f0) !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__content {
+    position: relative !important;
+    order: 0 !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 28px max(var(--gutter), 1.1rem) 0 !important;
+    color: var(--espresso, #291c1b) !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__eyebrow,
+  html.anaxx-m:has(.hero__media img) .hero__title,
+  html.anaxx-m:has(.hero__media img) .hero__support {
+    max-width: 100% !important;
+    color: var(--espresso, #291c1b) !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__title {
+    font-size: clamp(2.8rem, 10vw, 4rem) !important;
+    line-height: .94 !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__support {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__ctas {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__media {
+    position: relative !important;
+    order: 1 !important;
+    inset: auto !important;
+    z-index: 1 !important;
+    display: block !important;
+    width: calc(100% - 2 * max(var(--gutter), 1.1rem)) !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    background: var(--wash, var(--ivory, #faf6f0)) !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 50% 20% !important;
+    border-radius: inherit !important;
+  }
+  html.anaxx-m:has(.hero__media img) .hero__veil,
+  html.anaxx-m:has(.hero__media img) .hero__media::before {
+    display: none !important;
+    content: none !important;
+  }
+}
+@media (min-width: 760px) {
+  html.anaxx-m:has(.hero__media img) .hero__media img {
+    object-fit: cover !important;
+    object-position: 50% 20% !important;
+  }
+}
