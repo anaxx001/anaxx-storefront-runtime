@@ -303,6 +303,24 @@ async function readStarterAsset(
     // Every word the template ships with belongs to the store it was designed
     // for, so the copy map is applied here, in memory: nothing on disk changes.
     text = applyStarterCopy(text, starterCopyFor(store), cartStorageKey(store.slug));
+    // Keep the configured brand as one complete wordmark. Splitting it into
+    // first/remaining words caused the second half to be pushed into the mobile
+    // menu and styled at a smaller size. The mobile footer also shipped a
+    // hard-coded sample prefix; replace that with the complete store name.
+    text = text.replace(
+      'wordmark:(fe.name||"Velora Hair").split(" ")[0],wordmarkAccent:(fe.name||"Velora Hair").split(" ").slice(1).join(" ").toLowerCase()',
+      'wordmark:(fe.name||"Velora Hair"),wordmarkAccent:""'
+    );
+    text = text.replace('children:["Velora ",J.wordmarkAccent]', 'children:[J.name]');
+    // Blank Starter stores have no categories until the owner creates them.
+    // Hide the sample category section entirely instead of showing six
+    // template categories with empty/placeholder photography.
+    if (blankCopy) {
+      text = text.replace(
+        /s\\.jsxs\\("section",\\{className:"section container",\\\\"aria-labelledby\\\\"categories-title"[\\s\\S]*?\\]\\}\\),s\\.jsxs\\("section",\\{className:"section section--flush-top container"/,
+        's.jsx(s.Fragment,{children:null}),s.jsxs("section",{className:"section section--flush-top container"'
+      );
+    }
     // Starter keeps a lean page set: the template's extra pages are cut out of
     // the served bundle here, not on disk (public/wig-starter stays identical).
     text = applyStarterLean(text);
