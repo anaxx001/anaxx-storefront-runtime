@@ -132,6 +132,11 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
 // position (isNew:t<3), so every store shows a NEW badge on products nobody
 // called new. The store's rows carry no such flag, so the badge is switched
 // off rather than invented. In memory: public/wig-starter stays byte identical.
+/** Make homepage merchandising owner-controlled instead of position-based. */
+export function applyStarterProductFlags(text: string): string {
+  return text.replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new');
+}
+
 export function applyNoInventedBadges(text: string): string {
   return text.replace('featured:t<8,isNew:t<3', 'featured:t<8,isNew:!1');
 }
@@ -325,6 +330,7 @@ async function readStarterAsset(
     // Every word the template ships with belongs to the store it was designed
     // for, so the copy map is applied here, in memory: nothing on disk changes.
     text = applyStarterCopy(text, starterCopyFor(store), cartStorageKey(store.slug));
+    text = applyStarterProductFlags(text);
     text = applyStarterCategories(text, categories);
     // Keep the configured brand as one complete wordmark. Splitting it into
     // first/remaining words caused the second half to be pushed into the mobile
