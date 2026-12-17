@@ -994,3 +994,34 @@ img.fallback {
     transition: none;
   }
 }
+
+/* Keep the custom assurance illustrations legible without changing their art. */
+.marquee li {
+  gap: .65rem;
+}
+.marquee li svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+@media (max-width: 699px) {
+  .hero__content {
+    position: relative;
+    z-index: 2;
+  }
+  .hero__content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 5%;
+    bottom: 5%;
+    left: var(--gutter);
+    width: min(68%, 340px);
+    border: 1px solid color-mix(in srgb, var(--ivory) 34%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--wash) 48%, transparent);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    pointer-events: none;
+  }
+}
