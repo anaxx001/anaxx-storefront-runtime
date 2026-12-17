@@ -629,9 +629,8 @@ export function starterCopyFor(store: Store): StarterCopyValues {
     : {}) as Record<string, unknown>;
   const applied: string[] = [];
   for (const [key, raw] of Object.entries(overrides)) {
-    const value = clean(raw);
-    if (value !== null && key in values) {
-      values[key] = value;
+    if (typeof raw === 'string' && key in values) {
+      values[key] = raw.trim();
       applied.push(key);
     }
   }
