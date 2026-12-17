@@ -23,7 +23,7 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor } from './skin-copy';
-import { applyHeroImage } from './hero-image';
+import { applyHeroImage, heroImageFor } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 
 /** Directory inside dist/ holding the copied template build. */
@@ -278,8 +278,15 @@ export function applySkinStarterBundle(
 
   let out = text;
 
-  // 0. the store's own hero image, when it set one
-  out = applyHeroImage(out, 'skin-starter', store.theme);
+  // 0. Prefer an owner-uploaded hero; otherwise use the first real product
+  // photo so the Starter template never falls back to sample campaign art.
+  const fallbackHero = products
+    .flatMap((product) => gallery(product))
+    .find((url) => /^https:\/\//i.test(url)) || '';
+  const heroTheme = heroImageFor(store.theme) || !fallbackHero
+    ? store.theme
+    : { ...copy, hero_image_url: fallbackHero };
+  out = applyHeroImage(out, 'skin-starter', heroTheme);
 
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
