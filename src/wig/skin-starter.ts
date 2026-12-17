@@ -314,6 +314,13 @@ export function applySkinStarterBundle(
     if ((value || blankCopy) && out.includes(sample)) out = out.split(sample).join(value);
   }
 
+  if (blankCopy) {
+    [
+      'Full ingredient information for this product is supplied by the vendor and will be published here once approved.',
+      'Delivery: To be confirmed',
+    ].forEach((sample) => { out = out.split(sample).join(''); });
+  }
+
   // 2. the sample brand name, wherever a literal still carries it
   if (name) {
     const safe = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
