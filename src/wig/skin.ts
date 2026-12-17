@@ -246,6 +246,19 @@ export function applySkinBundle(
   // 8. the sample brand's own trade figures and curated edits
   if (facts) out = applySkinFacts(out, facts);
 
+  // A fresh store has no ingredient, delivery or policy copy yet. Remove the
+  // template author's customer-facing setup notes rather than showing them as
+  // public content. Functional form labels and shopping controls remain intact.
+  if (blankCopy) {
+    [
+      'Full ingredient information for this product is supplied by the vendor and will be published here once approved.',
+      'Delivery: To be confirmed',
+      'Total: To be confirmed (including delivery)',
+    ].forEach((sample) => { out = out.split(sample).join(''); });
+    const setupNote = 'l.jsxs("p",{className:"form-hint",style:{marginTop:"16px",color:"var(--forest-soft)"},children:[l.jsx("strong",{children:"Note:"})," The WhatsApp number is currently set to a placeholder (",O.phoneDisplay,"). Update it in ",l.jsx("code",{children:"src/config/store-config.ts"})," before going live."]})';
+    out = out.split(setupNote).join('');
+  }
+
   // The compiled renderer nests the category label inside its media wrapper.
   // Omitting only the <img> leaves an empty wrapper and overlay when no image
   // is configured. Replace the complete media node instead: image-backed cards
