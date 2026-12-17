@@ -379,6 +379,12 @@ describe('copy is per store', () => {
     expect(rendered).toContain('longDescription:"Naya Skin is a thoughtful skincare house."');
   });
 
+  it('honours an explicitly cleared skincare copy field', () => {
+    const replacements = skinCopyReplacements(JSON.stringify({ copy: JSON.stringify({ heroHeadline: '' }) }));
+    const headline = replacements.find((entry) => entry.sample === 'Premium Skincare for\\nYour Natural Glow');
+    expect(headline?.value).toBe('');
+  });
+
   it('reads the nested copy object the admin writes', () => {
     const theme = JSON.stringify({ template: 'skin-growth', copy: '{"heroEyebrow":"Glow, quietly"}' });
     expect(suppliedCopy(theme).heroEyebrow).toBe('Glow, quietly');
