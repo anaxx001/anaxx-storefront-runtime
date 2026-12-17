@@ -132,6 +132,8 @@ describe('skincare starter catalogue and checkout identity', () => {
     expect(rendered).not.toContain('Radiant · Healthy · Confident');
     expect(rendered).not.toContain('Premium Skincare for');
     expect(rendered).not.toContain('Thoughtfully Curated');
+    expect(rendered).not.toContain('Full ingredient information for this product is supplied by the vendor');
+    expect(rendered).not.toContain('Delivery: To be confirmed');
     expect(rendered).toContain('title:"Chosen with care"');
     expect(rendered).toContain('label:"Shop now"');
     expect(rendered).toContain('cta:"Order on WhatsApp"');
