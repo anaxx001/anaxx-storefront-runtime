@@ -29,7 +29,7 @@
  * (shared with the growth module) plus the favicon, in memory only.
  */
 
-import { fetchStoreBySlug, fetchStoreProducts } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
@@ -442,7 +442,7 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     });
   }
 
-  const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products)$/.exec(rest);
+  const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products|store_categories)$/.exec(rest);
   if (rest === '__layer/palette.css') {
     const store = await lookup();
     if (!store) return notFound('No such store.');
@@ -516,8 +516,12 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     mount,
     preview ? `${mount}/p` : mount
   );
+  const categories = await fetchStoreCategories(store.id, auth);
 
   if (isBridge) {
+    if (bridgeMatch![1] === 'store_categories') {
+      return json(categories, { 'x-anaxx-bridge': 'categories', 'x-anaxx-store': store.slug });
+    }
     if (bridgeMatch![1] === 'stores') {
       // PostgREST filter the template sends: slug=eq.<slug>. Anything else is
       // answered with this store's own row regardless, but a mismatch is a
