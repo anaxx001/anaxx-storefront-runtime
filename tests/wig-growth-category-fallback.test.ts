@@ -22,6 +22,6 @@ describe('wig growth catalogue bridge', () => {
 
     const emptyCategory = result.catalogue.categories.find((category) => category.name === 'New Arrivals');
     expect(emptyCategory?.image).toBe('/tpl/wig-fixture/assets/strand.svg');
-    expect(result.catalogue.categories.every((category) => /^https:\\/\\//.test(category.image) || category.image.startsWith('/'))).toBe(true);
+    expect(result.catalogue.categories.every((category) => category.image.startsWith('https://') || category.image.startsWith('/'))).toBe(true);
   });
 });
