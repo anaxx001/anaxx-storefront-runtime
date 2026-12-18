@@ -940,6 +940,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     padding: clamp(7rem, 18vh, 11rem) 0 clamp(7.8rem, 13vh, 10rem) !important;
     margin: 0 !important;
     color: var(--ivory, #faf6f0) !important;
+    background: transparent !important;
     grid-column: auto !important;
     grid-row: auto !important;
   }
