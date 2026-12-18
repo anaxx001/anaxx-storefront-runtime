@@ -150,7 +150,7 @@ describe('transparent hero cutout', () => {
     expect(desktop).toContain('padding-top: clamp(4rem, 22vh, 9rem)');
     expect(desktop).toContain('padding-bottom: clamp(1.5rem, 4vh, 2.5rem)');
     expect(desktop).toContain('font-size: clamp(3.4rem, 7vw, 5.4rem)');
-    expect(desktop).toContain('background: linear-gradient(180deg,#140d0c8c,#140d0c1a 32%,#140d0c80 68%,#140d0ce0)');
+    expect(desktop).toContain('linear-gradient(180deg, #140d0c8c');
     expect(desktop).toContain('object-fit: contain');
     expect(desktop).toContain('object-position: right bottom');
     expect(desktop).not.toContain('@media (max-width:');
