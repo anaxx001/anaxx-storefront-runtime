@@ -139,6 +139,18 @@ describe('transparent hero cutout', () => {
     expect(pages.indexOf('"marquee hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
   });
 
+  it('targets the real Wig Growth gallery markup for desktop without changing the mobile template', () => {
+    const layer = read('public/wig-layer/motion.css');
+    const desktop = layer.slice(layer.lastIndexOf('/* Actual Wig Growth template markup'));
+    expect(desktop).toContain('@media (min-width: 900px)');
+    expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img) .hero__gallery');
+    expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img) .hero__frame img');
+    expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img[src*=".png"]) .hero__frame img');
+    expect(desktop).toContain('object-fit: contain');
+    expect(desktop).toContain('.hero__content');
+    expect(desktop).not.toContain('@media (max-width: 759px)');
+  });
+
   it('uses the requested reference trust icon sequence', () => {
     const growth = read('public/wig-growth/app/growth.js');
     expect(growth).toContain('s.jsx(Is, e)');
