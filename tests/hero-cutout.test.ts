@@ -139,17 +139,21 @@ describe('transparent hero cutout', () => {
     expect(pages.indexOf('"marquee hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
   });
 
-  it('targets the real Wig Growth gallery markup for desktop without changing the mobile template', () => {
+  it('ports the Wig Starter desktop hero composition to the actual Growth gallery without touching mobile', () => {
     const layer = read('public/wig-layer/motion.css');
-    const desktop = layer.slice(layer.lastIndexOf('/* Actual Wig Growth template markup'));
-    expect(desktop).toContain('@media (min-width: 900px)');
+    const desktop = layer.slice(layer.lastIndexOf('/* Wig Growth desktop hero:'));
+    expect(desktop).toContain('@media (min-width: 760px)');
+    expect(desktop).toContain('min-height: min(calc(100svh - var(--header-h) - var(--announce-h)), 900px)');
+    expect(desktop).toContain('max-height: 940px');
     expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img) .hero__gallery');
     expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img) .hero__frame img');
-    expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img[src*=".png"]) .hero__frame img');
+    expect(desktop).toContain('padding-top: clamp(4rem, 22vh, 9rem)');
+    expect(desktop).toContain('padding-bottom: clamp(1.5rem, 4vh, 2.5rem)');
+    expect(desktop).toContain('font-size: clamp(3.4rem, 7vw, 5.4rem)');
+    expect(desktop).toContain('background: linear-gradient(180deg,#140d0c8c,#140d0c1a 32%,#140d0c80 68%,#140d0ce0)');
     expect(desktop).toContain('object-fit: contain');
-    expect(desktop).toContain('.hero__content');
-    expect(desktop).toContain('background: transparent !important');
-    expect(desktop).not.toContain('@media (max-width: 759px)');
+    expect(desktop).toContain('object-position: right bottom');
+    expect(desktop).not.toContain('@media (max-width:');
   });
 
   it('uses the requested reference trust icon sequence', () => {
