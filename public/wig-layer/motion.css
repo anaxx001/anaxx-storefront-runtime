@@ -676,13 +676,13 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-end !important;
-    min-height: min(calc(100svh - var(--header-h) - var(--announce-h)), 900px) !important;
-    max-height: 940px !important;
+    min-height: min(86vh, 740px) !important;
+    max-height: 860px !important;
     height: auto !important;
     padding: 0 !important;
     overflow: hidden !important;
-    background: var(--espresso, #291c1b) !important;
-    color: var(--ivory, #faf6f0) !important;
+    background: var(--ink, var(--espresso, #291c1b)) !important;
+    color: var(--hero-ink, var(--ivory, #faf6f0)) !important;
     grid-template-columns: none !important;
     gap: 0 !important;
   }
@@ -907,7 +907,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     max-width: none !important;
     max-height: none !important;
     object-fit: cover !important;
-    object-position: center !important;
+    object-position: 50% 32% !important;
     border-radius: 0 !important;
     opacity: 1 !important;
     transform: none !important;
@@ -927,9 +927,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     inset: 0 !important;
     z-index: 1 !important;
     pointer-events: none !important;
-    background:
-      linear-gradient(180deg, rgba(20,13,12,.34) 0%, rgba(20,13,12,.08) 34%, rgba(20,13,12,.66) 100%),
-      linear-gradient(90deg, rgba(20,13,12,.58) 0%, rgba(20,13,12,.12) 58%, transparent 100%) !important;
+    background: linear-gradient(180deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,.06) 32%, rgba(0,0,0,.45) 72%, rgba(0,0,0,.78) 100%) !important;
   }
   html.anaxx-m:has(.hero__gallery img) .hero__content {
     position: relative !important;
@@ -937,7 +935,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     width: 100% !important;
     max-width: 860px !important;
     min-height: 0 !important;
-    padding: clamp(7rem, 18vh, 11rem) 0 clamp(7.8rem, 13vh, 10rem) !important;
+    padding-block: clamp(40px, 7vw, 84px) !important;
     margin: 0 !important;
     color: var(--ivory, #faf6f0) !important;
     background: transparent !important;
@@ -951,8 +949,8 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
     color: var(--ivory, #faf6f0) !important;
   }
   html.anaxx-m:has(.hero__gallery img) .hero__title {
-    font-size: clamp(3.4rem, 7vw, 5.8rem) !important;
-    line-height: .94 !important;
+    font-size: clamp(2.6rem, 9.2vw, 5.4rem) !important;
+    line-height: .98 !important;
   }
   html.anaxx-m:has(.hero__gallery img) .hero__line {
     display: block !important;
@@ -960,8 +958,8 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
   }
   html.anaxx-m:has(.hero__gallery img) .hero__support {
     max-width: 46ch !important;
-    font-size: clamp(1rem, 1.35vw, 1.15rem) !important;
-    line-height: 1.6 !important;
+    font-size: clamp(.9rem, 1.6vw, 1rem) !important;
+    line-height: 1.65 !important;
   }
   html.anaxx-m:has(.hero__gallery img) .hero__ctas {
     display: flex !important;
