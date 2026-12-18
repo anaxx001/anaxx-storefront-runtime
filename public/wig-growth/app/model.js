@@ -27,6 +27,15 @@ const safeUrl = (url) =>
   typeof url === "string" &&
   (/^\/(?!\/)/.test(url) || /^https:\/\//.test(url)) &&
   !/[\\\s]/.test(url);
+const heroPositions = new Set([
+  "50% 50%",
+  "50% 35%",
+  "50% 65%",
+  "50% 20%",
+  "50% 80%",
+  "35% 50%",
+  "65% 50%",
+]);
 check(
   id(store.id) && store.name && typeof store.preview === "boolean",
   "store",
@@ -55,6 +64,8 @@ check(
 check(
   safeUrl(store.hero.image) &&
     safeUrl(store.about.image) &&
+    (!store.hero.desktopImage || safeUrl(store.hero.desktopImage)) &&
+    (!store.hero.desktopPosition || heroPositions.has(store.hero.desktopPosition)) &&
     (!store.promotion || safeUrl(store.promotion.image)),
   "campaign images",
 );

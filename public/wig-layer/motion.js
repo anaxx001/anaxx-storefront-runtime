@@ -108,29 +108,30 @@
     }
   }
 
-  /* 5. Hero, once, in order: eyebrow, headline, support, CTAs. */
-  var heroDone = false;
+  /* 5. Hero, once per rendered element, in order: eyebrow, headline, support,
+     CTAs. Growth swaps its mobile and desktop hero components at 760px, so a
+     single page-level boolean would leave the remounted mobile hero unmarked. */
+  var heroNode = null;
   function hero() {
-    if (heroDone) return;
+    var current = document.querySelector(".hero,.growth-desktop-hero");
+    if (!current || current === heroNode) return;
+    heroNode = current;
     var parts = [
       ".hero__eyebrow",
       ".hero__line, .hero__title",
       ".hero__support",
       ".hero__ctas",
     ];
-    var found = 0;
     for (var i = 0; i < parts.length; i++) {
-      var nodes = document.querySelectorAll(parts[i]);
+      var nodes = current.querySelectorAll(parts[i]);
       for (var j = 0; j < nodes.length; j++) {
         var el = nodes[j];
         if (el.classList.contains("anaxx-h")) continue;
         el.classList.add("anaxx-h");
         el.style.transitionDelay = i * 70 + "ms";
         el.classList.add("anaxx-in");
-        found++;
       }
     }
-    if (found) heroDone = true;
   }
 
   /* 6. Header: 40px, transitioned, never snapped. */

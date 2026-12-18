@@ -30,7 +30,13 @@
  * comes from the store row, its products, or the neutral label table below.
  */
 import { parsePalette, presetFor, isHex } from '../lib/theme';
-import { heroImageFor, heroImagesFor, heroPositionFor } from './hero-image';
+import {
+  heroDesktopImageFor,
+  heroDesktopPositionFor,
+  heroImageFor,
+  heroImagesFor,
+  heroPositionFor,
+} from './hero-image';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
@@ -471,6 +477,8 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       images: heroImages,
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       position: heroPositionFor(store.theme),
+      desktopImage: heroDesktopImageFor(store.theme),
+      desktopPosition: heroDesktopPositionFor(store.theme),
       button: own.heroButton || LABELS.heroButton,
     },
     benefits: blankCopy ? [own.benefit1, own.benefit2, own.benefit3, own.benefit4].filter(Boolean) : [own.benefit1, own.benefit2, own.benefit3, own.benefit4].map((v, i) => v || LABELS.benefits[i]),

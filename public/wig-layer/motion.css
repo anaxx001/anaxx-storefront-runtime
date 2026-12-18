@@ -601,7 +601,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media::before {
 @media (min-width: 760px) {
   html.anaxx-m:has(.hero__media img) .hero__media img {
     object-fit: cover !important;
-    object-position: 50% 20% !important;
+    /* The template's inline object-position carries the store's saved focal point. */
   }
 }
 
@@ -638,7 +638,7 @@ html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media {
 }
 html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__media img {
   object-fit: cover !important;
-  object-position: 50% 20% !important;
+  /* Preserve the per-store focal point supplied by the template. */
 }
 html.anaxx-m:has(.hero__media img[src*=".png"]) .hero__veil {
   display: none !important;

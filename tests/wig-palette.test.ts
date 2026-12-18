@@ -6,7 +6,7 @@ import {
   needsPaletteLayer,
   paletteLayerCss,
 } from '../src/wig/palette';
-import { injectLayer } from '../src/wig/serve';
+import { injectLayer, wigRoute } from '../src/wig/serve';
 import { contrast } from '../src/lib/theme';
 
 /** The store from the live incident: its own black ink, pink cream, plum accent. */
@@ -153,10 +153,40 @@ describe('the palette layer', () => {
     expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/assets/master.css'));
     // and after the motion layer, which was already the last link
     expect(paletteAt).toBeGreaterThan(withPalette.indexOf('/__layer/pin.css'));
+    // The isolated desktop hero component follows the palette so it reads
+    // the store's tokens without inheriting any legacy Growth hero selectors.
+    expect(withPalette.indexOf('/__layer/growth-desktop-hero.css')).toBeGreaterThan(paletteAt);
 
     const without = injectLayer(html, '/tpl/velora-hair-growth', null);
     expect(without).not.toContain('palette.css');
     expect(without).toContain('/__layer/motion.css');
+    expect(without.indexOf('/__layer/growth-desktop-hero.css')).toBeGreaterThan(without.indexOf('/__layer/pin.css'));
+  });
+
+  it('serves the isolated desktop stylesheet from the same mounted layer', async () => {
+    const css = readFileSync('public/wig-layer/growth-desktop-hero.css', 'utf8');
+    const requests: string[] = [];
+    const env = {
+      ASSETS: {
+        fetch: async (request: Request) => {
+          const pathname = new URL(request.url).pathname;
+          requests.push(pathname);
+          return pathname === '/wig-layer/growth-desktop-hero.css'
+            ? new Response(css, { status: 200 })
+            : new Response('not found', { status: 404 });
+        },
+      },
+    };
+    const url = new URL('https://store.example/tpl/ajeh-me/__layer/growth-desktop-hero.css');
+    const response = await wigRoute(new Request(url), url, env);
+
+    expect(response).not.toBeNull();
+    expect(response!.status).toBe(200);
+    expect(response!.headers.get('content-type')).toBe('text/css; charset=utf-8');
+    expect(response!.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(response!.headers.get('x-anaxx-layer')).toBe('wig-motion');
+    expect(await response!.text()).toBe(css);
+    expect(requests).toEqual(['/wig-layer/growth-desktop-hero.css']);
   });
 
   it('gives a preset store a layer, so the preset choice reaches the page', () => {

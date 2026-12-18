@@ -191,6 +191,7 @@ const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
   '__layer/motion.js': 'motion.js',
   '__layer/pin.css': 'pin.css',
+  '__layer/growth-desktop-hero.css': 'growth-desktop-hero.css',
 };
 
 const BODY_CLASS = 'anaxx-m';
@@ -215,7 +216,7 @@ export function injectLayer(html: string, mount: string, paletteHref: string | n
   const paletteLink = paletteHref
     ? `\n    <link rel="stylesheet" href="${paletteHref}" />`
     : '';
-  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}`;
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}\n    <link rel="stylesheet" href="${mount}/__layer/growth-desktop-hero.css" />`;
   const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
   return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
 }

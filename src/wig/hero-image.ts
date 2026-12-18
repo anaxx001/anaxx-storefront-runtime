@@ -7,15 +7,21 @@ const SAMPLE_HERO: Record<'wig-starter' | 'skin-growth' | 'skin-starter', string
   'skin-starter': ['hero.jpg'],
 };
 
-export function heroImageFor(themeRaw: unknown): string {
+export function heroImageFor(themeRaw: unknown, key = 'hero_image_url'): string {
   let theme: Record<string, unknown> = {};
   if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
   else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
     try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch (e) { theme = {}; }
   }
-  const v = theme.hero_image_url;
+  const v = theme[key];
   const url = typeof v === 'string' ? v.trim() : '';
   return (/^https:\/\//i.test(url) || (/^\/(?!\/)/.test(url))) ? url : '';
+}
+
+/** Optional art-directed wide desktop banner; the main hero remains the fallback. */
+export function heroDesktopImageFor(themeRaw: unknown): string {
+  const url = heroImageFor(themeRaw, 'hero_desktop_image_url');
+  return url && !/[\\\s]/.test(url) ? url : '';
 }
 
 
@@ -49,14 +55,18 @@ const HERO_POSITIONS = new Set([
 ]);
 
 /** The store's chosen crop focus; never accept arbitrary CSS from the database. */
-export function heroPositionFor(themeRaw: unknown): string {
+export function heroPositionFor(themeRaw: unknown, key = 'hero_image_position'): string {
   let theme: Record<string, unknown> = {};
   if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
   else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
     try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
   }
-  const position = typeof theme.hero_image_position === 'string' ? theme.hero_image_position.trim() : '';
+  const position = typeof theme[key] === 'string' ? String(theme[key]).trim() : '';
   return HERO_POSITIONS.has(position) ? position : '50% 50%';
+}
+
+export function heroDesktopPositionFor(themeRaw: unknown): string {
+  return heroPositionFor(themeRaw, 'hero_desktop_image_position');
 }
 
 export function applyHeroImage(

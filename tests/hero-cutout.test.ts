@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildViewModel } from '../src/lib/view-model';
 import { hero } from '../src/render/markup';
-import { heroImagesFor } from '../src/wig/hero-image';
+import { heroDesktopImageFor, heroDesktopPositionFor, heroImagesFor } from '../src/wig/hero-image';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -124,7 +124,7 @@ describe('transparent hero cutout', () => {
   });
 
 
-  it('renders three independently uploaded hero images on desktop and only the centre image on mobile', () => {
+  it('keeps legacy gallery data for the original mobile component', () => {
     const css = read('public/wig-growth/assets/master.css');
     expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(css).toContain('.hero__frame--center');
@@ -132,11 +132,96 @@ describe('transparent hero cutout', () => {
     expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
     const pages = read('public/wig-growth/app/pages.js');
+    const mobile = pages.slice(pages.indexOf('function GrowthGalleryHero'), pages.indexOf('function Home()'));
+    expect(mobile).toContain('heroFrames.map');
+    expect(mobile).toContain('"hero__gallery"');
+    expect(mobile).toContain('"hero__frame hero__frame--" + side');
+    expect(mobile).toContain('style: { objectPosition: "center" }');
     expect(pages).toContain('heroImages.left');
     expect(pages).toContain('heroImages.center');
     expect(pages).toContain('heroImages.right');
     expect(pages).not.toContain('hero__product-panel');
     expect(pages.indexOf('"marquee hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
+  });
+
+  it('ports the desktop hero with a fully contained portrait and ambient backdrop, without touching mobile', () => {
+    const pages = read('public/wig-growth/app/pages.js');
+    const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
+    expect(desktop).toContain('src: hero.image');
+    expect(desktop).toContain('className: "growth-desktop-hero__backdrop"');
+    expect(desktop).toContain('className: "growth-desktop-hero__portrait"');
+    expect(desktop).toContain('className: "growth-desktop-hero__image"');
+    expect(desktop).toContain('alt: ""');
+    expect(desktop).toContain('"aria-hidden": "true"');
+    expect(desktop).toContain('style: { objectPosition: hero.position }');
+    expect(desktop).toContain('onLoad: () => setPortraitLoaded(true)');
+    expect(desktop).toContain('hero.eyebrow');
+    expect(desktop).toContain('hero.description');
+    expect(desktop).toContain('hero.button');
+    expect(desktop).not.toContain('heroImages');
+    expect(desktop).not.toContain('hero__gallery');
+    expect(pages).toContain('"(min-width: 760px)"');
+    expect(pages).toContain('h(GrowthDesktopHero, { hero, benefits })');
+    expect(pages).toContain('h(GrowthGalleryHero, { hero, heroFrames })');
+
+    const css = read('public/wig-layer/growth-desktop-hero.css');
+    expect(css).toContain('@media (min-width:760px)');
+    expect(css).toContain('min-height:min(calc(100svh - var(--header-h) - var(--announce-h)),900px)');
+    expect(css).toContain('max-height:940px');
+    expect(css).toContain('.growth-desktop-hero__image{');
+    expect(css).toContain('object-fit:contain;object-position:right center');
+    expect(css).toContain('max-width:min(38vw,560px)');
+    expect(css).toContain('.growth-desktop-hero__backdrop{');
+    expect(css).toContain('filter:blur(42px) saturate(.72)');
+    expect(css).toContain('filter:drop-shadow(0 22px 28px rgba(20,13,12,.32))');
+    expect(css).toContain('radial-gradient(ellipse at 78% 40%');
+    expect(css).toContain('padding-top:clamp(4rem,22vh,9rem)');
+    expect(css).toContain('padding-bottom:clamp(1.5rem,4vh,2.5rem)');
+    expect(css).toContain('font-size:clamp(3.4rem,7vw,5.4rem)');
+    expect(css).toContain('linear-gradient(90deg,#140d0cd9');
+    expect(css).toContain('linear-gradient(180deg,#140d0c26');
+    expect(css).toContain('@keyframes growth-desktop-hero-scroll-pulse');
+    expect(css).not.toContain('!important');
+    expect(css).not.toContain('@media (max-width:');
+    expect(read('public/wig-layer/motion.css')).not.toContain('/* Wig Growth desktop hero:');
+
+    const motion = read('public/wig-layer/motion.js');
+    expect(motion).toContain('document.querySelector(".hero,.growth-desktop-hero")');
+    expect(motion).toContain('current === heroNode');
+    expect(motion).toContain('current.querySelectorAll(parts[i])');
+  });
+
+  it('adds an optional fixed 16:9 wide-desktop banner without changing the mobile or fallback hero', () => {
+    expect(heroDesktopImageFor({
+      hero_desktop_image_url: 'https://cdn.example.test/desktop.png',
+    })).toBe('https://cdn.example.test/desktop.png');
+    expect(heroDesktopImageFor({ hero_desktop_image_url: '//bad.example.test/desktop.png' })).toBe('');
+    expect(heroDesktopImageFor({ hero_desktop_image_url: 'https://cdn.example.test/bad image.png' })).toBe('');
+    expect(heroDesktopPositionFor({ hero_desktop_image_position: '65% 50%' })).toBe('65% 50%');
+    expect(heroDesktopPositionFor({ hero_desktop_image_position: 'url(javascript:alert(1))' })).toBe('50% 50%');
+
+    const pages = read('public/wig-growth/app/pages.js');
+    const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
+    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 1200px)")');
+    expect(desktop).toContain('const banner = wideDesktop && Boolean(hero.desktopImage)');
+    expect(desktop).toContain('src: hero.desktopImage');
+    expect(desktop).toContain('className: "growth-desktop-hero__banner-image"');
+    expect(desktop).toContain('style: { objectPosition: hero.desktopPosition }');
+    expect(desktop).toContain('onLoad: () => setBannerLoaded(true)');
+    expect(desktop).toContain('src: hero.image');
+    const mobile = pages.slice(pages.indexOf('function GrowthGalleryHero'), pages.indexOf('function Home()'));
+    expect(mobile).not.toContain('desktopImage');
+    expect(mobile).not.toContain('growth-desktop-hero__banner');
+
+    const css = read('public/wig-layer/growth-desktop-hero.css');
+    expect(css).toContain('.growth-desktop-hero--banner{display:flex;aspect-ratio:16/9;');
+    expect(css).toContain('.growth-desktop-hero__banner-image{');
+    expect(css).toContain('object-fit:cover;object-position:center');
+    expect(css).toContain('.growth-desktop-hero--banner.is-loaded .growth-desktop-hero__banner-image');
+    expect(css).not.toContain('.growth-desktop-hero--banner .growth-desktop-hero__backdrop');
+    const model = read('public/wig-growth/app/model.js');
+    expect(model).toContain('safeUrl(store.hero.desktopImage)');
+    expect(model).toContain('heroPositions.has(store.hero.desktopPosition)');
   });
 
   it('uses the requested reference trust icon sequence', () => {

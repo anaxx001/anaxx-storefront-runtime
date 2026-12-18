@@ -1,12 +1,54 @@
 import { describe, expect, it } from 'vitest';
 import { buildWigBridge } from '../src/wig/bridge';
-import { heroPositionFor } from '../src/wig/hero-image';
+import { heroDesktopImageFor, heroDesktopPositionFor, heroPositionFor } from '../src/wig/hero-image';
 
 describe('store-specific storefront presentation', () => {
   it('uses a safe centred hero crop unless the owner selected a supported focal point', () => {
     expect(heroPositionFor(null)).toBe('50% 50%');
     expect(heroPositionFor(JSON.stringify({ hero_image_position: '50% 35%' }))).toBe('50% 35%');
     expect(heroPositionFor(JSON.stringify({ hero_image_position: 'url(javascript:alert(1))' }))).toBe('50% 50%');
+  });
+
+  it('bridges an optional desktop banner separately from the main/mobile hero', () => {
+    const build = (theme: Record<string, string>) => buildWigBridge({
+      store: {
+        id: 'store-desktop-hero',
+        name: 'Naya Hair House',
+        slug: 'naya-hair',
+        theme: JSON.stringify(theme),
+        currency: 'NGN',
+        whatsapp_number: '2348012345678',
+        status: 'live',
+        tier: 'growth',
+      } as never,
+      products: [],
+      categories: [],
+      mount: '/tpl/naya-hair',
+    });
+    const main = 'https://cdn.example.test/portrait.png';
+    const desktop = 'https://cdn.example.test/banner.png';
+    const withDesktop = build({
+      template: 'wig',
+      hero_image_url: main,
+      hero_image_position: '50% 65%',
+      hero_desktop_image_url: desktop,
+      hero_desktop_image_position: '65% 50%',
+    });
+    expect((withDesktop.store as any).hero).toMatchObject({
+      image: main,
+      position: '50% 65%',
+      desktopImage: desktop,
+      desktopPosition: '65% 50%',
+    });
+    const fallback = build({ template: 'wig', hero_image_url: main, hero_image_position: '50% 65%' });
+    expect((fallback.store as any).hero).toMatchObject({
+      image: main,
+      position: '50% 65%',
+      desktopImage: '',
+      desktopPosition: '50% 50%',
+    });
+    expect(heroDesktopImageFor({ hero_desktop_image_url: 'javascript:alert(1)' })).toBe('');
+    expect(heroDesktopPositionFor({ hero_desktop_image_position: 'invalid' })).toBe('50% 50%');
   });
 
   it('prefers an uploaded wordmark asset over the circular logo field', () => {

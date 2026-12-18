@@ -88,6 +88,161 @@ function CategoryRow() {
     )
   );
 }
+function useGrowthDesktopHero(query = "(min-width: 760px)") {
+  const [enabled, setEnabled] = React.useState(() => window.matchMedia(query).matches);
+  React.useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setEnabled(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return enabled;
+}
+function GrowthDesktopHero({ hero, benefits }) {
+  const wideDesktop = useGrowthDesktopHero("(min-width: 1200px)");
+  const banner = wideDesktop && Boolean(hero.desktopImage);
+  const [portraitLoaded, setPortraitLoaded] = React.useState(!hero.image);
+  const [bannerLoaded, setBannerLoaded] = React.useState(!hero.desktopImage);
+  const loaded = banner ? bannerLoaded : portraitLoaded;
+  const marks = (benefits || []).slice(0, 3);
+  return h(
+    "section",
+    { className: "growth-desktop-hero" + (banner ? " growth-desktop-hero--banner" : "") + (loaded ? " is-loaded" : "") },
+    h(
+      "div",
+      { className: "growth-desktop-hero__media", style: { perspective: "1px" } },
+      banner
+        ? h(
+            "div",
+            { className: "growth-desktop-hero__banner" },
+            h("img", {
+              className: "growth-desktop-hero__banner-image",
+              src: hero.desktopImage,
+              alt: hero.alt,
+              decoding: "async",
+              width: 1920,
+              height: 1080,
+              ref: (node) => {
+                if (node) node.setAttribute("fetchpriority", "high");
+              },
+              style: { objectPosition: hero.desktopPosition },
+              onLoad: () => setBannerLoaded(true),
+            }),
+          )
+        : hero.image
+        ? h(
+            React.Fragment,
+            null,
+            h("img", {
+              className: "growth-desktop-hero__backdrop",
+              src: hero.image,
+              alt: "",
+              decoding: "async",
+              "aria-hidden": "true",
+              style: { objectPosition: hero.position },
+            }),
+            h(
+              "div",
+              { className: "growth-desktop-hero__portrait" },
+              h("img", {
+                className: "growth-desktop-hero__image",
+                src: hero.image,
+                alt: hero.alt,
+                decoding: "async",
+                width: 1024,
+                height: 1536,
+                ref: (node) => {
+                  if (node) node.setAttribute("fetchpriority", "high");
+                },
+                onLoad: () => setPortraitLoaded(true),
+              }),
+            ),
+          )
+        : h("div", { className: "growth-desktop-hero__image-empty" }),
+      h("span", { className: "growth-desktop-hero__veil", "aria-hidden": "true" }),
+    ),
+    h(
+      "div",
+      { className: "growth-desktop-hero__content" },
+      h("p", { className: "growth-desktop-hero__eyebrow" }, hero.eyebrow),
+      h(
+        "h1",
+        { className: "growth-desktop-hero__title" },
+        hero.lines.map((line, i) =>
+          h(
+            "span",
+            { className: "growth-desktop-hero__line" + (i === 1 ? " growth-desktop-hero__line--em" : ""), key: i },
+            line,
+          ),
+        ),
+      ),
+      h("p", { className: "growth-desktop-hero__support" }, hero.description),
+      h(
+        "div",
+        { className: "growth-desktop-hero__ctas" },
+        link("/shop", hero.button, "growth-desktop-hero__button growth-desktop-hero__button--light"),
+        link("/collections", "Collections", "growth-desktop-hero__button growth-desktop-hero__button--ghost"),
+      ),
+    ),
+    h(
+      "div",
+      { className: "growth-desktop-hero__foot" },
+      h(
+        "span",
+        { className: "growth-desktop-hero__scroll" },
+        h("span", { className: "growth-desktop-hero__scroll-line", "aria-hidden": "true" }),
+        "Scroll to explore",
+      ),
+      h(
+        "span",
+        { className: "growth-desktop-hero__marks" },
+        marks.map((text, i) => h("span", { key: i }, text)),
+      ),
+    ),
+  );
+}
+function GrowthGalleryHero({ hero, heroFrames }) {
+  return h(
+    "section",
+    { className: "hero is-loaded hero--gallery-" + heroFrames.length },
+    h(
+      "div",
+      { className: "hero__gallery" },
+      heroFrames.length
+        ? heroFrames.map(([side, src]) =>
+            h(
+              "div",
+              { className: "hero__frame hero__frame--" + side },
+              image(src, hero.alt, {
+                loading: "eager",
+                fetchpriority: "high",
+                style: { objectPosition: "center" },
+              }),
+            ),
+          )
+        : h("div", { className: "hero__image-empty" }),
+    ),
+    h("div", { className: "hero__veil" }),
+    h(
+      "div",
+      { className: "hero__content container" },
+      h("p", { className: "hero__eyebrow" }, hero.eyebrow),
+      h(
+        "h1",
+        { className: "hero__title" },
+        hero.lines.map((line, i) => h("span", { className: "hero__line", key: i }, line)),
+      ),
+      h("p", { className: "hero__support" }, hero.description),
+      h(
+        "div",
+        { className: "hero__ctas" },
+        link("/shop", hero.button, "btn btn--light"),
+        link("/collections", "Collections", "btn btn--ghost"),
+      ),
+    ),
+  );
+}
 function Home() {
   useTitle("");
   const { hero, benefits, promotion } = store;
@@ -100,44 +255,13 @@ function Home() {
     ["center", heroImages.center || hero.image],
     ["right", heroImages.right],
   ].filter(([, src]) => typeof src === "string" && src);
+  const desktopHero = useGrowthDesktopHero();
   return h(
     React.Fragment,
     null,
-    h(
-      "section",
-      { className: "hero is-loaded hero--gallery-" + heroFrames.length },
-      box(
-        "hero__gallery",
-        heroFrames.length ? heroFrames.map(([side, src]) =>
-          box(
-            "hero__frame hero__frame--" + side,
-            image(src, hero.alt, {
-              loading: "eager",
-              fetchpriority: "high",
-              style: { objectPosition: "center" },
-            }),
-          ),
-        ) : box("hero__image-empty"),
-      ),
-      box("hero__veil"),
-      box(
-        "hero__content container",
-        h("p", { className: "hero__eyebrow" }, hero.eyebrow),
-        h(
-          "h1",
-          { className: "hero__title" },
-          hero.lines.map((line, i) =>
-            h("span", { className: "hero__line", key: i }, line),
-          ),
-        ),
-        h("p", { className: "hero__support" }, hero.description),
-        box(
-          "hero__ctas",
-          link("/shop", hero.button, "btn btn--light"),
-          link("/collections", "Collections", "btn btn--ghost"),
-        ),
-      ),
-    ),
+    desktopHero
+      ? h(GrowthDesktopHero, { hero, benefits })
+      : h(GrowthGalleryHero, { hero, heroFrames }),
     benefits?.length > 0 &&
       box(
         "marquee hero-trust",
