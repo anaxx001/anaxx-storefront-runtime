@@ -148,6 +148,7 @@ describe('transparent hero cutout', () => {
     expect(desktop).toContain('html.anaxx-m:has(.hero__gallery img[src*=".png"]) .hero__frame img');
     expect(desktop).toContain('object-fit: contain');
     expect(desktop).toContain('.hero__content');
+    expect(desktop).toContain('background: transparent !important');
     expect(desktop).not.toContain('@media (max-width: 759px)');
   });
 
