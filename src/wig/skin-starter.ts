@@ -25,6 +25,7 @@ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
+import { decorateStoreHtml, storeChromeCss } from './store-chrome';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
@@ -286,13 +287,12 @@ export function applySkinStarterBundle(
 
   // 0. Prefer an owner-uploaded hero; otherwise use the first real product
   // photo so the Starter template never falls back to sample campaign art.
-  const fallbackHero = products
-    .flatMap((product) => gallery(product))
-    .find((url) => /^(https:\/\/|\/)/i.test(url)) || '';
-  const heroTheme = heroImageFor(store.theme) || !fallbackHero
-    ? store.theme
-    : { ...copy, hero_image_url: fallbackHero };
-  out = applyHeroImage(out, 'skin-starter', heroTheme);
+  // Skincare hero photography is independent of catalogue photography.
+  // Never substitute a product image when the store has not uploaded a hero.
+  out = applyHeroImage(out, 'skin-starter', store.theme);
+  // A database row ID, not a reusable slug, isolates carts across deleted or
+  // recreated stores that happen to reuse the same public slug.
+  out = out.replace('kd=`${se.slug}_cart_v1`', `kd=${js(`anaxx_${store.id}_skin-starter-v2`)}`);
 
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
@@ -421,7 +421,7 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS;
+  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + storeChromeCss(store);
   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
   headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
@@ -508,6 +508,7 @@ export async function skinStarterPageResponse(
 
   const mark = logoCss(store.logo_url);
   if (mark) html = html.replace('</head>', mark + '</head>');
+  html = decorateStoreHtml(html, store);
 
   return new Response(html, {
     status: 200,
