@@ -57,6 +57,8 @@ export interface Product {
   is_featured?: boolean;
   is_new?: boolean;
   sort_order: number | null;
+  /** Supabase creation timestamp used for automatic recent-product merchandising. */
+  created_at?: string | null;
 }
 
 export interface StoreData {
