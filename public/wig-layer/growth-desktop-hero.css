@@ -5,7 +5,7 @@
    The sharp fallback portrait is always contained in full. A blurred copy of
    the same image and palette-derived gradients supply its environment without
    cropping the subject or flattening the PNG's transparency. An optional,
-   separately uploaded 16:9 banner replaces that composition only at 1200px+
+   separately uploaded 16:9 banner replaces that composition at desktop widths (760px+)
    when present; mobile and stores without the override keep this treatment. */
 @media (min-width:760px){
 .growth-desktop-hero{--gutter:clamp(1.15rem,5vw,3rem);--header-h:62px;--announce-h:34px;overflow-wrap:normal;}
@@ -54,7 +54,7 @@
 .growth-desktop-hero__content{max-width:55%;margin-inline:0;}
 .growth-desktop-hero__ctas{flex-wrap:wrap;}
 .growth-desktop-hero__ctas .growth-desktop-hero__button{min-width:0;flex:1 1 160px;}
-@media (min-width:1200px){
+@media (min-width:760px){
 .growth-desktop-hero__portrait{left:42%;right:max(24px,calc((100% - 1320px)/2));}
 .growth-desktop-hero__image{max-width:min(38vw,560px);}
 .growth-desktop-hero__content{max-width:760px;margin-inline:auto;}
