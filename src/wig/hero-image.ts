@@ -21,7 +21,7 @@ export function heroImageFor(themeRaw: unknown, key = 'hero_image_url'): string 
 /** Optional phone-specific hero image, independent of desktop and legacy gallery art. */
 export function heroMobileImageFor(themeRaw: unknown): string {
   const url = heroImageFor(themeRaw, 'hero_mobile_image_url');
-  return url && !/[\\\\\\s]/.test(url) ? url : '';
+  return url && !/[\\\s]/.test(url) ? url : '';
 }
 
 /** Optional art-directed wide desktop banner; the main hero remains the fallback. */
