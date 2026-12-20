@@ -178,7 +178,7 @@ describe('skincare starter hero photography', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
     expect(rendered).toContain('hero:"hero.jpg"');
-    expect(rendered).toContain(PRODUCT.image_url); // product imagery remains in the catalogue
+    expect(rendered).toContain('client-serum.jpg'); // product imagery remains in the catalogue
   });
 
 
