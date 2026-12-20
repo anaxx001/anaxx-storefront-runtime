@@ -39,6 +39,7 @@ import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './star
 import { applyHeroImage } from './hero-image';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
+import { isNewWithin72Hours } from '../lib/product-date';
 import { decorateStoreHtml, storeChromeCss } from './store-chrome';
 
 /** Directory inside dist/ holding the copied starter template. */
@@ -140,7 +141,16 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
  */
 /** Make homepage merchandising owner-controlled instead of position-based. */
 export function applyStarterProductFlags(text: string): string {
-  return text.replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new');
+  let out = text.replace(
+    'featured:t<8,isNew:t<3',
+    'featured:!!e.is_featured,isNew:!!e.is_new,createdAt:e.created_at'
+  );
+  // The homepage's Recent Additions rail is date-ordered, not admin sort-order ordered.
+  out = out.replace(
+    'u=n.filter(a=>a.isNew).slice(0,3)',
+    'u=n.filter(a=>a.isNew).sort((a,b)=>Date.parse(b.createdAt||"")-Date.parse(a.createdAt||"")).slice(0,3)'
+  );
+  return out;
 }
 
 export function applyStarterBasename(text: string, basename: string): string {
@@ -453,7 +463,10 @@ export function repointMountPaths<T>(value: T, mount: string, assetMount: string
 }
 
 export function productRowsFor(products: Product[], mount?: string, assetMount?: string) {
-  const rows = products.slice(0, STARTER_PRODUCT_CAP);
+  const rows = products.slice(0, STARTER_PRODUCT_CAP).map((product) => ({
+    ...product,
+    is_new: isNewWithin72Hours(product.created_at),
+  }));
   return mount && assetMount ? repointMountPaths(rows, mount, assetMount) : rows;
 }
 
