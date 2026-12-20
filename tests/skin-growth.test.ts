@@ -618,6 +618,14 @@ describe('skincare growth hero photography', () => {
     expect(rendered).not.toContain('neria-product.jpg');
   });
 
+
+  it('uses the database store ID for growth cart storage', () => {
+    const rendered = applySkinBundle('Od=\`\${J.slug}_cart_v1\`', STORE as any, 'https://runtime.example', {
+      products: 1, heroImage: '', categories: [],
+    });
+    expect(rendered).toContain('Od="anaxx_store-neria_skin-growth-v2"');
+  });
+
   it('keeps the owner-selected hero image independent of product imagery', () => {
     const theme = JSON.stringify({ template: 'skin-growth', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
     const rendered = applySkinBundle('hero:"hero.jpg",', { ...STORE, theme } as any, 'https://runtime.example', {
