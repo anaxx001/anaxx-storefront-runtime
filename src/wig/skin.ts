@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
+import { applyHeroImage, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 import { decorateStoreHtml, storeChromeCss } from './store-chrome';
