@@ -398,7 +398,7 @@ async function readStarterAsset(
     // Wig Starter already owns its floating WhatsApp control; add only the
     // shared per-store favicon and header configuration here.
     text = decorateStoreHtml(text, store, false);
-    text = text.replace('</head>', \`<style id="anaxx-store-chrome">\${storeChromeCss(store)}</style></head>\`);
+    text = text.replace('</head>', `<style id="anaxx-store-chrome">${storeChromeCss(store)}</style></head>`);
   }
   if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
     text = clearStarterDemoImages(text);
