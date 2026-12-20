@@ -39,6 +39,7 @@ import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './star
 import { applyHeroImage } from './hero-image';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
+import { decorateStoreHtml, storeChromeCss } from './store-chrome';
 
 /** Directory inside dist/ holding the copied starter template. */
 export const STARTER_TREE = 'wig-starter';
@@ -393,6 +394,12 @@ async function readStarterAsset(
   // Rewrite remaining template-owned root paths only after tenant-specific
   // substitutions, so uploaded absolute URLs are never rewritten.
   text = rewriteTreeRefs(text, mount);
+  if (rest === 'index.html') {
+    // Wig Starter already owns its floating WhatsApp control; add only the
+    // shared per-store favicon and header configuration here.
+    text = decorateStoreHtml(text, store, false);
+    text = text.replace('</head>', \`<style id="anaxx-store-chrome">\${storeChromeCss(store)}</style></head>\`);
+  }
   if (blankCopy && (extOf(rest) === '.js' || extOf(rest) === '.css')) {
     text = clearStarterDemoImages(text);
   }
