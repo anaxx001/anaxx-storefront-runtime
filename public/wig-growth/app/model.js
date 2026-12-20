@@ -65,6 +65,7 @@ check(
   safeUrl(store.hero.image) &&
     safeUrl(store.about.image) &&
     (!store.hero.desktopImage || safeUrl(store.hero.desktopImage)) &&
+    (!store.hero.mobileImage || safeUrl(store.hero.mobileImage)) &&
     (!store.hero.desktopPosition || heroPositions.has(store.hero.desktopPosition)) &&
     (!store.promotion || safeUrl(store.promotion.image)),
   "campaign images",
