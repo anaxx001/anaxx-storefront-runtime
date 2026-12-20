@@ -106,7 +106,7 @@ body[data-anaxx-wordmark-position="right"] .header-inner > .brand {order:3!impor
 }
 
 /** Inject store-specific favicon, wordmark positioning and WhatsApp contact. */
-export function decorateStoreHtml(html: string, store: Store): string {
+export function decorateStoreHtml(html: string, store: Store, includeWhatsApp = true): string {
   const theme = themeOf(store);
   const wordmark = isImageRef(theme.wordmark_image_url) ? theme.wordmark_image_url.trim() : '';
   const rawPosition = String(theme.wordmark_position || 'left').toLowerCase();
@@ -132,7 +132,7 @@ export function decorateStoreHtml(html: string, store: Store): string {
   }
 
   const number = digits(store.whatsapp_number);
-  if (number.length >= 10 && number.length <= 15 && !out.includes('class="anaxx-store-whatsapp"')) {
+  if (includeWhatsApp && number.length >= 10 && number.length <= 15 && !out.includes('class="anaxx-store-whatsapp"')) {
     const name = escapeAttr(store.name || 'this store');
     const widget = `<a class="anaxx-store-whatsapp" href="https://wa.me/${number}" target="_blank" rel="noopener noreferrer" aria-label="Chat with ${name} on WhatsApp" title="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-4.8A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.7 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.3 1.7 2.2 2.2.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .4-.2 1.1-.7 1.5-.5.5-1.1.7-1.8.6-1-.1-2.2-.6-3.5-1.7-1.4-1.2-2.3-2.7-2.5-3.6-.2-.9 0-1.7.5-2.3Z"/></svg><span>WhatsApp</span></a>`;
     out = out.replace(/<\/body>/i, `${widget}</body>`);
