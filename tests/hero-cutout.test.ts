@@ -147,7 +147,7 @@ describe('transparent hero cutout', () => {
   it('ports the desktop hero with a fully contained portrait and ambient backdrop, without touching mobile', () => {
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
-    expect(desktop).toContain('src: hero.image');
+    expect(desktop).toContain('src: portraitImage');
     expect(desktop).toContain('className: "growth-desktop-hero__backdrop"');
     expect(desktop).toContain('className: "growth-desktop-hero__portrait"');
     expect(desktop).toContain('className: "growth-desktop-hero__image"');
@@ -204,13 +204,13 @@ describe('transparent hero cutout', () => {
 
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
-    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 1200px)")');
+    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 760px)")');
     expect(desktop).toContain('const banner = wideDesktop && Boolean(hero.desktopImage)');
     expect(desktop).toContain('src: hero.desktopImage');
     expect(desktop).toContain('className: "growth-desktop-hero__banner-image"');
     expect(desktop).toContain('style: { objectPosition: hero.desktopPosition }');
     expect(desktop).toContain('onLoad: () => setBannerLoaded(true)');
-    expect(desktop).toContain('src: hero.image');
+    expect(desktop).toContain('src: portraitImage');
     const mobile = pages.slice(pages.indexOf('function GrowthGalleryHero'), pages.indexOf('function Home()'));
     expect(mobile).not.toContain('desktopImage');
     expect(mobile).not.toContain('growth-desktop-hero__banner');
