@@ -100,9 +100,11 @@ function useGrowthDesktopHero(query = "(min-width: 760px)") {
   return enabled;
 }
 function GrowthDesktopHero({ hero, benefits }) {
-  const wideDesktop = useGrowthDesktopHero("(min-width: 1200px)");
-  const banner = wideDesktop && Boolean(hero.desktopImage);
-  const [portraitLoaded, setPortraitLoaded] = React.useState(!hero.image);
+  const wideDesktop = useGrowthDesktopHero("(min-width: 760px)");
+  const desktopImage = hero.desktopImage || hero.image;
+  const [bannerFailed, setBannerFailed] = React.useState(false);
+  const banner = wideDesktop && Boolean(hero.desktopImage) && !bannerFailed;
+  const [portraitLoaded, setPortraitLoaded] = React.useState(!desktopImage);
   const [bannerLoaded, setBannerLoaded] = React.useState(!hero.desktopImage);
   const loaded = banner ? bannerLoaded : portraitLoaded;
   const marks = (benefits || []).slice(0, 3);
@@ -128,6 +130,7 @@ function GrowthDesktopHero({ hero, benefits }) {
               },
               style: { objectPosition: hero.desktopPosition },
               onLoad: () => setBannerLoaded(true),
+              onError: () => setBannerFailed(true),
             }),
           )
         : hero.image
@@ -136,7 +139,7 @@ function GrowthDesktopHero({ hero, benefits }) {
             null,
             h("img", {
               className: "growth-desktop-hero__backdrop",
-              src: hero.image,
+              src: desktopImage,
               alt: "",
               decoding: "async",
               "aria-hidden": "true",
@@ -147,7 +150,7 @@ function GrowthDesktopHero({ hero, benefits }) {
               { className: "growth-desktop-hero__portrait" },
               h("img", {
                 className: "growth-desktop-hero__image",
-                src: hero.image,
+                src: desktopImage,
                 alt: hero.alt,
                 decoding: "async",
                 width: 1024,
@@ -250,11 +253,13 @@ function Home() {
   const spotlight = featured.length ? featured : products.slice(0, 4);
   const recent = products.filter((p) => p.isNew && !spotlight.includes(p));
   const heroImages = hero.images || { left: "", center: hero.image || "", right: "" };
-  const heroFrames = [
-    ["left", heroImages.left],
-    ["center", heroImages.center || hero.image],
-    ["right", heroImages.right],
-  ].filter(([, src]) => typeof src === "string" && src);
+  const heroFrames = hero.mobileImage
+    ? [["center", hero.mobileImage]]
+    : [
+        ["left", heroImages.left],
+        ["center", heroImages.center || hero.image],
+        ["right", heroImages.right],
+      ].filter(([, src]) => typeof src === "string" && src);
   const desktopHero = useGrowthDesktopHero();
   return h(
     React.Fragment,
