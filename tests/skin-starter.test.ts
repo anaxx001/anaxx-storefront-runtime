@@ -183,7 +183,7 @@ describe('skincare starter hero photography', () => {
 
 
   it('uses the database store ID for starter cart storage', () => {
-    const rendered = applySkinStarterBundle('kd=\`\${se.slug}_cart_v1\`', STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    const rendered = applySkinStarterBundle("kd=`${se.slug}_cart_v1`", STORE as any, 'https://runtime.example', [PRODUCT as any]);
     expect(rendered).toContain('kd="anaxx_store-client-skin_skin-starter-v2"');
   });
 
