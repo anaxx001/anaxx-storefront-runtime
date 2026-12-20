@@ -27,7 +27,8 @@ export function storeChromeCss(store: Store): string {
 
   if (wordmark) {
     rules.push(`
-body[data-anaxx-wordmark-image="true"] .brand__wordmark {
+body[data-anaxx-wordmark-image="true"] .brand__wordmark,
+body[data-anaxx-wordmark-image="true"] .wordmark__text {
   display:inline-block!important;
   width:clamp(88px,18vw,190px)!important;
   height:42px!important;
@@ -41,7 +42,13 @@ body[data-anaxx-wordmark-image="true"] .brand__wordmark {
   background-repeat:no-repeat!important;
   background-size:contain!important;
 }
-body[data-anaxx-wordmark-image="true"] .brand__tag { display:none!important; }
+body[data-anaxx-wordmark-image="true"] .brand__tag,
+body[data-anaxx-wordmark-image="true"] .wordmark__accent,
+body[data-anaxx-wordmark-image="true"] .wordmark__rule { display:none!important; }
+body[data-anaxx-wordmark-image="true"] .wordmark__image {
+  display:block!important;max-width:min(240px,48vw)!important;max-height:64px!important;
+  width:auto!important;height:auto!important;object-fit:contain!important;
+}
 `);
   }
 
@@ -50,32 +57,42 @@ body[data-anaxx-wordmark-image="true"] .brand__tag { display:none!important; }
     : 'left';
   if (position === 'center') {
     rules.push(`
-body[data-anaxx-wordmark-position="center"] .header-inner {
+body[data-anaxx-wordmark-position="center"] .header-inner,
+body[data-anaxx-wordmark-position="center"] .site-header__inner {
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
   align-items:center!important;
 }
-body[data-anaxx-wordmark-position="center"] .header-inner > .brand {
+body[data-anaxx-wordmark-position="center"] .header-inner > .brand,
+body[data-anaxx-wordmark-position="center"] .site-header__inner > .wordmark {
   grid-column:2!important;grid-row:1!important;justify-self:center!important;
   min-width:0!important;max-width:34%!important;margin:0!important;
 }
 body[data-anaxx-wordmark-position="center"] .header-inner > .main-nav,
 body[data-anaxx-wordmark-position="center"] .header-inner > .hamburger,
-body[data-anaxx-wordmark-position="center"] .header-inner > .menu-toggle {
+body[data-anaxx-wordmark-position="center"] .header-inner > .menu-toggle,
+body[data-anaxx-wordmark-position="center"] .site-header__inner > .site-header__menu,
+body[data-anaxx-wordmark-position="center"] .site-header__inner > .site-nav {
   grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0!important;
 }
-body[data-anaxx-wordmark-position="center"] .header-inner > .header-actions {
+body[data-anaxx-wordmark-position="center"] .header-inner > .header-actions,
+body[data-anaxx-wordmark-position="center"] .site-header__inner > .site-header__actions {
   grid-column:3!important;grid-row:1!important;justify-self:end!important;margin-left:0!important;
 }
 `);
   } else if (position === 'right') {
     rules.push(`
-body[data-anaxx-wordmark-position="right"] .header-inner {display:flex!important;align-items:center!important;}
+body[data-anaxx-wordmark-position="right"] .header-inner,
+body[data-anaxx-wordmark-position="right"] .site-header__inner {display:flex!important;align-items:center!important;}
 body[data-anaxx-wordmark-position="right"] .header-inner > .hamburger,
-body[data-anaxx-wordmark-position="right"] .header-inner > .menu-toggle {order:0!important;}
-body[data-anaxx-wordmark-position="right"] .header-inner > .main-nav {order:1!important;}
-body[data-anaxx-wordmark-position="right"] .header-inner > .header-actions {order:2!important;margin-left:auto!important;}
-body[data-anaxx-wordmark-position="right"] .header-inner > .brand {order:3!important;margin-left:12px!important;max-width:40%!important;}
+body[data-anaxx-wordmark-position="right"] .header-inner > .menu-toggle,
+body[data-anaxx-wordmark-position="right"] .site-header__inner > .site-header__menu {order:0!important;}
+body[data-anaxx-wordmark-position="right"] .header-inner > .main-nav,
+body[data-anaxx-wordmark-position="right"] .site-header__inner > .site-nav {order:1!important;}
+body[data-anaxx-wordmark-position="right"] .header-inner > .header-actions,
+body[data-anaxx-wordmark-position="right"] .site-header__inner > .site-header__actions {order:2!important;margin-left:auto!important;}
+body[data-anaxx-wordmark-position="right"] .header-inner > .brand,
+body[data-anaxx-wordmark-position="right"] .site-header__inner > .wordmark {order:3!important;margin-left:12px!important;max-width:40%!important;}
 `);
   }
 
