@@ -181,6 +181,12 @@ describe('skincare starter hero photography', () => {
     expect(rendered).not.toContain(PRODUCT.image_url);
   });
 
+
+  it('uses the database store ID for starter cart storage', () => {
+    const rendered = applySkinStarterBundle('kd=\`\${se.slug}_cart_v1\`', STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain('kd="anaxx_store-client-skin_skin-starter-v2"');
+  });
+
   it('keeps an owner-selected hero image independent of product imagery', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const theme = JSON.stringify({ template: 'skin-starter', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
