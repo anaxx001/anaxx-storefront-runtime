@@ -231,14 +231,24 @@ function heroFoot(vm: ViewModel): string {
     </div>`;
 }
 
+/** Responsive hero media shared by every palette/layout: the desktop asset
+ * is selected only at desktop widths; the ordinary hero remains the mobile
+ * image and the fallback when no desktop upload exists. */
+function heroPicture(vm: ViewModel, width: number, height: number): string {
+  const desktopSource = vm.hero.desktopImage
+    ? `<source media="(min-width: 900px)" srcset="${attrUrl(vm.hero.desktopImage)}">`
+    : '';
+  const position = vm.hero.desktopImage
+    ? ` style="--hero-desktop-position:${attrUrl(vm.hero.desktopPosition)}"`
+    : '';
+  return `<picture class="hero__picture"${position}>${desktopSource}<img src="${attrUrl(vm.hero.image!)}" alt="${esc(vm.hero.imageAlt)}" width="${width}" height="${height}" fetchpriority="high" decoding="async"></picture>`;
+}
 function heroFullbleed(vm: ViewModel): string {
   const cta = vm.whatsapp.contactUrl;
   return `<section class="hero hero--bleed"${vm.hero.image ? '' : ' data-plain="1"'} aria-labelledby="hero-title">
   ${
     vm.hero.image
-      ? `<div class="hero__media"><img src="${attrUrl(vm.hero.image)}" alt="${esc(
-          vm.hero.imageAlt
-        )}" width="1600" height="1200" fetchpriority="high" decoding="async"></div>`
+      ? `<div class="hero__media">${heroPicture(vm, 1600, 1200)}</div>`
       : ''
   }
   <div class="hero__scrim" aria-hidden="true"></div>
@@ -296,9 +306,7 @@ function heroSplit(vm: ViewModel): string {
   <div class="hero__figure"${vm.hero.image ? '' : ' data-empty="1"'}>
     ${
       vm.hero.image
-        ? `<img src="${attrUrl(vm.hero.image)}" alt="${esc(
-            vm.hero.imageAlt
-          )}" width="1200" height="1500" fetchpriority="high" decoding="async">`
+        ? heroPicture(vm, 1200, 1500)
         : ''
     }
   </div>
