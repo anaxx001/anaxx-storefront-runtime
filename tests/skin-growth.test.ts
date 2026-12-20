@@ -420,19 +420,20 @@ describe('copy is per store', () => {
 /* ---------------------------------------------------------------- the bag */
 
 describe('the bag key belongs to one store', () => {
-  it('is derived from the slug the way the template derives it', () => {
-    expect(skinCartKey(SLUG)).toBe(`${SLUG}_cart_v1`);
-    expect(skinCartKey(SLUG)).not.toBe(skinCartKey(OTHER_SLUG));
+  it('is derived from the database store ID, not a reusable public slug', () => {
+    expect(skinCartKey(SLUG, STORE.id)).toBe(`anaxx_${STORE.id}_skin-growth-v2`);
+    expect(skinCartKey(SLUG, STORE.id)).not.toBe(skinCartKey(OTHER_SLUG, OTHER.id));
   });
 
   it('ships the store\'s own slug into that derivation, and a second store gets another', async () => {
     const first = await (await get(`${MOUNT}/assets/${BUNDLE}`)).text();
-    expect(first).toContain('_cart_v1');
+    expect(first).toContain(`anaxx_${STORE.id}_skin-growth-v2`);
     expect(first).toContain(`slug:"${SLUG}"`);
     expect(first).not.toContain(`slug:"${OTHER_SLUG}"`);
 
     rows = [OTHER];
     const second = await (await get(`${MOUNT.replace(SLUG, OTHER_SLUG)}/assets/${BUNDLE}`)).text();
+    expect(second).toContain(`anaxx_${OTHER.id}_skin-growth-v2`);
     expect(second).toContain(`slug:"${OTHER_SLUG}"`);
     expect(second).not.toContain(`slug:"${SLUG}"`);
   });
