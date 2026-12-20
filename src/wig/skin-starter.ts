@@ -26,6 +26,7 @@ import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCop
 import { applyHeroImage, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { decorateStoreHtml, storeChromeCss } from './store-chrome';
+import { isNewWithin72Hours } from '../lib/product-date';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
@@ -148,6 +149,8 @@ function starterProducts(products: Product[], mount: string, assetMount: string)
       precaution: '',
       specs: [],
       inStock: status !== 'out_of_stock' && status !== 'sold_out',
+      is_new: isNewWithin72Hours(product.created_at),
+      created_at: product.created_at ?? null,
       stockStatus: status,
       stockLabel: stockLabels[status] || 'In stock',
       featured: index < 4,
