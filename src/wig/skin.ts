@@ -51,8 +51,8 @@ const BRIDGE_KEY = 'anaxx-runtime-bridge';
  * key. This mirrors exactly what the served bundle computes, which is what the
  * per-store cart test asserts.
  */
-export function skinCartKey(slug: string): string {
-  return `${slug}_cart_v1`;
+export function skinCartKey(slug: string, storeId?: string): string {
+  return storeId ? `anaxx_${storeId}_skin-growth-v2` : `${slug}_cart_v1`;
 }
 
 export function skinPublicPathFor(slug: string): string {
@@ -171,7 +171,7 @@ export function applySkinBundle(
   out = applyHeroImage(out, 'skin-growth', store.theme);
   // A database row ID, not a reusable slug, isolates carts even if a deleted
   // store's public slug is later assigned to a different store.
-  out = out.replace('Od=`${J.slug}_cart_v1`', `Od=${js(`anaxx_${store.id}_skin-growth-v2`)}`);
+  out = out.replace('Od=`${J.slug}_cart_v1`', `Od=${js(skinCartKey(store.slug, store.id))}`);
 
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
