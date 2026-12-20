@@ -397,13 +397,13 @@ export function buildViewModel(
     hero: {
       eyebrow: store.name,
       lines,
-      image: heroImage,
+      image: displayHeroImage,
       desktopImage: desktopHeroImage,
       desktopPosition: desktopHeroPosition,
       imageAlt: views.find((v) => v.image)?.alt ?? store.name,
       lede,
     },
-    seo: { title, description, canonical, ogImage: heroImage },
+    seo: { title, description, canonical, ogImage: displayHeroImage },
     counts: {
       products: views.length,
       categories: categories.length,
