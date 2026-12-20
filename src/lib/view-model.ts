@@ -338,6 +338,7 @@ export function buildViewModel(
   const desktopHeroPosition = typeof desktopPositionRaw === 'string' && /^[0-9.%a-zA-Z ]{1,32}$/.test(desktopPositionRaw.trim())
     ? desktopPositionRaw.trim()
     : '50% 50%';
+  const displayHeroImage = heroImage ?? desktopHeroImage;
   const lines = splitTagline(store.tagline || store.name);
   const productsText = ordinalText(views.length, 'piece', 'pieces');
   const categoriesText = ordinalText(categories.length, 'category', 'categories');
