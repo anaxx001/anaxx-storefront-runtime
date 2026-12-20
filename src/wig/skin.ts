@@ -33,6 +33,7 @@ import { applyHeroImage, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 import { decorateStoreHtml, storeChromeCss } from './store-chrome';
+import { isNewWithin72Hours } from '../lib/product-date';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_TREE = 'skin-growth';
@@ -505,6 +506,7 @@ export function skinStoreRowFor(store: Store) {
 export function skinProductRows(products: Product[], mount: string, assetMount: string): unknown[] {
   const rows = products.map((p) => ({
     ...p,
+    is_new: isNewWithin72Hours(p.created_at),
     image_url: repoint(p.image_url, mount, assetMount),
     images: Array.isArray((p as unknown as { images?: string[] }).images)
       ? ((p as unknown as { images: string[] }).images).map((u) => repoint(u, mount, assetMount))
