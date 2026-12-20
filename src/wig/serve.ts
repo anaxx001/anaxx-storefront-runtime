@@ -32,6 +32,7 @@ import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../l
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
+import { decorateStoreHtml, storeChromeCss } from './store-chrome';
 import type { Product, Store, StoreCategory } from '../lib/types';
 import { buildWigBridge, placeholderImage, type WigBridgeOutput } from './bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE, isFixtureSlug } from './fixture';
@@ -446,8 +447,14 @@ export async function wigPageResponse(
     paletteLayerCss(store.theme) === null
       ? null
       : `${mount}/__layer/palette.css${preview ? '?preview=1' : ''}`;
+  const page = injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref);
+  // The Growth template already renders its own floating WhatsApp action.
+  const decorated = decorateStoreHtml(page, store, false).replace(
+    '</head>',
+    `<style id="anaxx-store-chrome">${storeChromeCss(store)}</style></head>`
+  );
   return new Response(
-    injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref),
+    decorated,
     {
       status: 200,
       headers: {

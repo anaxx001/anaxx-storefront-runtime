@@ -174,14 +174,21 @@ describe('skincare starter catalogue and checkout identity', () => {
 
 
 describe('skincare starter hero photography', () => {
-  it('uses a real product photo when the owner has not selected a hero image', () => {
+  it('keeps the template hero independent when no owner image is saved', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
-    expect(rendered).toContain(`hero:${JSON.stringify(PRODUCT.image_url)}`);
-    expect(rendered).not.toContain('hero:"hero.jpg"');
+    expect(rendered).toContain('hero:"hero.jpg"');
+    expect(rendered).toContain('client-serum.jpg'); // product imagery remains in the catalogue
   });
 
-  it('keeps an owner-selected hero image ahead of the product fallback', () => {
+
+  it('uses the database store ID for starter cart storage', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain(`kd=${JSON.stringify('anaxx_' + STORE.id + '_skin-starter-v2')}`);
+  });
+
+  it('keeps an owner-selected hero image independent of product imagery', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const theme = JSON.stringify({ template: 'skin-starter', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
     const rendered = applySkinStarterBundle(source, { ...STORE, theme } as any, 'https://runtime.example', [PRODUCT as any]);

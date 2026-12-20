@@ -378,6 +378,7 @@ export function assurance(vm: ViewModel): string {
 export function productCard(p: ProductView, vm: ViewModel): string {
   const { features } = vm;
   const badges = [
+    p.isNew ? '<span class="badge">NEW</span>' : '',
     p.discount ? `<span class="badge">−${p.discount}%</span>` : '',
     p.outOfStock
       ? '<span class="badge badge--out">Sold out</span>'

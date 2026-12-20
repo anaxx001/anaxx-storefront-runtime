@@ -420,19 +420,21 @@ describe('copy is per store', () => {
 /* ---------------------------------------------------------------- the bag */
 
 describe('the bag key belongs to one store', () => {
-  it('is derived from the slug the way the template derives it', () => {
-    expect(skinCartKey(SLUG)).toBe(`${SLUG}_cart_v1`);
-    expect(skinCartKey(SLUG)).not.toBe(skinCartKey(OTHER_SLUG));
+  it('is derived from the database store ID, not a reusable public slug', () => {
+    expect(skinCartKey(SLUG, STORE.id)).toBe(`anaxx_${STORE.id}_skin-growth-v2`);
+    expect(skinCartKey(SLUG, STORE.id)).not.toBe(skinCartKey(OTHER_SLUG, OTHER.id));
   });
 
   it('ships the store\'s own slug into that derivation, and a second store gets another', async () => {
     const first = await (await get(`${MOUNT}/assets/${BUNDLE}`)).text();
-    expect(first).toContain('_cart_v1');
+    expect(first).toContain(`anaxx_${STORE.id}_skin-growth-v2`);
     expect(first).toContain(`slug:"${SLUG}"`);
     expect(first).not.toContain(`slug:"${OTHER_SLUG}"`);
 
     rows = [OTHER];
     const second = await (await get(`${MOUNT.replace(SLUG, OTHER_SLUG)}/assets/${BUNDLE}`)).text();
+    expect(second).toContain(`anaxx_${OTHER.id}_skin-growth-v2`);
+    expect(second).toContain(`anaxx_${OTHER.id}_skin-growth-v2`);
     expect(second).toContain(`slug:"${OTHER_SLUG}"`);
     expect(second).not.toContain(`slug:"${SLUG}"`);
   });
@@ -607,17 +609,26 @@ describe('category photography', () => {
 
 
 describe('skincare growth hero photography', () => {
-  it('uses the store product photo when no owner hero image is saved', () => {
+  it('does not substitute a product photo for the independent skincare hero', () => {
     const source = 'hero:"hero.jpg",';
     const rendered = applySkinBundle(source, STORE as any, 'https://runtime.example', {
       products: 1,
       heroImage: 'https://cdn.example.test/neria-product.jpg',
       categories: [],
     });
-    expect(rendered).toContain('hero:"https://cdn.example.test/neria-product.jpg"');
+    expect(rendered).toContain('hero:"hero.jpg"');
+    expect(rendered).not.toContain('neria-product.jpg');
   });
 
-  it('keeps the owner-selected hero image ahead of the product fallback', () => {
+
+  it('uses the database store ID for growth cart storage', () => {
+    const rendered = applySkinBundle("Od=`${J.slug}_cart_v1`", STORE as any, 'https://runtime.example', {
+      products: 1, heroImage: '', categories: [],
+    });
+    expect(rendered).toContain('Od="anaxx_store-neria_skin-growth-v2"');
+  });
+
+  it('keeps the owner-selected hero image independent of product imagery', () => {
     const theme = JSON.stringify({ template: 'skin-growth', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
     const rendered = applySkinBundle('hero:"hero.jpg",', { ...STORE, theme } as any, 'https://runtime.example', {
       products: 1,
