@@ -103,8 +103,9 @@ function GrowthDesktopHero({ hero, benefits }) {
   const wideDesktop = useGrowthDesktopHero("(min-width: 760px)");
   const desktopImage = hero.desktopImage || hero.image;
   const [bannerFailed, setBannerFailed] = React.useState(false);
+  const portraitImage = bannerFailed && hero.desktopImage ? hero.image : desktopImage;
   const banner = wideDesktop && Boolean(hero.desktopImage) && !bannerFailed;
-  const [portraitLoaded, setPortraitLoaded] = React.useState(!desktopImage);
+  const [portraitLoaded, setPortraitLoaded] = React.useState(!hero.image);
   const [bannerLoaded, setBannerLoaded] = React.useState(!hero.desktopImage);
   const loaded = banner ? bannerLoaded : portraitLoaded;
   const marks = (benefits || []).slice(0, 3);
@@ -139,7 +140,7 @@ function GrowthDesktopHero({ hero, benefits }) {
             null,
             h("img", {
               className: "growth-desktop-hero__backdrop",
-              src: desktopImage,
+              src: portraitImage,
               alt: "",
               decoding: "async",
               "aria-hidden": "true",
@@ -150,7 +151,7 @@ function GrowthDesktopHero({ hero, benefits }) {
               { className: "growth-desktop-hero__portrait" },
               h("img", {
                 className: "growth-desktop-hero__image",
-                src: desktopImage,
+                src: portraitImage,
                 alt: hero.alt,
                 decoding: "async",
                 width: 1024,
@@ -159,6 +160,7 @@ function GrowthDesktopHero({ hero, benefits }) {
                   if (node) node.setAttribute("fetchpriority", "high");
                 },
                 onLoad: () => setPortraitLoaded(true),
+                onError: () => setPortraitLoaded(true),
               }),
             ),
           )
