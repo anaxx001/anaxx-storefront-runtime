@@ -32,6 +32,7 @@ import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
+import { decorateStoreHtml, storeChromeCss } from './store-chrome';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_TREE = 'skin-growth';
@@ -165,11 +166,12 @@ export function applySkinBundle(
 
   // 0. Use the owner's chosen hero first; when none is saved, use a real
   // product photo instead of leaving the template's sample campaign image.
-  const fallbackHero = facts?.heroImage || '';
-  const heroTheme = heroImageFor(store.theme) || !fallbackHero
-    ? store.theme
-    : { ...copy, hero_image_url: fallbackHero };
-  out = applyHeroImage(out, 'skin-growth', heroTheme);
+  // Skincare hero photography is independent of catalogue photography.
+  // Never substitute a product image when the store has not uploaded a hero.
+  out = applyHeroImage(out, 'skin-growth', store.theme);
+  // A database row ID, not a reusable slug, isolates carts even if a deleted
+  // store's public slug is later assigned to a different store.
+  out = out.replace('Od=`${J.slug}_cart_v1`', `Od=${js(`anaxx_${store.id}_skin-growth-v2`)}`);
 
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
@@ -476,7 +478,7 @@ async function readSkinAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text = repairSkinCss(text, store.theme);
+  if (extOf(rest) === '.css') text = repairSkinCss(text, store.theme) + storeChromeCss(store);
   if (isBundle(rest)) {
     const svc = typeof env.SUPABASE_SERVICE_KEY === 'string' ? env.SUPABASE_SERVICE_KEY.trim() : '';
     const previewRead = bridgeUrl.includes('/__db/preview');
@@ -652,7 +654,7 @@ export async function skinGrowthPageResponse(
     );
   }
 
-  return new Response(injectSkinLayer(html, assetMount), {
+  return new Response(injectSkinLayer(decorateStoreHtml(html, store, false), assetMount), {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
