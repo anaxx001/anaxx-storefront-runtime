@@ -620,7 +620,7 @@ describe('skincare growth hero photography', () => {
 
 
   it('uses the database store ID for growth cart storage', () => {
-    const rendered = applySkinBundle('Od=\`\${J.slug}_cart_v1\`', STORE as any, 'https://runtime.example', {
+    const rendered = applySkinBundle("Od=`${J.slug}_cart_v1`", STORE as any, 'https://runtime.example', {
       products: 1, heroImage: '', categories: [],
     });
     expect(rendered).toContain('Od="anaxx_store-neria_skin-growth-v2"');
