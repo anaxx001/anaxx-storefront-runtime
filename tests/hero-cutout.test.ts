@@ -92,15 +92,18 @@ describe('transparent hero cutout', () => {
             preset,
             template,
             layout,
-            hero_image_url: 'https://cdn.example.test/mobile.jpg',
+            hero_image_url: 'https://cdn.example.test/fallback.jpg',
+            hero_mobile_image_url: 'https://cdn.example.test/mobile.jpg',
             hero_desktop_image_url: 'https://cdn.example.test/desktop.jpg',
             hero_desktop_image_position: '65% 50%',
           };
           const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
           const html = hero(vm);
+          expect(vm.hero.mobileImage).toBe('https://cdn.example.test/mobile.jpg');
           expect(vm.hero.desktopImage).toBe('https://cdn.example.test/desktop.jpg');
           expect(html).toContain('<source media="(min-width: 900px)" srcset="https://cdn.example.test/desktop.jpg">');
-          expect(html).toContain('src="https://cdn.example.test/mobile.jpg"');
+          expect(html).toContain('<source media="(max-width: 899px)" srcset="https://cdn.example.test/mobile.jpg">');
+          expect(html).toContain('src="https://cdn.example.test/fallback.jpg"');
           expect(html).toContain('--hero-desktop-position:65% 50%');
         }
       }
@@ -185,12 +188,12 @@ describe('transparent hero cutout', () => {
     expect(desktop).toContain('hero.button');
     expect(desktop).not.toContain('heroImages');
     expect(desktop).not.toContain('hero__gallery');
-    expect(pages).toContain('"(min-width: 760px)"');
+    expect(pages).toContain('"(min-width: 900px)"');
     expect(pages).toContain('h(GrowthDesktopHero, { hero, benefits })');
     expect(pages).toContain('h(GrowthGalleryHero, { hero, heroFrames })');
 
     const css = read('public/wig-layer/growth-desktop-hero.css');
-    expect(css).toContain('@media (min-width:760px)');
+    expect(css).toContain('@media (min-width:900px)');
     expect(css).toContain('min-height:min(calc(100svh - var(--header-h) - var(--announce-h)),900px)');
     expect(css).toContain('max-height:940px');
     expect(css).toContain('.growth-desktop-hero__image{');
@@ -229,7 +232,7 @@ describe('transparent hero cutout', () => {
 
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
-    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 760px)")');
+    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 900px)")');
     expect(desktop).toContain('const banner = wideDesktop && Boolean(hero.desktopImage)');
     expect(desktop).toContain('src: hero.desktopImage');
     expect(desktop).toContain('className: "growth-desktop-hero__banner-image"');
