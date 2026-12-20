@@ -97,6 +97,9 @@ export interface ProductView {
   href: string;
   /** One honest word on stock, read from the row's stock_status. */
   stockLabel: string;
+  /** True only for products created in the previous 72 hours. */
+  isNew: boolean;
+  createdAt: string | null;
 }
 
 export interface CategoryView {
@@ -324,6 +327,8 @@ export function buildViewModel(
       alt: p.name,
       href: productHref(store.slug, p.id, opts.resolution.preview),
       stockLabel: isOutOfStock(p) ? 'Out of stock' : isLowStock(p) ? 'Low stock' : 'In stock',
+      isNew: isNewWithin72Hours(p.created_at),
+      createdAt: p.created_at ?? null,
     };
   });
 
