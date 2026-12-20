@@ -253,7 +253,9 @@ function Home() {
   const { hero, benefits, promotion } = store;
   const featured = products.filter((p) => p.featured);
   const spotlight = featured.length ? featured : products.slice(0, 4);
-  const recent = products.filter((p) => p.isNew && !spotlight.includes(p));
+  const recent = products
+    .filter((p) => p.isNew && !spotlight.includes(p))
+    .sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
   const heroImages = hero.images || { left: "", center: hero.image || "", right: "" };
   const heroFrames = hero.mobileImage
     ? [["center", hero.mobileImage]]
