@@ -260,6 +260,10 @@ function replaceStarterCatalogue(text: string, products: Array<Record<string, un
  * identity, database catalogue, palette, router basename. The template shell
  * remains unchanged; only its store-specific data is substituted per request.
  */
+export function skinStarterCartKey(storeId: string): string {
+  return `anaxx_${storeId}_skin-starter-v2`;
+}
+
 export function applySkinStarterBundle(
   text: string,
   store: Store,
@@ -292,7 +296,7 @@ export function applySkinStarterBundle(
   out = applyHeroImage(out, 'skin-starter', store.theme);
   // A database row ID, not a reusable slug, isolates carts across deleted or
   // recreated stores that happen to reuse the same public slug.
-  out = out.replace('kd=`${se.slug}_cart_v1`', `kd=${js(`anaxx_${store.id}_skin-starter-v2`)}`);
+  out = out.replace('kd=`${se.slug}_cart_v1`', `kd=${js(skinStarterCartKey(store.id))}`);
 
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
