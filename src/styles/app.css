@@ -4419,3 +4419,11 @@ body {
     margin-block: clamp(24px, 4vw, 56px);
   }
 }
+
+/* Independent desktop hero art direction is shared by every palette and the
+   standard starter/growth/skincare render path. Mobile keeps hero_image_url. */
+.hero__picture { display: block; width: 100%; height: 100%; }
+.hero__picture img { object-position: center; }
+@media (min-width: 900px) {
+  .hero__picture img { object-position: var(--hero-desktop-position, center); }
+}
