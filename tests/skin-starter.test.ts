@@ -178,13 +178,14 @@ describe('skincare starter hero photography', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
     expect(rendered).toContain('hero:"hero.jpg"');
-    expect(rendered).not.toContain(PRODUCT.image_url);
+    expect(rendered).toContain(PRODUCT.image_url); // product imagery remains in the catalogue
   });
 
 
   it('uses the database store ID for starter cart storage', () => {
-    const rendered = applySkinStarterBundle("kd=`${se.slug}_cart_v1`", STORE as any, 'https://runtime.example', [PRODUCT as any]);
-    expect(rendered).toContain('kd="anaxx_store-client-skin_skin-starter-v2"');
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    expect(rendered).toContain(`kd=${JSON.stringify('anaxx_' + STORE.id + '_skin-starter-v2')}`);
   });
 
   it('keeps an owner-selected hero image independent of product imagery', () => {
