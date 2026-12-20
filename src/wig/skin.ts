@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroImageFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
+import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
@@ -139,7 +139,6 @@ function setPaletteTokens(text: string, palette: Record<string, string>): string
  */
 export interface SkinFacts {
   products: number;
-  heroImage?: string;
   categories: Array<{ name: string; slug: string; image?: string }>;
   blankCopy?: boolean;
 }
@@ -163,13 +162,9 @@ export function applySkinBundle(
 
   let out = text;
 
-  // 0. Use the owner's chosen hero first; when none is saved, use a real
-  // product photo instead of leaving the template's sample campaign image.
-  const fallbackHero = facts?.heroImage || '';
-  const heroTheme = heroImageFor(store.theme) || !fallbackHero
-    ? store.theme
-    : { ...copy, hero_image_url: fallbackHero };
-  out = applyHeroImage(out, 'skin-growth', heroTheme);
+  // 0. The skincare hero is independently configured. Product photography
+  // belongs to the catalogue and must never be promoted into the hero slot.
+  out = applyHeroImage(out, 'skin-growth', store.theme);
 
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
@@ -392,10 +387,7 @@ export async function skinFactsFor(
       : [...new Set(products.map((p) => (p.category || '').trim()).filter(Boolean))].map(
           (name) => ({ name, slug: slugifyCategory(name), image: imageFor(name) })
         );
-    const heroImage = products
-      .flatMap((product) => gallery(product))
-      .find((url) => /^(https:\/\/|\/)/i.test(url)) || '';
-    return { products: products.length, heroImage, categories, blankCopy: isBlankCopyTheme(store.theme) };
+    return { products: products.length, categories, blankCopy: isBlankCopyTheme(store.theme) };
   } catch {
     return { products: 0, categories: [], blankCopy: isBlankCopyTheme(store.theme) };
   }
@@ -449,7 +441,7 @@ export function repairSkinCss(text: string, themeRaw?: unknown): string {
   let out = text;
   if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
   if (themeRaw !== undefined) out += skinPaletteCss(themeRaw);
-  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}`;
+  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}\n${heroDesktopCssFor(themeRaw)}`;
   return out;
 }
 

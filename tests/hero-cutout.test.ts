@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildViewModel } from '../src/lib/view-model';
 import { hero } from '../src/render/markup';
-import { heroDesktopImageFor, heroDesktopPositionFor, heroImagesFor, heroMobileImageFor } from '../src/wig/hero-image';
+import { heroDesktopCssFor, heroDesktopImageFor, heroDesktopPositionFor, heroImagesFor, heroMobileImageFor } from '../src/wig/hero-image';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -229,6 +229,11 @@ describe('transparent hero cutout', () => {
     expect(heroMobileImageFor({ hero_mobile_image_url: 'https://cdn.example.test/mobile.jpg' })).toBe('https://cdn.example.test/mobile.jpg');
     expect(heroMobileImageFor({ hero_mobile_image_url: '//bad.example.test/mobile.jpg' })).toBe('');
     expect(heroDesktopPositionFor({ hero_desktop_image_position: 'url(javascript:alert(1))' })).toBe('50% 50%');
+    const desktopCss = heroDesktopCssFor({ hero_desktop_image_url: 'https://cdn.example.test/desktop-banner.jpg', hero_desktop_image_position: '65% 50%' });
+    expect(desktopCss).toContain('@media (min-width: 900px)');
+    expect(desktopCss).toContain('content: url("https://cdn.example.test/desktop-banner.jpg")');
+    expect(desktopCss).toContain('object-position: 65% 50%');
+    expect(heroDesktopCssFor({})).toBe('');
 
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));

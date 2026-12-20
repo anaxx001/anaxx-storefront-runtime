@@ -75,6 +75,20 @@ export function heroDesktopPositionFor(themeRaw: unknown): string {
   return heroPositionFor(themeRaw, 'hero_desktop_image_position');
 }
 
+/** Wide-screen skincare banner override; never changes the mobile/template hero. */
+export function heroDesktopCssFor(themeRaw: unknown): string {
+  const url = heroDesktopImageFor(themeRaw);
+  if (!url) return '';
+  const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const position = heroDesktopPositionFor(themeRaw);
+  return `
+@media (min-width: 900px) {
+  .hero .hero__media-frame { aspect-ratio: 16 / 9; height: auto; min-height: 0; overflow: hidden; }
+  .hero .hero__media-img { content: url("${safe}"); width: 100%; height: 100%; object-fit: cover; object-position: ${position}; }
+}
+`;
+}
+
 export function applyHeroImage(
   text: string,
   which: 'wig-starter' | 'skin-growth' | 'skin-starter',

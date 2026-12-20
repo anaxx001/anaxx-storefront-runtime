@@ -174,11 +174,12 @@ describe('skincare starter catalogue and checkout identity', () => {
 
 
 describe('skincare starter hero photography', () => {
-  it('uses a real product photo when the owner has not selected a hero image', () => {
+  it('keeps the template hero independent when no owner hero is selected', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';
     const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
-    expect(rendered).toContain(`hero:${JSON.stringify(PRODUCT.image_url)}`);
-    expect(rendered).not.toContain('hero:"hero.jpg"');
+    expect(rendered).toContain('hero:"hero.jpg"');
+    expect(rendered).not.toContain(`hero:${JSON.stringify(PRODUCT.image_url)}`);
+    expect(rendered).toContain(PRODUCT.image_url);
   });
 
   it('keeps an owner-selected hero image ahead of the product fallback', () => {
