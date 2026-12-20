@@ -1,13 +1,13 @@
 /* Growth desktop only: the approved Wig Starter single-image hero.
    Prefixed classes keep Growth's legacy gallery, PNG and motion selectors from
    matching this component. Store copy, image URL and focal point come from the
-   existing Growth data; the original Growth gallery remains below 760px.
+   existing Growth data; the original Growth gallery remains below 900px.
    The sharp fallback portrait is always contained in full. A blurred copy of
    the same image and palette-derived gradients supply its environment without
    cropping the subject or flattening the PNG's transparency. An optional,
-   separately uploaded 16:9 banner replaces that composition at desktop widths (760px+)
+   separately uploaded 16:9 banner replaces that composition at desktop widths (900px+)
    when present; mobile and stores without the override keep this treatment. */
-@media (min-width:760px){
+@media (min-width:900px){
 .growth-desktop-hero{--gutter:clamp(1.15rem,5vw,3rem);--header-h:62px;--announce-h:34px;overflow-wrap:normal;}
 .growth-desktop-hero__title{margin:0;font-family:var(--font-display, Cormorant Garamond, serif);font-weight:400;line-height:1.02;letter-spacing:-.015em;font-style:normal;overflow-wrap:normal;}
 .growth-desktop-hero__content,.growth-desktop-hero__foot{width:100%;max-width:var(--page-max, 1200px);margin-inline:auto;padding-inline:var(--gutter);}

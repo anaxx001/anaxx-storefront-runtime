@@ -88,7 +88,7 @@ function CategoryRow() {
     )
   );
 }
-function useGrowthDesktopHero(query = "(min-width: 760px)") {
+function useGrowthDesktopHero(query = "(min-width: 900px)") {
   const [enabled, setEnabled] = React.useState(() => window.matchMedia(query).matches);
   React.useEffect(() => {
     const media = window.matchMedia(query);
@@ -100,7 +100,7 @@ function useGrowthDesktopHero(query = "(min-width: 760px)") {
   return enabled;
 }
 function GrowthDesktopHero({ hero, benefits }) {
-  const wideDesktop = useGrowthDesktopHero("(min-width: 760px)");
+  const wideDesktop = useGrowthDesktopHero("(min-width: 900px)");
   const desktopImage = hero.desktopImage || hero.image;
   const [bannerFailed, setBannerFailed] = React.useState(false);
   const portraitImage = bannerFailed && hero.desktopImage ? hero.image : desktopImage;

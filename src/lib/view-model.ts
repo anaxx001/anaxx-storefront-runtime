@@ -131,6 +131,8 @@ export interface ViewModel {
     eyebrow: string;
     lines: string[];
     image: string | null;
+    /** Optional phone-specific image, independent of the main and desktop hero. */
+    mobileImage: string | null;
     /** Optional desktop-only art direction; used by every standard theme layout. */
     desktopImage: string | null;
     desktopPosition: string;
@@ -332,13 +334,15 @@ export function buildViewModel(
   const heroPick = resolveHeroImage(store, views.find((v) => v.image)?.image ?? null);
   const heroImage = heroPick.image;
   const heroTheme = readThemeObject(store.theme);
+  const mobileHeroRaw = heroTheme.hero_mobile_image_url;
+  const mobileHeroImage = isImageRef(mobileHeroRaw) ? mobileHeroRaw.trim() : null;
   const desktopHeroRaw = heroTheme.hero_desktop_image_url;
   const desktopHeroImage = isImageRef(desktopHeroRaw) ? desktopHeroRaw.trim() : null;
   const desktopPositionRaw = heroTheme.hero_desktop_image_position;
   const desktopHeroPosition = typeof desktopPositionRaw === 'string' && /^[0-9.%a-zA-Z ]{1,32}$/.test(desktopPositionRaw.trim())
     ? desktopPositionRaw.trim()
     : '50% 50%';
-  const displayHeroImage = heroImage ?? desktopHeroImage;
+  const displayHeroImage = heroImage ?? mobileHeroImage ?? desktopHeroImage;
   const lines = splitTagline(store.tagline || store.name);
   const productsText = ordinalText(views.length, 'piece', 'pieces');
   const categoriesText = ordinalText(categories.length, 'category', 'categories');
@@ -399,6 +403,7 @@ export function buildViewModel(
       eyebrow: store.name,
       lines,
       image: displayHeroImage,
+      mobileImage: mobileHeroImage,
       desktopImage: desktopHeroImage,
       desktopPosition: desktopHeroPosition,
       imageAlt: views.find((v) => v.image)?.alt ?? store.name,

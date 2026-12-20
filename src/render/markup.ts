@@ -2,6 +2,7 @@ import { initials } from '../lib/format';
 import { categoryHref, productHref, storeHref, storePath } from '../lib/paths';
 import { socialIcon } from '../lib/socials';
 import { CONTACT_FOR_PRICE, slugifyCategory, type ViewModel, type ProductView } from '../lib/view-model';
+import { HERO_DESKTOP_MEDIA_QUERY, HERO_MOBILE_MEDIA_QUERY } from '../lib/hero-breakpoint';
 
 /* ── escaping ─────────────────────────────────────────────────────────── */
 export function esc(value: unknown): string {
@@ -236,12 +237,15 @@ function heroFoot(vm: ViewModel): string {
  * image and the fallback when no desktop upload exists. */
 function heroPicture(vm: ViewModel, width: number, height: number): string {
   const desktopSource = vm.hero.desktopImage
-    ? `<source media="(min-width: 900px)" srcset="${attrUrl(vm.hero.desktopImage)}">`
+    ? `<source media="${HERO_DESKTOP_MEDIA_QUERY}" srcset="${attrUrl(vm.hero.desktopImage)}">`
+    : '';
+  const mobileSource = vm.hero.mobileImage
+    ? `<source media="${HERO_MOBILE_MEDIA_QUERY}" srcset="${attrUrl(vm.hero.mobileImage)}">`
     : '';
   const position = vm.hero.desktopImage
     ? ` style="--hero-desktop-position:${esc(vm.hero.desktopPosition)}"`
     : '';
-  return `<picture class="hero__picture"${position}>${desktopSource}<img src="${attrUrl(vm.hero.image!)}" alt="${esc(vm.hero.imageAlt)}" width="${width}" height="${height}" fetchpriority="high" decoding="async"></picture>`;
+  return `<picture class="hero__picture"${position}>${desktopSource}${mobileSource}<img src="${attrUrl(vm.hero.image!)}" alt="${esc(vm.hero.imageAlt)}" width="${width}" height="${height}" fetchpriority="high" decoding="async"></picture>`;
 }
 function heroFullbleed(vm: ViewModel): string {
   const cta = vm.whatsapp.contactUrl;
