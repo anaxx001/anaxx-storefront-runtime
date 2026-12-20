@@ -82,6 +82,31 @@ describe('transparent hero cutout', () => {
     expect(html).toContain('WhatsApp');
   });
 
+  it('renders the dedicated desktop hero for every palette and standard template marker', () => {
+    const palettes = ['ivory-bronze', 'navy-amber', 'forest-cream', 'plum-rose', 'charcoal-gold', 'sand-espresso', 'slate-mist'];
+    const templates = ['', 'wig-starter', 'wig', 'skin-growth', 'skin-starter'];
+    for (const preset of palettes) {
+      for (const template of templates) {
+        for (const layout of ['split', 'bleed', 'plain']) {
+          const theme = {
+            preset,
+            template,
+            layout,
+            hero_image_url: 'https://cdn.example.test/mobile.jpg',
+            hero_desktop_image_url: 'https://cdn.example.test/desktop.jpg',
+            hero_desktop_image_position: '65% 50%',
+          };
+          const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
+          const html = hero(vm);
+          expect(vm.hero.desktopImage).toBe('https://cdn.example.test/desktop.jpg');
+          expect(html).toContain('<source media="(min-width: 900px)" srcset="https://cdn.example.test/desktop.jpg">');
+          expect(html).toContain('src="https://cdn.example.test/mobile.jpg"');
+          expect(html).toContain('--hero-desktop-position:65% 50%');
+        }
+      }
+    }
+  });
+
   it('does not apply the cutout treatment to ordinary JPG hero uploads', () => {
     const theme = { preset: 'ivory-bronze', hero_image_url: 'https://cdn.example.test/campaign.jpg' };
     const vm = buildViewModel(store(theme), [product('https://cdn.example.test/product.jpg')], { resolution });
