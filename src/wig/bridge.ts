@@ -33,6 +33,7 @@ import { parsePalette, presetFor, isHex } from '../lib/theme';
 import {
   heroDesktopImageFor,
   heroDesktopPositionFor,
+  heroMobileImageFor,
   heroImageFor,
   heroImagesFor,
   heroPositionFor,
@@ -478,6 +479,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       position: heroPositionFor(store.theme),
       desktopImage: heroDesktopImageFor(store.theme),
+      mobileImage: heroMobileImageFor(store.theme),
       desktopPosition: heroDesktopPositionFor(store.theme),
       button: own.heroButton || LABELS.heroButton,
     },

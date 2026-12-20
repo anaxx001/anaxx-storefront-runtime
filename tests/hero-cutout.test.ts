@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildViewModel } from '../src/lib/view-model';
 import { hero } from '../src/render/markup';
-import { heroDesktopImageFor, heroDesktopPositionFor, heroImagesFor } from '../src/wig/hero-image';
+import { heroDesktopImageFor, heroDesktopPositionFor, heroImagesFor, heroMobileImageFor } from '../src/wig/hero-image';
 import type { Product, Store } from '../src/lib/types';
 import type { Resolution } from '../src/lib/resolve';
 
@@ -147,7 +147,7 @@ describe('transparent hero cutout', () => {
   it('ports the desktop hero with a fully contained portrait and ambient backdrop, without touching mobile', () => {
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
-    expect(desktop).toContain('src: hero.image');
+    expect(desktop).toContain('src: portraitImage');
     expect(desktop).toContain('className: "growth-desktop-hero__backdrop"');
     expect(desktop).toContain('className: "growth-desktop-hero__portrait"');
     expect(desktop).toContain('className: "growth-desktop-hero__image"');
@@ -198,17 +198,19 @@ describe('transparent hero cutout', () => {
     expect(heroDesktopImageFor({ hero_desktop_image_url: '//bad.example.test/desktop.png' })).toBe('');
     expect(heroDesktopImageFor({ hero_desktop_image_url: 'https://cdn.example.test/bad image.png' })).toBe('');
     expect(heroDesktopPositionFor({ hero_desktop_image_position: '65% 50%' })).toBe('65% 50%');
+    expect(heroMobileImageFor({ hero_mobile_image_url: 'https://cdn.example.test/mobile.jpg' })).toBe('https://cdn.example.test/mobile.jpg');
+    expect(heroMobileImageFor({ hero_mobile_image_url: '//bad.example.test/mobile.jpg' })).toBe('');
     expect(heroDesktopPositionFor({ hero_desktop_image_position: 'url(javascript:alert(1))' })).toBe('50% 50%');
 
     const pages = read('public/wig-growth/app/pages.js');
     const desktop = pages.slice(pages.indexOf('function GrowthDesktopHero'), pages.indexOf('function GrowthGalleryHero'));
-    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 1200px)")');
+    expect(desktop).toContain('useGrowthDesktopHero("(min-width: 760px)")');
     expect(desktop).toContain('const banner = wideDesktop && Boolean(hero.desktopImage)');
     expect(desktop).toContain('src: hero.desktopImage');
     expect(desktop).toContain('className: "growth-desktop-hero__banner-image"');
     expect(desktop).toContain('style: { objectPosition: hero.desktopPosition }');
     expect(desktop).toContain('onLoad: () => setBannerLoaded(true)');
-    expect(desktop).toContain('src: hero.image');
+    expect(desktop).toContain('src: portraitImage');
     const mobile = pages.slice(pages.indexOf('function GrowthGalleryHero'), pages.indexOf('function Home()'));
     expect(mobile).not.toContain('desktopImage');
     expect(mobile).not.toContain('growth-desktop-hero__banner');
