@@ -339,9 +339,10 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       price: onSale ? was : price,
       ...(onSale ? { salePrice: price } : {}),
       // The featured rail is a four-up grid; the owner's first four pieces in
-      // sort order fill it. No is_new column exists upstream.
+      // sort order fill it. NEW is date-driven, not a manual database flag.
       featured: catalogueProducts.length < 4,
-      isNew: false,
+      isNew: isNewWithin72Hours(p.created_at),
+      createdAt: p.created_at ?? null,
       category: idForName.get(categoryName.toLowerCase()) ?? catalogueCategories[0]?.id ?? 'collection',
       // No merchandising collection column exists upstream. Empty means the
       // template's chips row is simply empty, never a guessed collection.
