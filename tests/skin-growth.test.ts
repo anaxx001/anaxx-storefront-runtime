@@ -434,6 +434,7 @@ describe('the bag key belongs to one store', () => {
     rows = [OTHER];
     const second = await (await get(`${MOUNT.replace(SLUG, OTHER_SLUG)}/assets/${BUNDLE}`)).text();
     expect(second).toContain(`anaxx_${OTHER.id}_skin-growth-v2`);
+    expect(second).toContain(`anaxx_${OTHER.id}_skin-growth-v2`);
     expect(second).toContain(`slug:"${OTHER_SLUG}"`);
     expect(second).not.toContain(`slug:"${SLUG}"`);
   });
