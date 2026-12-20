@@ -14,7 +14,7 @@ function escapeAttr(value: string): string {
 }
 
 function escapeCssString(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\n\r]/g, '');
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/</g, '\\3C ').replace(/>/g, '\\3E ').replace(/[\n\r]/g, '');
 }
 
 /** Per-store header, responsive hero, and floating contact styling. */
