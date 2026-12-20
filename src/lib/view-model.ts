@@ -335,7 +335,7 @@ export function buildViewModel(
   const desktopHeroRaw = heroTheme.hero_desktop_image_url;
   const desktopHeroImage = isImageRef(desktopHeroRaw) ? desktopHeroRaw.trim() : null;
   const desktopPositionRaw = heroTheme.hero_desktop_image_position;
-  const desktopHeroPosition = typeof desktopPositionRaw === 'string' && /^[\\d.%a-zA-Z ]{1,32}$/.test(desktopPositionRaw.trim())
+  const desktopHeroPosition = typeof desktopPositionRaw === 'string' && /^[0-9.%a-zA-Z ]{1,32}$/.test(desktopPositionRaw.trim())
     ? desktopPositionRaw.trim()
     : '50% 50%';
   const lines = splitTagline(store.tagline || store.name);
