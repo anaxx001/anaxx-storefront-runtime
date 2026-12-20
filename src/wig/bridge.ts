@@ -383,7 +383,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   else if (typeof nestedRaw === 'string' && nestedRaw.trim().startsWith('{')) {
     try { nested = JSON.parse(nestedRaw) as Record<string, unknown>; } catch (e) { nested = {}; }
   }
-  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4','email','hours','location'];
+  const keys = ['heroTitle','heroSub','tagline','aboutTitle','aboutBody','announce','footerBlurb','contactLine','heroEyebrow','heroButton','featuredTitle','featuredLink','newArrivalsTitle','newArrivalsLink','promotionEyebrow','aboutLink','wordmark','wordmarkAccent','benefit1','benefit2','benefit3','benefit4','email','hours','location'];
   for (const key of keys) {
     const direct = flat(key);
     if (direct !== null) { out[key] = direct; continue; }
@@ -485,10 +485,15 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
     },
     benefits: blankCopy ? [own.benefit1, own.benefit2, own.benefit3, own.benefit4].filter(Boolean) : [own.benefit1, own.benefit2, own.benefit3, own.benefit4].map((v, i) => v || LABELS.benefits[i]),
     featuredTitle: own.featuredTitle || (blankCopy ? '' : LABELS.featuredTitle),
+    featuredLink: own.featuredLink || (blankCopy ? '' : 'View all'),
+    newArrivalsTitle: own.newArrivalsTitle || (blankCopy ? '' : 'New arrivals'),
+    newArrivalsLink: own.newArrivalsLink || (blankCopy ? '' : 'View new'),
+    aboutLink: own.aboutLink || (blankCopy ? '' : 'Our story'),
     ...(promoCategory && promoImage
       ? {
           promotion: {
             title: promoCategory.name,
+            eyebrow: own.promotionEyebrow || (blankCopy ? '' : 'In focus'),
             body: promoBody(promoCategory),
             image: promoImage,
             alt: `${promoCategory.name} at ${name}`,
