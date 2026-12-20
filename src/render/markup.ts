@@ -239,7 +239,7 @@ function heroPicture(vm: ViewModel, width: number, height: number): string {
     ? `<source media="(min-width: 900px)" srcset="${attrUrl(vm.hero.desktopImage)}">`
     : '';
   const position = vm.hero.desktopImage
-    ? ` style="--hero-desktop-position:${attrUrl(vm.hero.desktopPosition)}"`
+    ? ` style="--hero-desktop-position:${esc(vm.hero.desktopPosition)}"`
     : '';
   return `<picture class="hero__picture"${position}>${desktopSource}<img src="${attrUrl(vm.hero.image!)}" alt="${esc(vm.hero.imageAlt)}" width="${width}" height="${height}" fetchpriority="high" decoding="async"></picture>`;
 }
