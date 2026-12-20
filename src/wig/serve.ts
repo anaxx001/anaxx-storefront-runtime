@@ -451,7 +451,7 @@ export async function wigPageResponse(
   // The Growth template already renders its own floating WhatsApp action.
   const decorated = decorateStoreHtml(page, store, false).replace(
     '</head>',
-    \`<style id="anaxx-store-chrome">\${storeChromeCss(store)}</style></head>\`
+    `<style id="anaxx-store-chrome">${storeChromeCss(store)}</style></head>`
   );
   return new Response(
     decorated,
