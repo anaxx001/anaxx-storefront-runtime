@@ -106,15 +106,16 @@ export function applyHeroImage(
   const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   let out = text;
   for (const sample of SAMPLE_HERO[which]) {
-    // readStarterAsset rewrites root-relative asset paths to the tenant mount
-    // before this substitution runs. Match both original and mounted paths.
-    if (sample.startsWith('/')) {
-      const escaped = sample.replace(/\./g, '\\.');
-      const mountedOrRoot = new RegExp(`(?:/tpl-starter/[a-z0-9-]+)?${escaped}`, 'g');
-      out = out.replace(mountedOrRoot, url ? safe : '');
-    } else {
-      out = out.split(sample).join(url ? safe : '');
-    }
+    // The asset reader rewrites template-relative art onto the tenant mount
+    // before this substitution runs, so the sample path may already carry a
+    // prefix: /tpl-skin/<slug>/images/hero.jpg (or /tpl-skin/<slug>/p/... in
+    // preview). Matching only /tpl-starter/ left the skincare hero as a broken
+    // doubled path, so the mount prefix is matched for every template.
+    const literal = sample.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mount = '/tpl-[a-z0-9-]+\\/[a-z0-9-]+(?:\\/p)?';
+    const prefix = sample.startsWith('/') ? `(?:${mount})?` : `(?:${mount}\\/images\\/)?`;
+    const pattern = new RegExp(prefix + literal, 'g');
+    out = out.replace(pattern, url ? safe : '');
   }
   return out;
 }

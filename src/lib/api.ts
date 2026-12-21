@@ -127,7 +127,10 @@ export async function fetchStoreProducts(
     `store_products?select=${cols}` +
     `&store_id=eq.${encodeURIComponent(storeId)}` +
     (opts.includeHidden ? '' : '&is_visible=eq.true') +
-    `&order=sort_order.asc.nullsfirst,name.asc&limit=${opts.limit ?? PRODUCT_LIMIT}`;
+    // Admin drag order wins; products the admin has not ordered (null
+    // sort_order) come newest-first, so a fresh upload lands at the top of the
+    // shelf instead of wherever its name happens to fall.
+    `&order=sort_order.asc.nullsfirst,created_at.desc,name.asc&limit=${opts.limit ?? PRODUCT_LIMIT}`;
   const { data } = await restGet<Array<Product & { store_id: string }>>(q, {
     signal: opts.signal,
     key: opts.key,

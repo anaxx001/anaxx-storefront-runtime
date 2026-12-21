@@ -30,6 +30,7 @@ import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
+import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 
@@ -556,6 +557,20 @@ export async function skinGrowthRoute(
     });
   }
 
+  if (rest === '__layer/new.json') {
+    /* Newness for this store only, decided server-side from the product's own
+       created_at: the client never gets to call a product new on its own clock. */
+    const store = await lookup();
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isSkinGrowthTenant(store)) return notFound('Store is not on the skincare growth template.');
+    const rows = await fetchStoreProducts(store.id, auth);
+    return json(
+      { store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) },
+      { 'x-anaxx-layer': 'newness', 'x-anaxx-store': store.slug }
+    );
+  }
+
   const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products)$/.exec(rest);
   const isBridge = bridgeMatch !== null;
 
@@ -644,7 +659,11 @@ export async function skinGrowthPageResponse(
     );
   }
 
-  return new Response(injectSkinLayer(html, assetMount), {
+  html = injectSkinLayer(html, assetMount);
+  html = applyStoreChrome(html, store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
+    wideHero: true,
+  });
+  return new Response(html, {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
