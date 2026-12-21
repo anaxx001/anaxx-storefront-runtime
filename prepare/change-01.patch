@@ -37,7 +37,7 @@ index e9876fc..969c01b 100644
 -    // readStarterAsset rewrites root-relative asset paths to the tenant mount
 -    // before this substitution runs. Match both original and mounted paths.
 -    if (sample.startsWith('/')) {
--      const escaped = sample.replace(/\\./g, '\\\\.');
+-      const escaped = sample.replace(/\./g, '\\.');
 -      const mountedOrRoot = new RegExp(`(?:/tpl-starter/[a-z0-9-]+)?${escaped}`, 'g');
 -      out = out.replace(mountedOrRoot, url ? safe : '');
 -    } else {
