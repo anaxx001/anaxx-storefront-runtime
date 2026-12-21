@@ -32,6 +32,7 @@ import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../l
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
+import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 import type { Product, Store, StoreCategory } from '../lib/types';
 import { buildWigBridge, placeholderImage, type WigBridgeOutput } from './bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE, isFixtureSlug } from './fixture';
@@ -355,6 +356,32 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
     });
   }
 
+  /* Newness for this store only, decided from each product's own created_at.
+     Same gate as the page: wig marker, growth tier, and status through the
+     preview flag, so a draft store cannot read another store's product ages. */
+  if (rest === '__layer/new.json') {
+    const preview = url.searchParams.get('preview') === '1';
+    const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
+    const store = fixture ?? (await lookupStore(env, slug, preview));
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
+    const auth = env.SUPABASE_SERVICE_KEY ? { key: env.SUPABASE_SERVICE_KEY.trim() } : undefined;
+    const rows = fixture ? FIXTURE_PRODUCTS : await fetchStoreProducts(store.id, auth);
+    return new Response(
+      JSON.stringify({ store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) }),
+      {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-anaxx-layer': 'newness',
+          'x-anaxx-store': store.slug,
+        },
+      }
+    );
+  }
+
   /* The motion layer's own two files, mounted per store so the whole layer is
      reachable (and removable) through one path: /tpl/<slug>/__layer/… */
   const layerFile = LAYER[rest];
@@ -446,8 +473,15 @@ export async function wigPageResponse(
     paletteLayerCss(store.theme) === null
       ? null
       : `${mount}/__layer/palette.css${preview ? '?preview=1' : ''}`;
-  return new Response(
+  const chrome = applyStoreChrome(
     injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref),
+    store,
+    `${mount}/assets/strand.svg`,
+    `${mount}/__layer/new.json`,
+    { wideHero: true }
+  );
+  return new Response(
+    chrome,
     {
       status: 200,
       headers: {

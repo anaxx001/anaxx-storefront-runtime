@@ -25,6 +25,7 @@ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
+import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
@@ -446,6 +447,22 @@ export async function skinStarterRoute(
   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
   if (!isSkinStarterTenant(store)) return notFound('Store is not on the skincare starter template.');
 
+  if (rest === '__layer/new.json') {
+    const rows = await fetchStoreProducts(store.id, auth);
+    return new Response(
+      JSON.stringify({ store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) }),
+      {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-anaxx-layer': 'newness',
+          'x-anaxx-store': store.slug,
+        },
+      }
+    );
+  }
+
   const assetMount = preview ? `${mount}/p` : mount;
   const products = isBundle(rest) ? await fetchStoreProducts(store.id, auth) : [];
   const asset = await readStarterAsset(env, rest, store, url.origin, assetMount, products);
@@ -503,6 +520,9 @@ export async function skinStarterPageResponse(
   const mark = logoCss(store.logo_url);
   if (mark) html = html.replace('</head>', mark + '</head>');
 
+  html = applyStoreChrome(html, store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
+    wideHero: true,
+  });
   return new Response(html, {
     status: 200,
     headers: {

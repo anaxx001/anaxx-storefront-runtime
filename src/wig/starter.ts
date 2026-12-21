@@ -37,6 +37,7 @@ import type { Product, Store, StoreCategory } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './starter-copy';
 import { applyHeroImage } from './hero-image';
+import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
 
@@ -500,6 +501,18 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv): 
     });
   }
 
+  if (rest === '__layer/new.json') {
+    const store = await lookup();
+    if (!store) return notFound('No such store.');
+    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+    if (!isWigStarterTenant(store)) return notFound('Store is not on the wig starter template.');
+    const rows = await fetchStoreProducts(store.id, auth);
+    return json(
+      { store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) },
+      { 'x-anaxx-layer': 'newness', 'x-anaxx-store': store.slug }
+    );
+  }
+
   const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products|store_categories)$/.exec(rest);
   if (rest === '__layer/palette.css') {
     const store = await lookup();
@@ -643,7 +656,10 @@ export async function wigStarterPageResponse(
       `$1${tagline}$2`
     );
   }
-  return new Response(injectStarterLayers(html, assetMount, store), {
+  const page = applyStoreChrome(injectStarterLayers(html, assetMount, store), store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
+    wideHero: true,
+  });
+  return new Response(page, {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
