@@ -318,7 +318,7 @@ describe('palette comes from the store, not the sample', () => {
 });
 
 describe('skincare growth hero photography', () => {
-  it('does not promote a product photo into the independently configured hero', () => {
+  it('keeps product photography separate from the independently configured hero', () => {
     const source = 'hero:"hero.jpg",products:[]';
     const theme = JSON.stringify({ template: 'skin-growth' });
     const rendered = applySkinBundle(source, { ...STORE, theme } as any, 'https://runtime.example', { products: 1, heroImage: PRODUCT.image_url, categories: [] });
