@@ -1,0 +1,134 @@
+diff --git a/src/wig/skin-starter.ts b/src/wig/skin-starter.ts
+index 0605115..51b0824 100644
+--- a/src/wig/skin-starter.ts
++++ b/src/wig/skin-starter.ts
+@@ -25,6 +25,7 @@ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+ import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
+ import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
+ import { skinPalette, skinPaletteCss } from './skin-palette';
++import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+ 
+ /** Directory inside dist/ holding the copied template build. */
+ export const SKIN_STARTER_TREE = 'skin-starter';
+@@ -446,6 +447,22 @@ export async function skinStarterRoute(
+   if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
+   if (!isSkinStarterTenant(store)) return notFound('Store is not on the skincare starter template.');
+ 
++  if (rest === '__layer/new.json') {
++    const rows = await fetchStoreProducts(store.id, auth);
++    return new Response(
++      JSON.stringify({ store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) }),
++      {
++        status: 200,
++        headers: {
++          'content-type': 'application/json; charset=utf-8',
++          'cache-control': 'no-store',
++          'x-anaxx-layer': 'newness',
++          'x-anaxx-store': store.slug,
++        },
++      }
++    );
++  }
++
+   const assetMount = preview ? `${mount}/p` : mount;
+   const products = isBundle(rest) ? await fetchStoreProducts(store.id, auth) : [];
+   const asset = await readStarterAsset(env, rest, store, url.origin, assetMount, products);
+@@ -503,6 +520,9 @@ export async function skinStarterPageResponse(
+   const mark = logoCss(store.logo_url);
+   if (mark) html = html.replace('</head>', mark + '</head>');
+ 
++  html = applyStoreChrome(html, store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
++    wideHero: true,
++  });
+   return new Response(html, {
+     status: 200,
+     headers: {
+diff --git a/src/wig/skin.ts b/src/wig/skin.ts
+index b424469..1616805 100644
+--- a/src/wig/skin.ts
++++ b/src/wig/skin.ts
+@@ -30,6 +30,7 @@ import { gallery, type Product, type Store } from '../lib/types';
+ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+ import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
+ import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
++import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+ import { skinPalette, skinPaletteCss } from './skin-palette';
+ import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
+ 
+@@ -556,6 +557,20 @@ export async function skinGrowthRoute(
+     });
+   }
+ 
++  if (rest === '__layer/new.json') {
++    /* Newness for this store only, decided server-side from the product's own
++       created_at: the client never gets to call a product new on its own clock. */
++    const store = await lookup();
++    if (!store) return notFound('No such store.');
++    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
++    if (!isSkinGrowthTenant(store)) return notFound('Store is not on the skincare growth template.');
++    const rows = await fetchStoreProducts(store.id, auth);
++    return json(
++      { store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) },
++      { 'x-anaxx-layer': 'newness', 'x-anaxx-store': store.slug }
++    );
++  }
++
+   const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products)$/.exec(rest);
+   const isBridge = bridgeMatch !== null;
+ 
+@@ -644,7 +659,11 @@ export async function skinGrowthPageResponse(
+     );
+   }
+ 
+-  return new Response(injectSkinLayer(html, assetMount), {
++  html = injectSkinLayer(html, assetMount);
++  html = applyStoreChrome(html, store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
++    wideHero: true,
++  });
++  return new Response(html, {
+     status: 200,
+     headers: {
+       'content-type': 'text/html; charset=utf-8',
+diff --git a/src/wig/starter.ts b/src/wig/starter.ts
+index fe057ca..a688b40 100644
+--- a/src/wig/starter.ts
++++ b/src/wig/starter.ts
+@@ -37,6 +37,7 @@ import type { Product, Store, StoreCategory } from '../lib/types';
+ import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+ import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './starter-copy';
+ import { applyHeroImage } from './hero-image';
++import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+ import { applyStarterLean } from './starter-lean';
+ import { paletteLayerCss } from './palette';
+ 
+@@ -500,6 +501,18 @@ export async function wigStarterRoute(request: Request, url: URL, env: WigEnv):
+     });
+   }
+ 
++  if (rest === '__layer/new.json') {
++    const store = await lookup();
++    if (!store) return notFound('No such store.');
++    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
++    if (!isWigStarterTenant(store)) return notFound('Store is not on the wig starter template.');
++    const rows = await fetchStoreProducts(store.id, auth);
++    return json(
++      { store: store.slug, window_hours: NEW_WINDOW_HOURS, products: newnessRows(rows) },
++      { 'x-anaxx-layer': 'newness', 'x-anaxx-store': store.slug }
++    );
++  }
++
+   const bridgeMatch = /^__db(?:\/preview)?\/rest\/v1\/(stores|store_products|store_categories)$/.exec(rest);
+   if (rest === '__layer/palette.css') {
+     const store = await lookup();
+@@ -643,7 +656,10 @@ export async function wigStarterPageResponse(
+       `$1${tagline}$2`
+     );
+   }
+-  return new Response(injectStarterLayers(html, assetMount, store), {
++  const page = applyStoreChrome(injectStarterLayers(html, assetMount, store), store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
++    wideHero: true,
++  });
++  return new Response(page, {
+     status: 200,
+     headers: {
+       'content-type': 'text/html; charset=utf-8',
