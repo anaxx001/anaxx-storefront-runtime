@@ -617,17 +617,18 @@ describe('category photography', () => {
 
 
 describe('skincare growth hero photography', () => {
-  it('uses the store product photo when no owner hero image is saved', () => {
+  it('keeps product photography separate when no owner hero image is saved', () => {
     const source = 'hero:"hero.jpg",';
     const rendered = applySkinBundle(source, STORE as any, 'https://runtime.example', {
       products: 1,
       heroImage: 'https://cdn.example.test/neria-product.jpg',
       categories: [],
     });
-    expect(rendered).toContain('hero:"https://cdn.example.test/neria-product.jpg"');
+    expect(rendered).toContain('hero:"hero.jpg",');
+    expect(rendered).not.toContain('neria-product.jpg');
   });
 
-  it('keeps the owner-selected hero image ahead of the product fallback', () => {
+  it('uses the owner-selected hero image without promoting product photography', () => {
     const theme = JSON.stringify({ template: 'skin-growth', hero_image_url: 'https://cdn.example.test/owner-hero.jpg' });
     const rendered = applySkinBundle('hero:"hero.jpg",', { ...STORE, theme } as any, 'https://runtime.example', {
       products: 1,
