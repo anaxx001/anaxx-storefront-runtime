@@ -86,6 +86,10 @@ export function heroDesktopCssFor(themeRaw: unknown): string {
   .hero .hero__media-frame { aspect-ratio: 16 / 9; height: auto; min-height: 0; overflow: hidden; }
   .hero .hero__media-img { content: url("${safe}"); width: 100%; height: 100%; object-fit: cover; object-position: ${position}; }
 }
+@media (max-width: 899.98px) {
+  .hero .hero__media-img { content: none; }
+  .hero .hero__media-frame { aspect-ratio: auto; }
+}
 `;
 }
 
@@ -420,4 +424,27 @@ export const SKIN_HERO_CUTOUT_CSS = `
   }
 }
 
+`;
+
+
+/** Lower the floating hero card so it sits inside the photograph, not over the copy. */
+export const SKIN_HERO_CARD_CSS = `
+@media (min-width: 900px) {
+  .hero__floating {
+    left: auto !important;
+    right: clamp(14px, 2vw, 26px) !important;
+    bottom: clamp(14px, 2vw, 26px) !important;
+    top: auto !important;
+    max-width: min(272px, 56%);
+  }
+}
+@media (max-width: 899.98px) {
+  .hero__floating {
+    left: auto !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    top: auto !important;
+    max-width: min(238px, 82%);
+  }
+}
 `;

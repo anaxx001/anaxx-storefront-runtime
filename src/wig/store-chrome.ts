@@ -378,6 +378,15 @@ function boot(){
   paintWordmark();placeWordmark();paintHero();badges();cart();
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot);else boot();
+// The served bundle is client rendered: .brand/.hero__media-img usually mount
+// after this script has run, so a boot-time pass finds nothing and the uploaded
+// wordmark never paints. Re-apply once the real nodes appear.
+function remount(){try{paintWordmark();placeWordmark();paintHero()}catch(e){}}
+try{
+  var mo=new MutationObserver(function(){remount()});
+  mo.observe(d.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){remount();try{mo.disconnect()}catch(e){}},15000);
+}catch(e){}
 addEventListener('resize',function(){placeWordmark();paintHero()},{passive:true});
 })();`;
   return `<script data-ax-chrome>${script}</script>`;

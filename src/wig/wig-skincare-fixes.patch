@@ -1,0 +1,114 @@
+diff --git a/src/wig/hero-image.ts b/src/wig/hero-image.ts
+index 969c01b..96fe898 100644
+--- a/src/wig/hero-image.ts
++++ b/src/wig/hero-image.ts
+@@ -86,6 +86,10 @@ export function heroDesktopCssFor(themeRaw: unknown): string {
+   .hero .hero__media-frame { aspect-ratio: 16 / 9; height: auto; min-height: 0; overflow: hidden; }
+   .hero .hero__media-img { content: url("${safe}"); width: 100%; height: 100%; object-fit: cover; object-position: ${position}; }
+ }
++@media (max-width: 899.98px) {
++  .hero .hero__media-img { content: none; }
++  .hero .hero__media-frame { aspect-ratio: auto; }
++}
+ `;
+ }
+ 
+@@ -421,3 +425,26 @@ export const SKIN_HERO_CUTOUT_CSS = `
+ }
+ 
+ `;
++
++
++/** Lower the floating hero card so it sits inside the photograph, not over the copy. */
++export const SKIN_HERO_CARD_CSS = `
++@media (min-width: 900px) {
++  .hero__floating {
++    left: auto !important;
++    right: clamp(14px, 2vw, 26px) !important;
++    bottom: clamp(14px, 2vw, 26px) !important;
++    top: auto !important;
++    max-width: min(272px, 56%);
++  }
++}
++@media (max-width: 899.98px) {
++  .hero__floating {
++    left: auto !important;
++    right: 12px !important;
++    bottom: 12px !important;
++    top: auto !important;
++    max-width: min(238px, 82%);
++  }
++}
++`;
+diff --git a/src/wig/skin-starter.ts b/src/wig/skin-starter.ts
+index 51b0824..cce5cf3 100644
+--- a/src/wig/skin-starter.ts
++++ b/src/wig/skin-starter.ts
+@@ -23,14 +23,14 @@ import { normaliseWhatsAppNumber } from '../lib/whatsapp';
+ import { gallery, type Product, type Store } from '../lib/types';
+ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+ import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
+-import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
++import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
+ import { skinPalette, skinPaletteCss } from './skin-palette';
+ import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+ 
+ /** Directory inside dist/ holding the copied template build. */
+ export const SKIN_STARTER_TREE = 'skin-starter';
+ 
+-const SKIN_STARTER_HEADER_CSS = '\n.header-inner{min-width:0;gap:clamp(10px,2vw,20px)}.brand{align-items:center;min-width:0;max-width:48%;white-space:nowrap}.brand__wordmark{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand__tag{flex:none;white-space:nowrap}.main-nav{min-width:0;flex:1 1 auto}.header-actions{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex:none;margin-left:auto}.hamburger{flex:none}@media(max-width:920px){.header-inner{height:64px;gap:10px}.brand{max-width:48%}.brand__tag{font-size:clamp(.78rem,3vw,1rem)}.header-actions{margin-left:auto}}\n';
++const SKIN_STARTER_HEADER_CSS = '\n.header-inner{min-width:0;gap:clamp(10px,2vw,20px)}.brand{align-items:center;min-width:0;max-width:min(58%,330px);white-space:nowrap}.brand__wordmark{min-width:0;overflow:visible;text-overflow:clip;white-space:nowrap;font-size:clamp(.95rem,4.1vw,1.35rem)}.brand__wordmark.ax-wm{max-width:none;flex:none}.brand__tag{flex:none;white-space:nowrap}.main-nav{min-width:0;flex:1 1 auto}.header-actions{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex:none;margin-left:auto}.hamburger{flex:none}@media(max-width:920px){.header-inner{height:64px;gap:10px}.brand{max-width:min(62%,260px)}.brand__tag{font-size:clamp(.78rem,3vw,1rem)}.header-actions{margin-left:auto}}\n';
+ 
+ const MOUNT_RE = /^\/tpl-skin-starter\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
+ 
+@@ -416,7 +416,7 @@ async function readStarterAsset(
+ 
+   let text = rewriteTreeRefs(await res.text(), assetMount);
+   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+-  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + heroDesktopCssFor(store.theme);
++  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + SKIN_HERO_CARD_CSS + heroDesktopCssFor(store.theme);
+   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
+   headers.set('cache-control', 'no-store');
+   return new Response(text, { status: 200, headers });
+diff --git a/src/wig/skin.ts b/src/wig/skin.ts
+index 1616805..6ddfea6 100644
+--- a/src/wig/skin.ts
++++ b/src/wig/skin.ts
+@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
+ import { gallery, type Product, type Store } from '../lib/types';
+ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+ import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
+-import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS } from './hero-image';
++import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
+ import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+ import { skinPalette, skinPaletteCss } from './skin-palette';
+ import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
+@@ -442,7 +442,7 @@ export function repairSkinCss(text: string, themeRaw?: unknown): string {
+   let out = text;
+   if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
+   if (themeRaw !== undefined) out += skinPaletteCss(themeRaw);
+-  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}\n${heroDesktopCssFor(themeRaw)}`;
++  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}\n${SKIN_HERO_CARD_CSS}\n${heroDesktopCssFor(themeRaw)}`;
+   return out;
+ }
+ 
+diff --git a/src/wig/store-chrome.ts b/src/wig/store-chrome.ts
+index ed71315..1a54332 100644
+--- a/src/wig/store-chrome.ts
++++ b/src/wig/store-chrome.ts
+@@ -378,6 +378,15 @@ function boot(){
+   paintWordmark();placeWordmark();paintHero();badges();cart();
+ }
+ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot);else boot();
++// The served bundle is client rendered: .brand/.hero__media-img usually mount
++// after this script has run, so a boot-time pass finds nothing and the uploaded
++// wordmark never paints. Re-apply once the real nodes appear.
++function remount(){try{paintWordmark();placeWordmark();paintHero()}catch(e){}}
++try{
++  var mo=new MutationObserver(function(){remount()});
++  mo.observe(d.documentElement,{childList:true,subtree:true});
++  setTimeout(function(){remount();try{mo.disconnect()}catch(e){}},15000);
++}catch(e){}
+ addEventListener('resize',function(){placeWordmark();paintHero()},{passive:true});
+ })();`;
+   return `<script data-ax-chrome>${script}</script>`;
