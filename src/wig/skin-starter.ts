@@ -24,9 +24,9 @@ import { gallery, type Product, type Store, type StoreCategory } from '../lib/ty
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applySkinCartKey } from './skin';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
+import { applyDecorativeImages, applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
-import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+import { applyStoreChrome, isNewWithin, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_STARTER_TREE = 'skin-starter';
@@ -153,6 +153,8 @@ function starterProducts(products: Product[], mount: string, assetMount: string)
       stockLabel: stockLabels[status] || 'In stock',
       featured: index < 4,
       bestseller: false,
+      isNew: isNewWithin(product.created_at),
+      createdAt: product.created_at || '',
       collections: [],
     };
   });
@@ -297,9 +299,16 @@ export function applySkinStarterBundle(
 
   let out = text;
 
-  // 0. Keep skincare hero photography independent from catalogue images.
+  // 0. Keep skincare hero and decorative photography independent from catalogue images.
   // Product photos remain exclusively in their product/category slots.
   out = applyHeroImage(out, 'skin-starter', store.theme);
+  out = applyDecorativeImages(out, 'skin-starter', store.theme);
+  // Ensure the home-page product grid (mode="all") shows newest uploads first
+  // by actual creation timestamp rather than manual sort_order.
+  out = out.replace(
+    'g=(h.length>0?h:a).slice(0,l)',
+    'g=(r==="all"?[...a].sort((w,k)=>(Date.parse(k.createdAt)||0)-(Date.parse(w.createdAt)||0)):(h.length>0?h:a)).slice(0,l)'
+  );
 
   // 1. sample marketing copy
   for (const { sample, value } of skinCopyReplacements(store.theme)) {

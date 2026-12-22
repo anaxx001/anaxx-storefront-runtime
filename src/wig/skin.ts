@@ -29,7 +29,7 @@ import { isSkinGrowth, parsePalette, resolveTier } from '../lib/theme';
 import { gallery, type Product, type Store } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { skinCopyReplacements, isBlankCopyTheme } from './skin-copy';
-import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
+import { applyDecorativeImages, applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
 import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
@@ -168,9 +168,10 @@ export function applySkinBundle(
 
   let out = text;
 
-  // 0. The skincare hero is independently configured. Product photography
+  // 0. The skincare hero and decorative slots are independently configured. Product photography
   // belongs to the catalogue and must never be promoted into the hero slot.
   out = applyHeroImage(out, 'skin-growth', store.theme);
+  out = applyDecorativeImages(out, 'skin-growth', store.theme);
 
   out = applySkinCartKey(out, store);
 
