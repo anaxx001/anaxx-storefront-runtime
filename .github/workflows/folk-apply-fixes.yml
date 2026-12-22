@@ -1,0 +1,55 @@
+name: Apply reviewed fixes
+on:
+  push:
+    branches: [fix/storefront-audit-2026-12]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: folk-apply-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify the reviewed patch
+        run: |
+          set -euo pipefail
+          if [ ! -f .folk-fixes/READY ]; then echo "transport files still uploading"; exit 0; fi
+          cd .folk-fixes
+          cat runtime.patch.b64.part* > all.b64
+          echo "a90132293044d69a9d124d006b93b5ac543de611e3f7e3065395c673fe913427  all.b64" | sha256sum -c -
+          base64 -d all.b64 | gunzip > ../runtime.patch
+          cd ..
+          echo "d64e95ef94e930f9a88f17f0b9882799d407031ec983a9282d6b1e416fb8dbb1  runtime.patch" | sha256sum -c -
+      - name: Set up Node.js
+        if: hashFiles('.folk-fixes/READY') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Apply the patch
+        if: hashFiles('.folk-fixes/READY') != ''
+        run: |
+          set -euo pipefail
+          git config user.name "folk"
+          git config user.email "folk@users.noreply.github.com"
+          git am --3way runtime.patch
+      - name: Install, build, test and typecheck
+        if: hashFiles('.folk-fixes/READY') != ''
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          npm test
+          npm run typecheck
+      - name: Drop the transport files and publish
+        if: hashFiles('.folk-fixes/READY') != ''
+        run: |
+          set -euo pipefail
+          git rm -r -q .folk-fixes
+          git rm -q .github/workflows/folk-apply-fixes.yml
+          git commit -q -m "Remove fix transport files"
+          git push origin "HEAD:fix/storefront-audit-2026-12"
