@@ -26,6 +26,7 @@ export const stores = defs.map(([slug, template, tier], i) => {
     hero_image_url: img('hero-main'), hero_desktop_image_url: img('hero-desktop'), hero_mobile_image_url: img('hero-mobile'),
     wordmark_image_url: img('wordmark-fx'), ...(POS ? { wordmark_position: POS } : {}), favicon_url: img('favicon'),
     hero_card: { button_text: 'Order now', button_url: '/shop' },
+    text_overrides: { 'Shop': 'Boutique', 'Add to bag': 'Take it', 'Add to Bag': 'Take it' },
   });
   return { id: `00000000-0000-4000-8000-00000000000${i + 1}`, slug, name: 'Fixture Store', tagline: null, logo_url: null, theme: JSON.stringify(theme), currency: 'NGN', whatsapp_number: '2348012345678', status: 'live', tier };
 });

@@ -273,18 +273,21 @@ export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean;
 
   if (opts.trustedMobileRow !== false) {
     rules.push(
-      '/* trust row: one horizontal line on phones, never a wrapped stack */\n' +
+      '/* trust row: one horizontal line on phones, icon over a fully readable label */\n' +
         '@media (max-width:899px){\n' +
-        '.trust-bar__list{display:flex!important;flex-wrap:nowrap!important;gap:.3rem!important;' +
-        'align-items:center!important;justify-content:space-between!important;overflow:hidden}\n' +
-        '.trust-bar__item{flex:1 1 0!important;min-width:0!important;display:flex!important;' +
-        'align-items:center!important;justify-content:center!important;gap:.32rem!important;' +
-        'padding:.1rem 0!important;text-align:left}\n' +
-        '.trust-bar__icon,.trust-bar__item svg{width:16px!important;height:16px!important;flex:none!important}\n' +
+        '.trust-bar__list,.hero-trust ul{display:flex!important;flex-wrap:nowrap!important;gap:.25rem!important;' +
+        'align-items:flex-start!important;justify-content:space-between!important;width:100%!important}\n' +
+        '.hero-trust ul[aria-hidden="true"]{display:none!important}\n' +
+        '.hero-trust .marquee__track{width:100%!important;transform:none!important;animation:none!important}\n' +
+        '.trust-bar__item,.hero-trust li{flex:1 1 0!important;min-width:0!important;display:flex!important;' +
+        'flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;' +
+        'gap:.35rem!important;padding:.45rem .1rem!important;text-align:center!important;border:0!important;' +
+        'white-space:normal!important;font-size:.68rem!important;line-height:1.2!important}\n' +
+        '.trust-bar__icon{width:32px!important;height:32px!important;flex:none!important}\n' +
+        '.trust-bar__item svg,.hero-trust li svg{width:18px!important;height:18px!important;flex:none!important}\n' +
         '.trust-bar__body{min-width:0!important}\n' +
         '.trust-bar__text{display:none!important}\n' +
-        '.trust-bar__title{font-size:.62rem!important;line-height:1.15!important;margin:0!important;' +
-        'white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}\n' +
+        '.trust-bar__title{font-size:.68rem!important;line-height:1.2!important;margin:0!important}\n' +
         '}'
     );
   }
@@ -353,7 +356,7 @@ function paintHero(){
   var wide=window.matchMedia('(min-width:900px)').matches;
   var src=wide?(CFG.heroDesktop||CFG.heroMobile):(CFG.heroMobile||CFG.heroDesktop);
   if(!src)return;
-  var imgs=all('.hero__media-img,.hero__image img,.hero-media img');
+  var imgs=all('.hero__media-img,.hero__image img,.hero-media img,.hero__media>img');
   for(var i=0;i<imgs.length;i++){
     var img=imgs[i];
     if(img.getAttribute('data-ax-hero')===src)continue;

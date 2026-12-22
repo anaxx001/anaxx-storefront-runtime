@@ -43,6 +43,7 @@ for (const slug of ['fx-wig-starter', 'fx-wig-growth', 'fx-skin-starter', 'fx-sk
         newPills: document.querySelectorAll('.ax-new, .badge--new').length,
         orderLinksHidden: [...document.querySelectorAll('[class*=card] a[href*="wa.me"]')].filter((a) => getComputedStyle(a).display === 'none').length,
         cardButton: document.querySelector('.ax-card-btn')?.getAttribute('href') || null,
+        overridden: /Boutique/i.test(document.body.textContent),
         sideScroll: document.documentElement.scrollWidth - innerWidth,
         categories: (document.body.textContent.match(/(Zeta|Alpha) Range/g) || []).slice(0, 2),
       };
@@ -56,6 +57,9 @@ for (const slug of ['fx-wig-starter', 'fx-wig-growth', 'fx-skin-starter', 'fx-sk
     if (POS === 'right' && off < 10) bad.push('not-right');
     if (r.overlaps.length) bad.push('overlap');
     if (!r.favicon) bad.push('favicon');
+    if (!r.overridden) bad.push('text-override');
+    const wantHero = width < 900 ? 'hero-mobile' : 'hero-desktop';
+    if (!r.hero.some((h) => h.includes(wantHero))) bad.push('hero-image');
     if (!r.whatsappFixed) bad.push('whatsapp');
     if (r.sideScroll > 1) bad.push('h-scroll');
     if (errors.length) bad.push('errors');
