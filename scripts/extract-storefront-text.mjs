@@ -79,6 +79,7 @@ for (const blank of ['1', '0']) {
       const group = labels.size > 4 ? 'Header, menu and footer' : [...labels][0];
       (groups[group] ||= []).push(key);
     }
+    (groups['Header, menu and footer'] ||= []).push('Chat with us'); // floating WhatsApp button
     (result[template] ||= {})[blank === '1' ? 'blank' : 'sample'] = groups;
     console.log(template, blank === '1' ? 'blank' : 'sample', seen.size);
   }
