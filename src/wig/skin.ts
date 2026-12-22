@@ -51,8 +51,13 @@ const BRIDGE_KEY = 'anaxx-runtime-bridge';
  * key. This mirrors exactly what the served bundle computes, which is what the
  * per-store cart test asserts.
  */
-export function skinCartKey(slug: string): string {
-  return `${slug}_cart_v1`;
+export function skinCartKey(slug: string, storeId = ''): string {
+  return storeId ? `${slug}_${storeId}_cart_v1` : `${slug}_cart_v1`;
+}
+
+/** Point the bundle's `${slug}_cart_v1` literal at the database row's own key. */
+export function applySkinCartKey(text: string, store: Store): string {
+  return text.replace(/`\$\{\w+\.slug\}_cart_v1`/, () => JSON.stringify(skinCartKey(store.slug, store.id)));
 }
 
 export function skinPublicPathFor(slug: string): string {
@@ -167,6 +172,8 @@ export function applySkinBundle(
   // belongs to the catalogue and must never be promoted into the hero slot.
   out = applyHeroImage(out, 'skin-growth', store.theme);
 
+  out = applySkinCartKey(out, store);
+
   // 1. sample copy literals
   for (const { sample, value } of skinCopyReplacements(store.theme)) {
     if (out.includes(sample)) out = out.split(sample).join(value);
@@ -252,7 +259,8 @@ export function applySkinBundle(
       'Total: To be confirmed (including delivery)',
     ].forEach((sample) => { out = out.split(sample).join(''); });
     const setupNote = 'l.jsxs("p",{className:"form-hint",style:{marginTop:"16px",color:"var(--forest-soft)"},children:[l.jsx("strong",{children:"Note:"})," The WhatsApp number is currently set to a placeholder (",O.phoneDisplay,"). Update it in ",l.jsx("code",{children:"src/config/store-config.ts"})," before going live."]})';
-    out = out.split(setupNote).join('');
+    // It is the right-hand side of `!configured && …`, so something must remain.
+    out = out.split(setupNote).join('null');
   }
 
   // The compiled renderer nests the category label inside its media wrapper.
@@ -338,7 +346,7 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
 
   const products = Math.max(0, facts.products | 0);
   const categories = facts.categories.filter((c) => c && c.name);
-  const rebuilt = facts.blankCopy
+  const rebuilt = facts.blankCopy || (!products && !categories.length)
     ? 'stats:[]'
     : `stats:[{value:"${products}",label:"Curated essentials"},` +
       `{value:"${categories.length}",label:"Skincare categories"},` +
@@ -349,6 +357,12 @@ export function applySkinFacts(text: string, facts: SkinFacts): string {
     (c) => `{slug:"${escapeJs(c.slug)}",name:"${escapeJs(c.name)}",description:"",image:${JSON.stringify(c.image || '')}}`
   );
   out = replaceArrayAfter(out, '$n=[{slug:"cleansers"', `$n=[${tiles.join(',')}]`);
+
+  // The footer's "Shop" column ships with the sample brand's categories, which
+  // lead nowhere in a real store. List this store's own instead.
+  const footer = [{ name: 'Shop All', href: '/shop' }, ...categories.map((c) => ({ name: c.name, href: `/category/${c.slug}` }))]
+    .map((c) => `{label:"${escapeJs(c.name)}",href:"${escapeJs(c.href)}"}`);
+  out = replaceArrayAfter(out, 'footerShop:[', `footerShop:[${footer.join(',')}]`);
 
   out = replaceArrayAfter(out, 'as=[{slug:"morning-ritual"', 'as=[]');
 
@@ -380,9 +394,9 @@ export async function skinFactsFor(
       return match ? gallery(match).find((url) => /^(https:\/\/|\/)/i.test(url)) || '' : '';
     };
     const named = rows
-      .map((c) => ({ name: String(c.name || '').trim() }))
+      .map((c) => ({ name: String(c.name || '').trim(), own: String(c.image_url || '').trim() }))
       .filter((c) => c.name)
-      .map((c) => ({ name: c.name, slug: slugifyCategory(c.name), image: imageFor(c.name) }));
+      .map((c) => ({ name: c.name, slug: slugifyCategory(c.name), image: /^(https:\/\/|\/)/i.test(c.own) ? c.own : imageFor(c.name) }));
     const categories = named.length
       ? named
       : [...new Set(products.map((p) => (p.category || '').trim()).filter(Boolean))].map(

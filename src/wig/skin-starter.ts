@@ -16,12 +16,13 @@
  * /tpl-starter/).
  */
 
-import { fetchStoreBySlug, fetchStoreProducts } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isSkinStarter, parsePalette, resolveTier } from '../lib/theme';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
-import { gallery, type Product, type Store } from '../lib/types';
+import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
+import { applySkinCartKey } from './skin';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
 import { applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
 import { skinPalette, skinPaletteCss } from './skin-palette';
@@ -161,15 +162,25 @@ function starterCategories(
   products: Product[],
   mount: string,
   assetMount: string,
+  rows: StoreCategory[] = [],
 ): Array<{ slug: string; name: string; description: string; image: string }> {
   const seen = new Set<string>();
   const categories: Array<{ slug: string; name: string; description: string; image: string }> = [];
-  for (const product of products) {
-    const name = String(product.category || '').trim();
+  // The owner's saved list (and order) wins; products only fill in when a
+  // store has never saved any categories.
+  const sources = rows.length
+    ? rows.map((row) => {
+        const wanted = String(row.name || '').trim().toLowerCase();
+        const match = products.find((p) => String(p.category || '').trim().toLowerCase() === wanted && gallery(p).length);
+        return { category: row.name, own: String(row.image_url || ''), product: match };
+      })
+    : products.map((product) => ({ category: product.category, own: '', product }));
+  for (const { category, own, product } of sources) {
+    const name = String(category || '').trim();
     const slug = slugify(name);
     if (!name || !slug || seen.has(slug)) continue;
     seen.add(slug);
-    const image = gallery(product)
+    const image = (/^(https:\/\/|\/)/i.test(own) ? own : '') || (product ? gallery(product) : [])
       .map((url) => (url === mount || url.startsWith(`${mount}/`) ? assetMount + url.slice(mount.length) : url))
       .find((url) => /^(https:\/\/|\/)/i.test(url) || /^\/(?!\/)/.test(url)) || '';
     categories.push({
@@ -266,6 +277,7 @@ export function applySkinStarterBundle(
   origin: string,
   products: Product[] = [],
   assetMount = skinStarterMountFor(store.slug),
+  categoryRows: StoreCategory[] = [],
 ): string {
   const name = (store.name || '').trim();
   const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
@@ -356,11 +368,14 @@ export function applySkinStarterBundle(
 
   // 5. this store's own categories and products; never keep the sample categories.
   const storeMount = skinStarterMountFor(store.slug);
-  out = replaceStarterCategories(out, starterCategories(products, storeMount, assetMount));
+  out = replaceStarterCategories(out, starterCategories(products, storeMount, assetMount, categoryRows));
   out = replaceStarterCatalogue(
     out,
     starterProducts(products, storeMount, assetMount),
   );
+
+  // 5b. cart isolation: keyed by the database row, not the reusable slug.
+  out = applySkinCartKey(out, store);
 
   // 6. route table
   out = applySkinStarterBasename(out, skinStarterPublicPathFor(store.slug));
@@ -398,6 +413,7 @@ async function readStarterAsset(
   origin: string,
   assetMount: string,
   products: Product[],
+  categoryRows: StoreCategory[] = [],
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
 
@@ -417,7 +433,7 @@ async function readStarterAsset(
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
   if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + SKIN_HERO_CARD_CSS + heroDesktopCssFor(store.theme);
-  if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount);
+  if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount, categoryRows);
   headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
@@ -465,7 +481,8 @@ export async function skinStarterRoute(
 
   const assetMount = preview ? `${mount}/p` : mount;
   const products = isBundle(rest) ? await fetchStoreProducts(store.id, auth) : [];
-  const asset = await readStarterAsset(env, rest, store, url.origin, assetMount, products);
+  const categoryRows = isBundle(rest) ? await fetchStoreCategories(store.id, auth) : [];
+  const asset = await readStarterAsset(env, rest, store, url.origin, assetMount, products, categoryRows);
   return asset ?? notFound('No such template file.');
 }
 

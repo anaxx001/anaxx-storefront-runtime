@@ -37,7 +37,7 @@ import type { Product, Store, StoreCategory } from '../lib/types';
 import { injectLayer, rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applyStarterCopy, clearStarterDemoImages, starterCopyFor } from './starter-copy';
 import { applyHeroImage } from './hero-image';
-import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
+import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows, isNewWithin } from './store-chrome';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
 
@@ -64,13 +64,13 @@ const PALETTE_TOKENS = [
 ] as const;
 
 /** The bag's localStorage key for one store. */
-export function cartStorageKey(slug: string): string {
-  return `${slug}.cart.v1`;
+export function cartStorageKey(slug: string, storeId = ''): string {
+  return storeId ? `${slug}.${storeId}.cart.v1` : `${slug}.cart.v1`;
 }
 
 /** The wishlist's localStorage key for one store. */
-export function wishlistStorageKey(slug: string): string {
-  return `${slug}.wishlist.v1`;
+export function wishlistStorageKey(slug: string, storeId = ''): string {
+  return storeId ? `${slug}.${storeId}.wishlist.v1` : `${slug}.wishlist.v1`;
 }
 
 /** The token the template presents to itself as its data credential. */
@@ -140,7 +140,11 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
  */
 /** Make homepage merchandising owner-controlled instead of position-based. */
 export function applyStarterProductFlags(text: string): string {
-  return text.replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new');
+  return text
+    .replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new,createdAt:e.created_at||""')
+    // Recent additions: newest uploads first, by the same timestamp as NEW.
+    .replace('u=n.filter(a=>a.isNew).slice(0,3)', 'u=[...n].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,3)')
+    .replace('case"newest":return[...y].sort((k,_)=>+!!_.isNew-+!!k.isNew)', 'case"newest":return[...y].sort((k,_)=>String(_.createdAt).localeCompare(String(k.createdAt)))');
 }
 
 export function applyStarterBasename(text: string, basename: string): string {
@@ -235,8 +239,8 @@ window.__STORE_CONFIG__ = {
      bag key is the one the bundle is rewritten to use (src/wig/starter-copy.ts);
      the wishlist key is the layer's own. Two stores never share either. */
   base: ${jsStr(starterPublicPathFor(store.slug))},
-  cartKey: ${jsStr(cartStorageKey(store.slug))},
-  wishlistKey: ${jsStr(wishlistStorageKey(store.slug))},
+  cartKey: ${jsStr(cartStorageKey(store.slug, store.id))},
+  wishlistKey: ${jsStr(wishlistStorageKey(store.slug, store.id))},
   palette: ${JSON.stringify(palette, null, 2)},
 };
 `;
@@ -335,7 +339,7 @@ async function readStarterAsset(
     // Every word the template ships with belongs to the store it was designed
     // for, so the copy map is applied here, in memory: nothing on disk changes.
     const starterCopy = starterCopyFor(store);
-    text = applyStarterCopy(text, starterCopy, cartStorageKey(store.slug));
+    text = applyStarterCopy(text, starterCopy, cartStorageKey(store.slug, store.id));
     text = applyStarterProductFlags(text);
     text = applyStarterCategories(text, categories);
     // Replace the source hero path before rewriteTreeRefs changes it to the
@@ -447,7 +451,9 @@ export function repointMountPaths<T>(value: T, mount: string, assetMount: string
 }
 
 export function productRowsFor(products: Product[], mount?: string, assetMount?: string) {
-  const rows = products.slice(0, STARTER_PRODUCT_CAP);
+  const rows = products
+    .slice(0, STARTER_PRODUCT_CAP)
+    .map((p) => ({ ...p, is_new: isNewWithin(p.created_at) }));
   return mount && assetMount ? repointMountPaths(rows, mount, assetMount) : rows;
 }
 

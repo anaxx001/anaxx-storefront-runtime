@@ -38,6 +38,7 @@ import {
   heroImagesFor,
   heroPositionFor,
 } from './hero-image';
+import { isNewWithin } from './store-chrome';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
 
@@ -341,7 +342,8 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       // The featured rail is a four-up grid; the owner's first four pieces in
       // sort order fill it. No is_new column exists upstream.
       featured: catalogueProducts.length < 4,
-      isNew: false,
+      isNew: isNewWithin(p.created_at),
+      createdAt: p.created_at ?? null,
       category: idForName.get(categoryName.toLowerCase()) ?? catalogueCategories[0]?.id ?? 'collection',
       // No merchandising collection column exists upstream. Empty means the
       // template's chips row is simply empty, never a guessed collection.
@@ -436,7 +438,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   ];
 
   const storeJson: Record<string, unknown> = {
-    id: wigId(store.slug, 'store'),
+    id: wigId(store.id ? `${store.slug}-${store.id}` : store.slug, 'store'),
     /*
      * preview:true in the template means "no messaging connected": it blanks the
      * WhatsApp number and labels the contact page as a preview studio. That is

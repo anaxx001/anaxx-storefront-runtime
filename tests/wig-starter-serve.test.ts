@@ -45,8 +45,8 @@ describe('the starter store config', () => {
   it('publishes the per-store keys and the router base to the client', () => {
     const config = generateStoreConfig(store, '/tpl-starter/starter-qa-test', false, '');
     expect(config).toContain(`base: "${starterPublicPathFor(store.slug)}"`);
-    expect(config).toContain(`cartKey: "${cartStorageKey(store.slug)}"`);
-    expect(config).toContain(`wishlistKey: "${wishlistStorageKey(store.slug)}"`);
+    expect(config).toContain(`cartKey: "${cartStorageKey(store.slug, store.id)}"`);
+    expect(config).toContain(`wishlistKey: "${wishlistStorageKey(store.slug, store.id)}"`);
     expect(starterPublicPathFor(store.slug)).toBe('/s/starter-qa-test');
     expect(starterMountFor(store.slug)).toBe('/tpl-starter/starter-qa-test');
   });
@@ -72,7 +72,7 @@ describe('the served starter bundle', () => {
   });
 
   it('carries no store-specific word when a store has said nothing', () => {
-    const rendered = applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug));
+    const rendered = applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug, store.id));
     expect(/elora/i.test(rendered)).toBe(false);
     expect(rendered).not.toContain('velora.cart.v1');
   });
@@ -92,7 +92,7 @@ describe('the served starter bundle', () => {
         },
       },
     } as unknown as Store;
-    const rendered = applyStarterCopy(bundle, starterCopyFor(renamed), cartStorageKey(store.slug));
+    const rendered = applyStarterCopy(bundle, starterCopyFor(renamed), cartStorageKey(store.slug, store.id));
     expect(rendered).toContain('children:"Most wanted"');
     expect(rendered).toContain('children:"Just landed"');
     expect(rendered).not.toContain('children:"Bestsellers"');
@@ -100,7 +100,7 @@ describe('the served starter bundle', () => {
   });
 
   it('falls back to a neutral heading, never to no heading', () => {
-    const rendered = applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug));
+    const rendered = applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug, store.id));
     const values = starterCopyFor(store);
     expect(rendered).toContain(`children:"${values['home.bestsellers.heading']}"`);
     expect(rendered).toContain(`children:"${values['home.new.heading']}"`);
@@ -108,12 +108,12 @@ describe('the served starter bundle', () => {
 
   it('uses the store own basename and the store own bag key', () => {
     const rendered = applyStarterBasename(
-      applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug)),
+      applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug, store.id)),
       starterPublicPathFor(store.slug)
     );
     expect(rendered).toContain('"/s/starter-qa-test"');
     expect(rendered).not.toContain('basename:t="/"');
-    expect(rendered).toContain('"starter-qa-test.cart.v1"');
+    expect(rendered).toContain(JSON.stringify(cartStorageKey(store.slug, store.id)));
     expect(rendered).not.toContain('velora.cart.v1');
   });
 
