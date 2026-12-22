@@ -232,7 +232,7 @@ export function paletteLayerCss(themeRaw: unknown): string | null {
     try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
   }
   const wordmarkUrl = typeof theme.wordmark_image_url === 'string' ? theme.wordmark_image_url.trim() : '';
-  const wordmarkNeeded = /^https:\/\//i.test(wordmarkUrl) && wordmarkUrl.includes('wordmark-');
+  const wordmarkNeeded = /^https:\/\//i.test(wordmarkUrl);
   const wordmarkCss = wordmarkNeeded ? [
     '/* Uploaded wordmark: image-only lockup with full opacity and legible sizing. */',
     '.site-header .wordmark:has(.wordmark__image) { display:inline-flex !important; flex:0 0 auto !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; justify-self:start !important; gap:0 !important; width:auto !important; height:auto !important; min-width:0 !important; min-height:0 !important; max-width:min(320px,32vw) !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; aspect-ratio:auto !important; overflow:visible !important; }',

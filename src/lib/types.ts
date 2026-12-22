@@ -56,6 +56,8 @@ export interface Product {
   is_visible?: boolean;
   is_featured?: boolean;
   is_new?: boolean;
+  /** Upload time (timestamptz, UTC). Drives NEW badges and recent additions. */
+  created_at?: string | null;
   sort_order: number | null;
 }
 

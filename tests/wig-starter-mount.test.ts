@@ -226,7 +226,7 @@ describe('the served starter is trimmed to the lean page set', () => {
     expect(js).not.toContain('children:"Collections"');
     // still this store's own build, not another store's
     expect(js).toContain('/s/starter-qa-test');
-    expect(js).toContain('"starter-qa-test.cart.v1"');
+    expect(js).toContain('"starter-qa-test.store-starter.cart.v1"');
   });
 
   it('serves the page with the layer that paints the badge and retargets dead links', async () => {

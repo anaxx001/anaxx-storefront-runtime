@@ -128,6 +128,84 @@ export function whatsappFloatFor(
   );
 }
 
+/**
+ * theme.text_overrides: { "default wording": "store wording" }. `{store}` stands
+ * for the store name on both sides. Empty values keep the default, so a cleared
+ * field can never leave a hole in the layout.
+ */
+export function textOverridesFor(themeRaw: unknown, storeName = ''): Record<string, string> {
+  let raw = themeOf(themeRaw).text_overrides;
+  if (typeof raw === 'string') raw = themeOf(raw);
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const fill = (v: string) => v.split('{store}').join(storeName).replace(/\s+/g, ' ').trim();
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>).slice(0, 800)) {
+    const from = fill(key);
+    const to = fill(text(value).slice(0, 2000));
+    if (from && to && from !== to) out[from] = to;
+  }
+  return out;
+}
+
+export interface HeroCardSettings {
+  hidden: boolean;
+  hideLabel: boolean;
+  hideTitle: boolean;
+  hideText: boolean;
+  buttonText: string;
+  buttonHref: string;
+}
+
+/** A destination the card button may open. Anything else yields no button. */
+export function heroCardHref(value: unknown, store: { slug: string; whatsapp_number?: string | null }): string {
+  const raw = text(value);
+  if (raw.toLowerCase() === 'whatsapp') return whatsappHref(store);
+  if (/^https:\/\/[^\s"'<>]+$/i.test(raw) || /^#[A-Za-z][\w-]*$/.test(raw)) return raw;
+  if (/^\/(?!\/)[^\s"'<>\\]*$/.test(raw)) return raw.startsWith('/s/') ? raw : `/s/${store.slug}${raw}`;
+  return '';
+}
+
+export function heroCardFor(
+  themeRaw: unknown,
+  store: { slug: string; whatsapp_number?: string | null }
+): HeroCardSettings | null {
+  let raw = themeOf(themeRaw).hero_card;
+  if (typeof raw === 'string') raw = themeOf(raw);
+  if (!raw || typeof raw !== 'object') return null;
+  const c = raw as Record<string, unknown>;
+  return {
+    hidden: c.hidden === true,
+    hideLabel: c.hide_label === true,
+    hideTitle: c.hide_title === true,
+    hideText: c.hide_text === true,
+    buttonText: text(c.button_text).slice(0, 40),
+    buttonHref: heroCardHref(c.button_url, store),
+  };
+}
+
+/**
+ * Header wordmark position as plain CSS, so it survives client-side navigation.
+ * The navigation takes its own row, which is what guarantees no overlap.
+ */
+export function wordmarkPositionCss(themeRaw: unknown): string {
+  const position = wordmarkPositionFor(themeRaw);
+  // No saved choice keeps the template's own placement (some centre on phones).
+  if (!text(themeOf(themeRaw).wordmark_position)) return '';
+  const row = ':is(.header-inner,.site-header__inner)';
+  const columns =
+    position === 'center' ? 'minmax(0,1fr) auto minmax(0,1fr)' : position === 'right' ? 'auto minmax(0,1fr) auto auto' : 'auto auto minmax(0,1fr)';
+  const brandCol = position === 'center' ? '2' : position === 'right' ? '4' : '2';
+  const justify = position === 'center' ? 'center' : position === 'right' ? 'end' : 'start';
+  return (
+    `${row}{display:grid!important;grid-template-columns:${columns}!important;align-items:center;column-gap:10px;height:auto!important;min-height:64px}\n` +
+    `${row}>:is(.hamburger,.site-header__menu){grid-column:1;grid-row:1;justify-self:start}\n` +
+    `${row}>:is(#ax,.brand,.wordmark){grid-column:${brandCol};grid-row:1;justify-self:${justify}!important;min-width:0;max-width:46vw!important;margin:0!important;position:static!important;transform:none!important}\n` +
+    `${row}>:is(#ax,.brand,.wordmark) img{max-width:100%!important}\n` +
+    `${row}>:is(.header-actions,.site-header__actions){grid-column:3;grid-row:1;justify-self:end;margin:0!important}\n` +
+    `${row}>:is(.main-nav,.site-nav){grid-column:1/-1;grid-row:2;justify-self:${position === 'center' ? 'center' : 'start'};padding-bottom:6px}`
+  );
+}
+
 function copyFor(themeRaw: unknown, key: string, fallback: string): string {
   const theme = themeOf(themeRaw);
   const direct = text(theme[`copy_${key}`]) || text(theme[key]);
@@ -144,7 +222,7 @@ function copyFor(themeRaw: unknown, key: string, fallback: string): string {
  * The additive stylesheet every tenant gets: uploaded wordmark, the floating
  * WhatsApp button, NEW badges, and a single-line mobile trust row.
  */
-export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean } = {}): string {
+export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean; hasWhatsApp?: boolean } = {}): string {
   const rules: string[] = [];
 
   // Uploaded wordmark replaces the sample word: the text stays in the DOM for
@@ -156,11 +234,13 @@ export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean 
       'background-repeat:no-repeat;background-size:contain;vertical-align:middle;flex:none}'
   );
 
-  // One floating entry point per storefront, replacing every native trigger so
-  // the placement and behaviour cannot drift between templates.
+  // One floating entry point per storefront. Only the templates' own floating
+  // button is removed; order, product and checkout links must stay usable.
   rules.push(
-    'a[href*="wa.me"]:not(.ax-wa),a[href*="api.whatsapp.com"]:not(.ax-wa),' +
-      'a[href*="whatsapp.com/send"]:not(.ax-wa){display:none!important}\n' +
+    (opts.hasWhatsApp === false
+      ? 'a[href*="wa.me"]{display:none!important}\n'
+      : '') +
+      '.wa-float{display:none!important}\n' +
       '.ax-wa{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));' +
       'z-index:80;display:inline-flex;align-items:center;gap:.55rem;padding:.72rem 1rem;border-radius:999px;' +
       'background:#25d366;color:#fff;text-decoration:none;box-shadow:0 12px 30px rgba(9,26,18,.26);' +
@@ -184,6 +264,12 @@ export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean 
       'padding:.34rem .48rem .32rem;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.22);' +
       'pointer-events:none;text-transform:uppercase}'
   );
+
+  rules.push(
+    '.ax-card-btn{display:inline-block;margin-top:.7rem;padding:.55rem .9rem;border-radius:6px;background:#14211c;color:#fff;font:600 .72rem/1.2 system-ui,sans-serif;letter-spacing:.06em;text-decoration:none;text-transform:uppercase;pointer-events:auto}'
+  );
+  const position = wordmarkPositionCss(themeRaw);
+  if (position) rules.push(position);
 
   if (opts.trustedMobileRow !== false) {
     rules.push(
@@ -210,80 +296,56 @@ export interface ChromeScriptOptions {
   /** Absolute URL that answers { products: [{ id, slug, created_at, is_new }] }. */
   newnessUrl?: string;
   /** Absolute URL of the store's own product JSON, used to validate a cart. */
-  cartKey?: string;
   /** Where the wide hero is allowed to swap; empty disables the responsive swap. */
   wideHero?: boolean;
 }
 
 /** The client half: wordmark artwork, header position, hero swap, NEW badges, cart hygiene. */
 export function chromeScript(
-  store: { slug: string; theme?: unknown; whatsapp_number?: string | null },
+  store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   opts: ChromeScriptOptions = {}
 ): string {
   const theme = themeOf(store.theme);
   const config = {
     slug: store.slug,
     wordmark: wordmarkImageFor(theme),
-    wordmarkPosition: wordmarkPositionFor(theme),
+    text: textOverridesFor(theme, text(store.name)),
+    hasText: Object.keys(textOverridesFor(theme, text(store.name))).length > 0,
+    card: heroCardFor(theme, store),
     heroDesktop: text(theme.hero_desktop_image_url),
     heroMobile: text(theme.hero_mobile_image_url),
     newness: opts.newnessUrl || '',
-    cartKey: opts.cartKey || `${store.slug}_cart_v1`,
+    staleKeys: store.id
+      ? ['cart', 'cart_v1', 'cart_items', 'bag', 'anaxx_cart', 'anaxx-cart', 'anaxx_cart_v1',
+         `${store.slug}_cart_v1`, `${store.slug}.cart.v1`, `hair-growth:${store.slug}:cart:v2`]
+      : [],
     wideHero: opts.wideHero !== false,
   };
   const json = JSON.stringify(config).replace(/</g, '\\u003c');
   const script = `(function(){
 var CFG=${json};
 var d=document;
+var freshSlug={},freshName={};
 function one(sel){return d.querySelector(sel)}
 function all(sel){return d.querySelectorAll(sel)}
 function paintWordmark(){
   if(!CFG.wordmark)return;
-  var el=one('.brand__wordmark')||one('.brand');
-  if(!el)return;
-  el.classList.add('ax-wm');
-  el.style.backgroundImage='url("'+CFG.wordmark+'")';
-  if(el.getAttribute('data-ax-wm-sized')==='1')return;
+  var el=one('.brand__wordmark')||one('.site-header .wordmark__text')||one('.brand');
+  if(!el||el.tagName==='IMG'||el.querySelector('img')||el.getAttribute('data-ax-wm-sized'))return;
+  el.setAttribute('data-ax-wm-sized','0');
   var probe=new Image();
   probe.onload=function(){
     var mobile=window.innerWidth<768;
-    var h=mobile?24:30;
-    var w=Math.round(h*(probe.naturalWidth/probe.naturalHeight));
-    var cap=Math.round(window.innerWidth*(mobile?0.44:0.3));
-    if(w>cap){w=cap;h=Math.round(w*(probe.naturalHeight/probe.naturalWidth))}
+    var h=mobile?40:48;
+    var w=Math.round(h*(probe.naturalWidth/probe.naturalHeight))||h*4;
+    var cap=Math.round(window.innerWidth*(mobile?0.42:0.22));
+    if(w>cap){h=Math.round(h*cap/w);w=cap}
+    el.classList.add('ax-wm');
+    el.style.backgroundImage='url("'+CFG.wordmark+'")';
     el.style.width=w+'px';el.style.height=h+'px';
     el.setAttribute('data-ax-wm-sized','1');
   };
-  probe.onerror=function(){el.classList.remove('ax-wm')};
   probe.src=CFG.wordmark;
-}
-function placeWordmark(){
-  var brand=one('.brand');
-  if(!brand)return;
-  var pos=CFG.wordmarkPosition||'left';
-  var row=brand.parentElement;
-  if(row){
-    var st=getComputedStyle(row);
-    if(st.position==='static')row.style.position='relative';
-    brand.style.position='';brand.style.left='';brand.style.transform='';
-    brand.style.marginLeft='';brand.style.marginRight='';brand.style.order='';
-    if(pos==='center'){
-      brand.style.position='absolute';brand.style.left='50%';brand.style.transform='translateX(-50%)';
-      brand.style.maxWidth=window.innerWidth<768?'56%':'46%';brand.style.justifyContent='center';
-      brand.style.display='flex';brand.style.alignItems='center';
-      row.style.paddingLeft=window.innerWidth<768?'':'0';
-    }else if(pos==='right'){
-      brand.style.order='9';brand.style.marginLeft='auto';
-      row.style.display='flex';row.style.alignItems='center';
-    }else{
-      brand.style.order='';
-    }
-  }
-  d.documentElement.setAttribute('data-ax-wm',pos);
-  var cls=one('.main-nav');
-  if(cls){
-    cls.style.paddingInlineStart=pos==='center'&&window.innerWidth>=900?'0':'';
-  }
 }
 function paintHero(){
   if(!CFG.wideHero)return;
@@ -304,110 +366,150 @@ function badges(){
   if(!CFG.newness)return;
   fetch(CFG.newness,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(data){
     if(!data||!Array.isArray(data.products))return;
-    var fresh={};
-    data.products.forEach(function(p){if(p&&p.is_new)fresh[String(p.slug)]=1});
-    if(!Object.keys(fresh).length)return;
-    var mark=function(){
-      var links=all('a[href*="/product/"]');
-      for(var i=0;i<links.length;i++){
-        var a=links[i];
-        var href=a.getAttribute('href')||'';
-        var slug=href.split('/product/')[1];
-        if(!slug)continue;
-        slug=slug.split(/[?#]/)[0].replace(/\\/+$/,'');
-        if(!fresh[slug])continue;
-        var host=a,depth=0;
-        while(host&&depth<4&&!host.querySelector('img')){host=host.parentElement;depth++}
-        if(!host)continue;
-        if(host.querySelector('.ax-new'))continue;
-        if(getComputedStyle(host).position==='static')host.setAttribute('data-ax-card','1');
-        var pill=d.createElement('span');
-        pill.className='ax-new';
-        pill.textContent='NEW';
-        host.appendChild(pill);
-      }
-    };
-    mark();
-    if(d.body&&window.MutationObserver){
-      var obs=new MutationObserver(mark);
-      obs.observe(d.body,{childList:true,subtree:true});
-      setTimeout(function(){try{obs.disconnect()}catch(e){}},20000);
-    }
+    data.products.forEach(function(p){
+      if(!p||!p.is_new)return;
+      if(p.slug)freshSlug[String(p.slug)]=1;
+      if(p.name)freshName[String(p.name).trim().toLowerCase()]=1;
+    });
+    markNew();
   }).catch(function(){});
 }
+function markNew(){
+  var hits=[];
+  var links=all('a[href*="/product/"]');
+  for(var i=0;i<links.length;i++){
+    var slug=(links[i].getAttribute('href')||'').split('/product/')[1];
+    if(slug&&freshSlug[slug.split(/[?#]/)[0].replace(/\\/+$/,'')])hits.push(links[i]);
+  }
+  var titles=all('main h2,main h3,main h4,main [class*="name"],main [class*="title"]');
+  for(var j=0;j<titles.length;j++){
+    if(freshName[(titles[j].textContent||'').trim().toLowerCase()])hits.push(titles[j]);
+  }
+  for(var k=0;k<hits.length;k++){
+    var host=hits[k],depth=0;
+    while(host&&depth<5&&!host.querySelector('img')){host=host.parentElement;depth++}
+    if(!host||host.tagName==='MAIN'||host.tagName==='BODY')continue;
+    if(host.querySelectorAll('img').length>6||host.querySelector('.ax-new,.badge--new'))continue;
+    if(getComputedStyle(host).position==='static')host.setAttribute('data-ax-card','1');
+    var pill=d.createElement('span');
+    pill.className='ax-new';
+    pill.setAttribute('data-ax-skip','1');
+    pill.textContent='NEW';
+    host.appendChild(pill);
+  }
+}
+/* Store-edited wording: exact default text -> the store's own words. */
+function applyText(){
+  if(!CFG.hasText||!d.body)return;
+  var walker=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT,null),node;
+  while((node=walker.nextNode())){
+    var parent=node.parentElement;
+    if(!parent||/^(SCRIPT|STYLE|TEXTAREA)$/.test(parent.tagName)||parent.hasAttribute('data-ax-skip'))continue;
+    var raw=node.nodeValue||'',key=raw.replace(/\\s+/g,' ').trim();
+    if(!key||node.__axText===raw)continue;
+    if(!Object.prototype.hasOwnProperty.call(CFG.text,key))continue;
+    var next=(/^\\s/.test(raw)?' ':'')+CFG.text[key]+(/\\s$/.test(raw)?' ':'');
+    node.__axText=next;
+    node.nodeValue=next;
+  }
+  var attrs=['placeholder','aria-label','alt'];
+  var els=d.body.querySelectorAll('[placeholder],[aria-label],img[alt]');
+  for(var i=0;i<els.length;i++){
+    for(var a=0;a<attrs.length;a++){
+      var v=els[i].getAttribute(attrs[a]);
+      if(v&&Object.prototype.hasOwnProperty.call(CFG.text,v.trim())&&CFG.text[v.trim()]!==v)els[i].setAttribute(attrs[a],CFG.text[v.trim()]);
+    }
+  }
+}
+/* The content card over the hero: per-element visibility and its own button. */
+function heroCard(){
+  var c=CFG.card;
+  if(!c)return;
+  var el=one('.hero__floating');
+  if(!el)return;
+  var hide=function(sel,on){var n=el.querySelector(sel);if(n&&on)n.style.display='none'};
+  if(c.hidden){el.style.display='none';return}
+  hide('.hero__floating-label',c.hideLabel);
+  hide('.hero__floating-title',c.hideTitle);
+  hide('.hero__floating-text',c.hideText);
+  if(c.buttonText&&c.buttonHref&&!el.querySelector('.ax-card-btn')){
+    var a=d.createElement('a');
+    a.className='ax-card-btn';
+    a.setAttribute('data-ax-skip','1');
+    a.textContent=c.buttonText;
+    a.href=c.buttonHref;
+    if(/^https:/.test(c.buttonHref)){a.target='_blank';a.rel='noopener'}
+    el.appendChild(a);
+  }
+}
+/* Trust icons follow the wording next to them, including edited wording. */
+var TRUST_ICONS={
+  truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
+  sparkle:'<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/>'
+};
+function trustIcons(){
+  var items=all('.trust-bar__item');
+  for(var i=0;i<items.length;i++){
+    var title=items[i].querySelector('.trust-bar__title'),box=items[i].querySelector('.trust-bar__icon');
+    if(!title||!box)continue;
+    var t=(title.textContent||'').toLowerCase();
+    var name=/deliver|shipping|dispatch/.test(t)?'truck':/support|order|whatsapp|chat|help/.test(t)?'chat':
+      /authentic|secure|genuine|quality|guarantee|checked/.test(t)?'shield':'sparkle';
+    if(box.getAttribute('data-ax-icon')===name)continue;
+    box.setAttribute('data-ax-icon',name);
+    box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TRUST_ICONS[name]+'</svg>';
+  }
+}
+/* Carts are keyed by the store's database id. The old slug-keyed bags are what
+   let a deleted store's contents reappear under a reused address, so drop them. */
 function cart(){
-  var legacy=['cart','cart_v1','cart_items','bag','anaxx_cart','anaxx-cart','anaxx_cart_v1'];
-  for(var i=0;i<legacy.length;i++){try{if(localStorage.getItem(legacy[i]))localStorage.removeItem(legacy[i])}catch(e){}}
-  if(!CFG.newness)return;
-  var key=CFG.cartKey;
-  var raw=null;
-  try{raw=localStorage.getItem(key)}catch(e){return}
-  if(!raw)return;
-  var items=null;
-  try{items=JSON.parse(raw)}catch(e){try{localStorage.removeItem(key)}catch(_){}return}
-  if(!Array.isArray(items))return;
-  if(!items.length)return;
-  fetch(CFG.newness,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(data){
-    if(!data||!Array.isArray(data.products))return;
-    var known={},matched=0;
-    data.products.forEach(function(p){
-      if(!p)return;
-      if(p.id)known[String(p.id)]=1;
-      if(p.slug)known[String(p.slug)]=1;
-    });
-    var kept=[];
-    for(var i=0;i<items.length;i++){
-      var it=items[i];
-      if(!it||typeof it!=='object')continue;
-      var pid=it.productId||it.product_id||(it.product&&it.product.id)||it.id||it.slug;
-      var sid=it.storeSlug||it.store_slug||(it.store&&it.store.slug);
-      if(sid&&String(sid)!==CFG.slug)continue;
-      if(pid&&known[String(pid)]){kept.push(it);matched++}
-    }
-    if(!data.products.length){
-      try{localStorage.setItem(key,'[]')}catch(e){}
-      return;
-    }
-    if(!matched)return;
-    if(kept.length!==items.length){
-      try{localStorage.setItem(key,JSON.stringify(kept))}catch(e){}
-    }
-  }).catch(function(){});
+  for(var i=0;i<CFG.staleKeys.length;i++){try{localStorage.removeItem(CFG.staleKeys[i])}catch(e){}}
+}
+/* A store that has written no benefits shows no row of bare icons. */
+function emptyTrust(){
+  var items=all('.trust-bar__item');
+  for(var i=0;i<items.length;i++){
+    var empty=!(items[i].textContent||'').trim();
+    items[i].style.display=empty?'none':'';
+    var bar=items[i].closest('.trust-bar');
+    if(bar)bar.style.display=Array.prototype.some.call(all('.trust-bar__item'),function(x){return(x.textContent||'').trim()})?'':'none';
+  }
+}
+function remount(){try{emptyTrust();paintWordmark();paintHero();heroCard();trustIcons();markNew()}catch(e){}}
+var queued=false;
+function onMutate(){
+  try{applyText()}catch(e){}
+  if(queued)return;queued=true;
+  requestAnimationFrame(function(){queued=false;remount()});
 }
 function boot(){
-  paintWordmark();placeWordmark();paintHero();badges();cart();
+  badges();cart();onMutate();
+  if(window.MutationObserver)new MutationObserver(onMutate).observe(d.body,{childList:true,subtree:true,characterData:true});
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot);else boot();
-// The served bundle is client rendered: .brand/.hero__media-img usually mount
-// after this script has run, so a boot-time pass finds nothing and the uploaded
-// wordmark never paints. Re-apply once the real nodes appear.
-function remount(){try{paintWordmark();placeWordmark();paintHero()}catch(e){}}
-try{
-  var mo=new MutationObserver(function(){remount()});
-  mo.observe(d.documentElement,{childList:true,subtree:true});
-  setTimeout(function(){remount();try{mo.disconnect()}catch(e){}},15000);
-}catch(e){}
-addEventListener('resize',function(){placeWordmark();paintHero()},{passive:true});
+addEventListener('resize',function(){paintHero()},{passive:true});
 })();`;
   return `<script data-ax-chrome>${script}</script>`;
 }
 
 /** Everything a template page needs in <head>: favicon, wordmark and chrome CSS. */
 export function storeChromeHead(
-  store: { slug: string; theme?: unknown; whatsapp_number?: string | null },
+  store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   fallbackFavicon: string,
   opts: { trustedMobileRow?: boolean } = {}
 ): string {
   return (
     faviconTags(store.theme, fallbackFavicon) +
     '\n    ' +
-    chromeCss(store.theme, opts).trim()
+    chromeCss(store.theme, { ...opts, hasWhatsApp: !!whatsappNumberFor(store) }).trim()
   );
 }
 
 /** Everything a template page needs before </body>: the floating button and the client harness. */
 export function storeChromeBody(
-  store: { slug: string; theme?: unknown; whatsapp_number?: string | null },
+  store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   newnessUrl: string,
   opts: { wideHero?: boolean; whatsappLabel?: string } = {}
 ): string {
@@ -416,7 +518,6 @@ export function storeChromeBody(
   const script = chromeScript(store, {
     newnessUrl,
     wideHero: opts.wideHero,
-    cartKey: `${store.slug}_cart_v1`,
   });
   return `${button ? `\n    ${button}` : ''}\n    ${script}\n  `;
 }
@@ -424,7 +525,7 @@ export function storeChromeBody(
 /** Inject the head block and the pre-</body> block into a served HTML shell. */
 export function applyStoreChrome(
   html: string,
-  store: { slug: string; theme?: unknown; whatsapp_number?: string | null },
+  store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   fallbackFavicon: string,
   newnessUrl: string,
   opts: { trustedMobileRow?: boolean; wideHero?: boolean; whatsappLabel?: string } = {}
@@ -455,13 +556,15 @@ export function isNewWithin(createdAt: unknown, now = Date.now()): boolean {
 
 /** Newness rows the client harness reads: id + slug + explicit is_new flag. */
 export function newnessRows(
-  products: Array<{ id?: string; slug?: string | null; created_at?: string | null; is_new?: boolean | null }>,
+  products: Array<{ id?: string; slug?: string | null; name?: string | null; created_at?: string | null }>,
   now = Date.now()
-): Array<{ id: string; slug: string; created_at: string | null; is_new: boolean }> {
+): Array<{ id: string; slug: string; name: string; created_at: string | null; is_new: boolean }> {
   return products.map((p) => ({
     id: String(p.id || ''),
     slug: String(p.slug || ''),
+    name: String(p.name || ''),
     created_at: p.created_at || null,
-    is_new: p.is_new === true || isNewWithin(p.created_at, now),
+    // Date only: the old manual is_new flag never expired.
+    is_new: isNewWithin(p.created_at, now),
   }));
 }

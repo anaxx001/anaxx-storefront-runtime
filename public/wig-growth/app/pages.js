@@ -253,7 +253,9 @@ function Home() {
   const { hero, benefits, promotion } = store;
   const featured = products.filter((p) => p.featured);
   const spotlight = featured.length ? featured : products.slice(0, 4);
-  const recent = products.filter((p) => p.isNew && !spotlight.includes(p));
+  const recent = [...products]
+    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
+    .slice(0, 4);
   const heroImages = hero.images || { left: "", center: hero.image || "", right: "" };
   const heroFrames = hero.mobileImage
     ? [["center", hero.mobileImage]]
@@ -399,7 +401,7 @@ function Shop() {
     "price-asc": (a, b) => a.minimum - b.minimum,
     "price-desc": (a, b) => b.minimum - a.minimum,
     name: (a, b) => a.name.localeCompare(b.name),
-    newest: (a, b) => Number(!!b.isNew) - Number(!!a.isNew),
+    newest: (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
     featured: (a, b) => Number(!!b.featured) - Number(!!a.featured),
   };
   if (Object.hasOwn(sorts, get("sort"))) filtered.sort(sorts[get("sort")]);
