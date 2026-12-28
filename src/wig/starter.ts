@@ -142,9 +142,9 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
 export function applyStarterProductFlags(text: string): string {
   return text
     .replace('featured:t<8,isNew:t<3', 'featured:!!e.is_featured,isNew:!!e.is_new,createdAt:e.created_at||""')
-    // Recent additions: newest uploads first, by the same timestamp as NEW.
-    .replace('u=n.filter(a=>a.isNew).slice(0,3)', 'u=[...n].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,3)')
-    .replace('case"newest":return[...y].sort((k,_)=>+!!_.isNew-+!!k.isNew)', 'case"newest":return[...y].sort((k,_)=>String(_.createdAt).localeCompare(String(k.createdAt)))');
+    // Recent additions: newest uploads first, by UTC-parsed timestamp (timezone-safe).
+    .replace('u=n.filter(a=>a.isNew).slice(0,3)', 'u=[...n].sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)).slice(0,3)')
+    .replace('case"newest":return[...y].sort((k,_)=>+!!_.isNew-+!!k.isNew)', 'case"newest":return[...y].sort((k,_)=>(Date.parse(_.createdAt)||0)-(Date.parse(k.createdAt)||0))');
 }
 
 export function applyStarterBasename(text: string, basename: string): string {

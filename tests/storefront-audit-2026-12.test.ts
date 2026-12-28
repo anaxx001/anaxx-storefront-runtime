@@ -3,9 +3,11 @@ import { transformSync } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import {
-  chromeCss, chromeScript, heroCardFor, newnessRows, textOverridesFor, wordmarkPositionCss,
+  applyStoreChrome, chromeCss, chromeScript, heroCardFor, newnessRows, textOverridesFor, wordmarkPositionCss,
 } from '../src/wig/store-chrome';
+import { applyDecorativeImages, SKIN_HERO_CARD_CSS } from '../src/wig/hero-image';
 import { applySkinCartKey, applySkinBundle, skinCartKey } from '../src/wig/skin';
+import { applySkinStarterBundle } from '../src/wig/skin-starter';
 import { applyStarterProductFlags, productRowsFor, cartStorageKey } from '../src/wig/starter';
 import type { Product, Store } from '../src/lib/types';
 
@@ -28,9 +30,66 @@ describe('NEW badges', () => {
 });
 
 describe('recent additions', () => {
-  it('wig starter orders by upload time', () => {
-    const out = applyStarterProductFlags('featured:t<8,isNew:t<3;u=n.filter(a=>a.isNew).slice(0,3)');
-    expect(out).toContain('b.createdAt).localeCompare');
+  it('wig starter orders by parsed UTC upload time (timezone-safe)', () => {
+    const out = applyStarterProductFlags('featured:t<8,isNew:t<3;u=n.filter(a=>a.isNew).slice(0,3);case"newest":return[...y].sort((k,_)=>+!!_.isNew-+!!k.isNew)');
+    expect(out).toContain('Date.parse(b.createdAt)||0');
+    expect(out).toContain('Date.parse(_.createdAt)||0');
+    expect(out).not.toContain('localeCompare');
+  });
+  it('skincare starter includes createdAt/isNew and sorts home grid newest-first', () => {
+    const dir = 'public/skin-starter/assets';
+    const file = readdirSync(dir).find((f) => /^index-.*\.js$/.test(f))!;
+    const bundle = readFileSync(`${dir}/${file}`, 'utf8');
+    const out = applySkinStarterBundle(
+      bundle,
+      { ...store, theme: { template: 'skin-starter' } } as unknown as Store,
+      'https://x.test',
+      [
+        { id: 'old', name: 'Old', price: 1000, created_at: hoursAgo(240), category: 'Serums', images: [] } as unknown as Product,
+        { id: 'new', name: 'Fresh', price: 2000, created_at: hoursAgo(2), category: 'Serums', images: [] } as unknown as Product,
+      ]
+    );
+    expect(out).toContain('"createdAt":');
+    expect(out).toContain('Date.parse(k.createdAt)||0');
+    expect(() => transformSync(out, { loader: 'js', format: 'esm' })).not.toThrow();
+  });
+});
+
+describe('responsive hero image isolation', () => {
+  it('never switches mobile hero to desktop banner when mobile hero is empty', async () => {
+    const theme = {
+      hero_image_url: 'https://img.test/main.jpg',
+      hero_desktop_image_url: 'https://img.test/desktop.jpg',
+    };
+    const dom = new JSDOM(
+      `<body><img class="hero__media-img" src="https://img.test/main.jpg">${chromeScript({ ...store, theme })}</body>`,
+      { runScripts: 'dangerously', pretendToBeVisual: true }
+    );
+    dom.window.matchMedia = (q: string) => ({ matches: false, media: q } as MediaQueryList);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(dom.window.document.querySelector('img')!.getAttribute('src')).toBe('https://img.test/main.jpg');
+  });
+  it('uses desktop banner on wide screens and mobile hero on narrow screens', async () => {
+    const theme = {
+      hero_image_url: 'https://img.test/main.jpg',
+      hero_desktop_image_url: 'https://img.test/desktop.jpg',
+      hero_mobile_image_url: 'https://img.test/mobile.jpg',
+    };
+    const dom = new JSDOM(
+      `<body><img class="hero__media-img" src="https://img.test/main.jpg">${chromeScript({ ...store, theme })}</body>`,
+      { runScripts: 'dangerously', pretendToBeVisual: true }
+    );
+    dom.window.matchMedia = () => ({ matches: true } as MediaQueryList);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(dom.window.document.querySelector('img')!.getAttribute('src')).toBe('https://img.test/desktop.jpg');
+  });
+});
+
+describe('skincare hero overlay positioning', () => {
+  it('adjusts desktop only and leaves mobile positioning unchanged', () => {
+    expect(SKIN_HERO_CARD_CSS).toContain('@media (min-width: 900px)');
+    expect(SKIN_HERO_CARD_CSS).not.toContain('max-width: 899.98px');
+    expect(SKIN_HERO_CARD_CSS).toContain('bottom: -36px !important');
   });
 });
 
@@ -80,12 +139,38 @@ describe('editable text and hero card', () => {
   });
 });
 
-describe('wordmark position', () => {
-  it('targets both header families and leaves the default alone', () => {
+describe('wordmark position and favicon', () => {
+  it('targets both header families and aligns background-position', () => {
     expect(wordmarkPositionCss({})).toBe('');
     const css = wordmarkPositionCss({ wordmark_position: 'center' });
     expect(css).toContain('.header-inner,.site-header__inner');
     expect(css).toContain('.brand,.wordmark');
+    expect(chromeCss({ wordmark_position: 'center' })).toContain('background-position:center center');
+    expect(chromeCss({ wordmark_position: 'right' })).toContain('background-position:right center');
+    expect(chromeCss({ wordmark_position: 'left' })).toContain('background-position:left center');
+  });
+  it('replaces existing template icon links when a custom favicon is saved', () => {
+    const html = '<html><head><link rel="icon" href="/tpl/glow/favicon.svg" /></head><body></body></html>';
+    const out = applyStoreChrome(
+      html,
+      { ...store, theme: { favicon_url: 'https://img.test/custom.png', favicon_version: '12345' } },
+      '/tpl/glow/favicon.svg',
+      '/tpl/glow/__layer/new.json'
+    );
+    expect(out).not.toContain('href="/tpl/glow/favicon.svg"');
+    expect(out).toContain('https://img.test/custom.png?v=12345');
+  });
+});
+
+describe('editable decorative images', () => {
+  it('replaces configured decorative slots and ignores unsafe URLs', () => {
+    const sample = 'a="/tpl-skin/glow/images/promo.jpg",b="/tpl-skin/glow/images/story.jpg",c="/tpl-skin/glow/images/p-serum.jpg"';
+    const out = applyDecorativeImages(sample, 'skin-growth', {
+      decorative_images: { promo: 'https://img.test/my-promo.jpg', story: 'javascript:alert(1)' },
+    });
+    expect(out).toContain('a="https://img.test/my-promo.jpg"');
+    expect(out).toContain('b="/tpl-skin/glow/images/story.jpg"');
+    expect(out).toContain('c="/tpl-skin/glow/images/p-serum.jpg"');
   });
 });
 

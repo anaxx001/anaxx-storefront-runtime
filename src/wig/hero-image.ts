@@ -427,24 +427,79 @@ export const SKIN_HERO_CUTOUT_CSS = `
 `;
 
 
-/** Lower the floating hero card so it sits inside the photograph, not over the copy. */
+/**
+ * Lower the floating hero card on desktop so more of the hero image stays
+ * visible, moving it moderately below the previous bottom offset (~50-60% of
+ * the card clears the frame). Mobile positioning stays untouched (template default).
+ */
 export const SKIN_HERO_CARD_CSS = `
 @media (min-width: 900px) {
   .hero__floating {
     left: auto !important;
     right: clamp(14px, 2vw, 26px) !important;
-    bottom: clamp(14px, 2vw, 26px) !important;
+    bottom: -36px !important;
     top: auto !important;
     max-width: min(272px, 56%);
-  }
-}
-@media (max-width: 899.98px) {
-  .hero__floating {
-    left: auto !important;
-    right: 12px !important;
-    bottom: 12px !important;
-    top: auto !important;
-    max-width: min(238px, 82%);
+    z-index: 3;
   }
 }
 `;
+
+export const DECORATIVE_SLOTS: Record<'skin-growth' | 'skin-starter', ReadonlyArray<{ key: string; file: string }>> = {
+  'skin-growth': [
+    { key: 'promo', file: 'promo.jpg' },
+    { key: 'story', file: 'story.jpg' },
+    { key: 'ritual', file: 'ritual.jpg' },
+    { key: 'evening', file: 'evening.jpg' },
+    { key: 'texture', file: 'texture.jpg' },
+  ],
+  'skin-starter': [
+    { key: 'promo', file: 'promo.jpg' },
+    { key: 'ritual', file: 'ritual.jpg' },
+    { key: 'evening', file: 'evening.jpg' },
+    { key: 'texture', file: 'texture.jpg' },
+  ],
+};
+
+/** Validated per-store decorative/campaign image overrides from theme.decorative_images. */
+export function decorativeImagesFor(themeRaw: unknown): Record<string, string> {
+  let theme: Record<string, unknown> = {};
+  if (themeRaw && typeof themeRaw === 'object') theme = themeRaw as Record<string, unknown>;
+  else if (typeof themeRaw === 'string' && themeRaw.trim().startsWith('{')) {
+    try { theme = JSON.parse(themeRaw) as Record<string, unknown>; } catch { theme = {}; }
+  }
+  let raw = theme.decorative_images;
+  if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+    try { raw = JSON.parse(raw); } catch { raw = null; }
+  }
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const url = typeof v === 'string' ? v.trim() : '';
+    if (url && !/[\\\s]/.test(url) && (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url))) {
+      out[k] = url;
+    }
+  }
+  return out;
+}
+
+/** Swap only configured decorative/campaign images; never touches product photography. */
+export function applyDecorativeImages(
+  text: string,
+  which: 'skin-growth' | 'skin-starter',
+  themeRaw: unknown
+): string {
+  const overrides = decorativeImagesFor(themeRaw);
+  const slots = DECORATIVE_SLOTS[which];
+  let out = text;
+  const mount = '/tpl-[a-z0-9-]+\\/[a-z0-9-]+(?:\\/p)?';
+  for (const { key, file } of slots) {
+    const url = overrides[key];
+    if (!url) continue;
+    const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    const literal = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`(?:${mount}\\/images\\/)?${literal}`, 'g');
+    out = out.replace(pattern, safe);
+  }
+  return out;
+}

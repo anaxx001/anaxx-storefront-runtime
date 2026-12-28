@@ -227,10 +227,12 @@ export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean;
 
   // Uploaded wordmark replaces the sample word: the text stays in the DOM for
   // screen readers and search, the artwork paints over it at its own ratio.
+  const wmPos = wordmarkPositionFor(themeRaw);
+  const bgPos = wmPos === 'center' ? 'center center' : wmPos === 'right' ? 'right center' : 'left center';
   rules.push(
     '/* uploaded wordmark: artwork in place of the sample word */\n' +
       '.brand__wordmark.ax-wm,.ax-wm{font-size:0!important;line-height:0!important;color:transparent!important;' +
-      'display:inline-block!important;text-indent:-9999px;overflow:hidden;background-position:left center;' +
+      `display:inline-block!important;text-indent:-9999px;overflow:hidden;background-position:${bgPos};` +
       'background-repeat:no-repeat;background-size:contain;vertical-align:middle;flex:none}'
   );
 
@@ -315,6 +317,7 @@ export function chromeScript(
     text: textOverridesFor(theme, text(store.name)),
     hasText: Object.keys(textOverridesFor(theme, text(store.name))).length > 0,
     card: heroCardFor(theme, store),
+    heroMain: text(theme.hero_image_url),
     heroDesktop: text(theme.hero_desktop_image_url),
     heroMobile: text(theme.hero_mobile_image_url),
     newness: opts.newnessUrl || '',
@@ -338,6 +341,7 @@ function paintWordmark(){
   el.setAttribute('data-ax-wm-sized','0');
   var probe=new Image();
   probe.onload=function(){
+    if(!probe.naturalWidth||!probe.naturalHeight){el.removeAttribute('data-ax-wm-sized');return}
     var mobile=window.innerWidth<768;
     var h=mobile?40:48;
     var w=Math.round(h*(probe.naturalWidth/probe.naturalHeight))||h*4;
@@ -348,13 +352,16 @@ function paintWordmark(){
     el.style.width=w+'px';el.style.height=h+'px';
     el.setAttribute('data-ax-wm-sized','1');
   };
+  probe.onerror=function(){el.removeAttribute('data-ax-wm-sized')};
   probe.src=CFG.wordmark;
 }
 function paintHero(){
   if(!CFG.wideHero)return;
-  if(!CFG.heroDesktop&&!CFG.heroMobile)return;
+  if(!CFG.heroDesktop&&!CFG.heroMobile&&!CFG.heroMain)return;
   var wide=window.matchMedia('(min-width:900px)').matches;
-  var src=wide?(CFG.heroDesktop||CFG.heroMobile):(CFG.heroMobile||CFG.heroDesktop);
+  // Never cross-fallback desktop onto mobile or mobile onto desktop: each
+  // viewport falls back only to the shared main hero (or keeps the current img).
+  var src=wide?(CFG.heroDesktop||CFG.heroMain):(CFG.heroMobile||CFG.heroMain);
   if(!src)return;
   var imgs=all('.hero__media-img,.hero__image img,.hero-media img,.hero__media>img');
   for(var i=0;i<imgs.length;i++){
@@ -534,6 +541,9 @@ export function applyStoreChrome(
   opts: { trustedMobileRow?: boolean; wideHero?: boolean; whatsappLabel?: string } = {}
 ): string {
   let out = html;
+  if (faviconUrlFor(store.theme)) {
+    out = out.replace(/<link\b[^>]*\brel\s*=\s*["'](?:shortcut\s+)?(?:icon|apple-touch-icon)["'][^>]*>\s*/gi, '');
+  }
   const head = storeChromeHead(store, fallbackFavicon, opts);
   if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `    ${head}\n  </head>`);
   const body = storeChromeBody(store, newnessUrl, opts);
