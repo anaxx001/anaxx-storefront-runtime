@@ -97,6 +97,31 @@ export function isWigStarterTenant(store: Store): boolean {
 
 /* ------------------------------------------------------------ substitutions */
 
+/**
+ * THE currency substitution.
+ *
+ * The compiled bundle carries its own money() formatter, written for the
+ * template's sample (Nigerian) store:
+ *
+ *     const _e=e=>`\u20a6${new Intl.NumberFormat("en-NG",{maximumFractionDigits:0}).format(e)}`
+ *
+ * Every price the bundle paints (home card, product page, bag drawer, checkout
+ * summary, wishlist) goes through that one function, so the symbol was the
+ * template's, not the store's: a KES store still printed naira however correct
+ * its stores.currency row and generated config were.
+ *
+ * Rewritten in memory here to read the resolved config instead, which carries
+ * currencySymbol and locale for every store on every tier, so a new store with
+ * KES set serves KSh with no per-store edit. Nothing on disk changes.
+ */
+export function applyStarterCurrency(text: string): string {
+  return text.replace(
+    /\u20a6\$\{new Intl\.NumberFormat\((["'])en-NG\1,\{maximumFractionDigits:0\}\)\.format\(/g,
+    (_match: string, q: string) =>
+      '${fe.currencySymbol||"\u20a6"}${new Intl.NumberFormat(fe.locale||' + q + 'en-NG' + q + ',{maximumFractionDigits:0}).format('
+  );
+}
+
 /** Replace the starter's six baked-in category cards with this store's own rows. */
 export function applyStarterCategories(text: string, categories: StoreCategory[]): string {
   const pattern = /\[\{id:"lace-front-wigs"[\s\S]*?\}\]/;
@@ -361,6 +386,9 @@ async function readStarterAsset(
     text = applyStarterCopy(text, starterCopy, cartStorageKey(store.slug, store.id));
     text = applyStarterProductFlags(text);
     text = applyStarterCategories(text, categories);
+    // Prices are painted by the bundle's own money(), which shipped with the
+    // template's naira symbol hardcoded. Give it this store's currency instead.
+    text = applyStarterCurrency(text);
     // Replace the source hero path before rewriteTreeRefs changes it to the
     // tenant mount. This is shared by every store using Wig Starter.
     text = applyHeroImage(text, 'wig-starter', store.theme);

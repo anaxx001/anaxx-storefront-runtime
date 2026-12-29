@@ -5,6 +5,7 @@ import type { Store } from '../src/lib/types';
 import {
   applyStarterBasename,
   applyStarterProductFlags,
+  applyStarterCurrency,
   cartStorageKey,
   currencyPresentation,
   generateStoreConfig,
@@ -130,6 +131,30 @@ describe('the served starter bundle', () => {
     expect(rendered).not.toContain('basename:t="/"');
     expect(rendered).toContain(JSON.stringify(cartStorageKey(store.slug, store.id)));
     expect(rendered).not.toContain('velora.cart.v1');
+  });
+
+  it('formats every price with the store own currency, never a baked-in naira', () => {
+    /* The template's money() was `\u20a6${Intl.NumberFormat("en-NG")}` with the
+       symbol hardcoded, so a KES store still printed naira everywhere the
+       bundle painted a price. It now reads the resolved config, which carries
+       currencySymbol / locale for every store. */
+    expect(bundle).toContain('`\u20a6${new Intl.NumberFormat("en-NG"');
+    const rendered = applyStarterCurrency(
+      applyStarterBasename(
+        applyStarterCopy(bundle, starterCopyFor(store), cartStorageKey(store.slug, store.id)),
+        starterPublicPathFor(store.slug)
+      )
+    );
+    expect(rendered).not.toContain('`\u20a6${new Intl.NumberFormat(');
+    expect(rendered).toContain('${fe.currencySymbol||"\u20a6"}');
+    expect(rendered).toContain('fe.locale||"en-NG"');
+    // exactly one formatter exists, so exactly one symbol source remains
+    expect(rendered.match(/new Intl\.NumberFormat\(fe\.locale/g)).toHaveLength(1);
+  });
+
+  it('leaves a bundle that already reads the config alone', () => {
+    const once = applyStarterCurrency(bundle);
+    expect(applyStarterCurrency(once)).toBe(once);
   });
 
   it('leaves the copied bundle on disk untouched', () => {
