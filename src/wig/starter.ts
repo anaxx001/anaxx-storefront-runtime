@@ -236,8 +236,8 @@ window.__STORE_CONFIG__ = {
   whatsappIntro: ${jsStr(`Hello ${store.name || 'there'}, I would like to order:`)},
 
   currency: ${jsStr(currency)},
-  currencySymbol: ${jsStr(currency === 'NGN' ? '\u20a6' : '')},
-  locale: ${jsStr(currency === 'NGN' ? 'en-NG' : 'en')},
+  currencySymbol: ${jsStr(money.symbol)},
+  locale: ${jsStr(money.locale)},
 
   /* The runtime's own catalogue bridge, not a database endpoint. */
   supabaseUrl: ${jsStr(bridgeUrl)},
