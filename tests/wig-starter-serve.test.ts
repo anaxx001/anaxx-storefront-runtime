@@ -63,7 +63,7 @@ describe('the starter store config', () => {
   });
 
   it('keeps the naira presentation for NGN stores', () => {
-    expect(currencyPresentation('NGN')).toEqual({ symbol: '\\u20a6', locale: 'en-NG' });
+    expect(currencyPresentation('NGN')).toEqual({ symbol: '₦', locale: 'en-NG' });
   });
 
   it('never gives two stores the same bag or wishlist key', () => {
