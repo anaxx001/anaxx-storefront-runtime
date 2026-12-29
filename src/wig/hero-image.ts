@@ -492,15 +492,14 @@ export function applyDecorativeImages(
   const overrides = decorativeImagesFor(themeRaw);
   const slots = DECORATIVE_SLOTS[which];
   let out = text;
+  // The asset reader rewrites template-relative paths onto the tenant mount
+  // before this substitution runs, so match both mounted and bare paths.
   const mount = '/tpl-[a-z0-9-]+\\/[a-z0-9-]+(?:\\/p)?';
   for (const { key, file } of slots) {
-    const url = overrides[key];
-    const literal = file.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-    // The template ships sample photographs in these slots. Keep an image only
-    // when this store has an explicit decorative_images override; otherwise
-    // clear the complete URL so the renderer can collapse its media wrapper.
-    const pattern = new RegExp(`(?:${mount})?\\\\/images\\\\/${literal}`, 'g');
-    const safe = url ? url.replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"') : '';
+    const url = overrides[key] ?? '';
+    const literal = file.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&');
+    const pattern = new RegExp(`(?:${mount})?/images/${literal}`, 'g');
+    const safe = url ? url.replace(/\\/g, '\\\\').replace(/"/g, '\\"') : '';
     out = out.replace(pattern, safe);
   }
   return out;
