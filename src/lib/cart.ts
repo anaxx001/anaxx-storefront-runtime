@@ -28,6 +28,8 @@ export interface CartLine {
   /** How the price was shown on the product page, e.g. ₦61,000. */
   priceLabel: string;
   qty: number;
+  /** Selected product options, retained through storage and WhatsApp checkout. */
+  selections: Array<{ group: string; option: string }>;
 }
 
 export interface CartTotals {
@@ -72,6 +74,7 @@ export interface CartLineInput {
   /** What the number means for this store; see src/config/price-units.ts. */
   priceUnit?: PriceUnit;
   currency?: string;
+  selections?: Array<{ group: string; option: string }>;
 }
 
 /**
@@ -92,6 +95,10 @@ export function toLine(input: CartLineInput): CartLine {
         ? ''
         : String(input.priceLabel || formatMoney(price, input.currency || 'NGN', input.priceUnit || 'minor')),
     qty: clampQty(input.qty ?? 1),
+    selections: Array.isArray(input.selections) ? input.selections
+      .filter((s) => s && typeof s.group === 'string' && typeof s.option === 'string')
+      .map((s) => ({ group: s.group.trim(), option: s.option.trim() }))
+      .filter((s) => s.group && s.option) : [],
   };
 }
 
@@ -99,7 +106,8 @@ export function toLine(input: CartLineInput): CartLine {
 export function addLine(lines: CartLine[], input: CartLineInput, qty = 1): CartLine[] {
   const next = toLine(input);
   const add = clampQty(qty);
-  const at = lines.findIndex((l) => l.id === next.id);
+  const selectionKey = JSON.stringify(next.selections);
+  const at = lines.findIndex((l) => l.id === next.id && JSON.stringify(l.selections ?? []) === selectionKey);
   if (at === -1) return [...lines, { ...next, qty: add }];
   const merged = lines.slice();
   merged[at] = { ...lines[at], qty: clampQty(lines[at].qty + add) };
@@ -185,6 +193,7 @@ function parseLines(raw: string | null): CartLine[] {
         price: typeof r.price === 'number' ? r.price : null,
         priceLabel: typeof r.priceLabel === 'string' ? r.priceLabel : '',
         qty: typeof r.qty === 'number' ? r.qty : 1,
+        selections: Array.isArray(r.selections) ? r.selections as Array<{group:string;option:string}> : [],
       })
     );
   }
@@ -210,7 +219,7 @@ export function writeCart(storage: CartStorage, slug: string, lines: CartLine[])
     storage.setItem(
       key,
       JSON.stringify(
-        lines.map((l) => ({ id: l.id, name: l.name, price: l.price, priceLabel: l.priceLabel, qty: l.qty }))
+        lines.map((l) => ({ id: l.id, name: l.name, price: l.price, priceLabel: l.priceLabel, qty: l.qty, selections: l.selections ?? [] }))
       )
     );
   } catch {
@@ -233,7 +242,8 @@ export function cartLineText(line: CartLine, currency = 'NGN', priceUnit: PriceU
   const qty = clampQty(line.qty);
   const total = lineTotal(line);
   const money = total == null ? 'price to confirm' : formatMoney(total, currency, priceUnit);
-  return `${line.name.trim() || 'Item'} x${qty} - ${money}`;
+  const selected = (line.selections ?? []).map((s) => `${s.group}: ${s.option}`).join(', ');
+  return `${line.name.trim() || 'Item'}${selected ? ` (${selected})` : ''} x${qty} - ${money}`;
 }
 
 /**
