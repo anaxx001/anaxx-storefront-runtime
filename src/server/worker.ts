@@ -35,6 +35,7 @@ import { isWigGrowthTenant, wigPageResponse, wigRoute } from '../wig/serve';
 import {
   isWigStarterTenant,
   wigStarterPageResponse,
+  wigStarterWishlistResponse,
   wigStarterRoute,
 } from '../wig/starter';
 import { isSkinGrowthTenant, skinGrowthPageResponse, skinGrowthRoute } from '../wig/skin';
@@ -286,6 +287,11 @@ async function renderStore(
      its own router decides. Growth never reaches this branch, and a starter
      store without the starter marker keeps the runtime path below. */
   if (isWigStarterTenant(store)) {
+    // The starter's compiled router has no wishlist route; this one path is
+    // served as its own page so a saved piece has a real URL to live at.
+    if (/\/wishlist\/?$/.test(url.pathname)) {
+      return await wigStarterWishlistResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+    }
     return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }
 

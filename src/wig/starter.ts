@@ -140,6 +140,53 @@ export function applyStarterCurrency(text: string): string {
  *   2. a resync hook runs immediately after the catalogue loads, so lines whose
  *      product has genuinely been deleted are pruned then, not on mount.
  */
+/**
+ * The checkout form shipped with the sample store's Nigerian demo strings in it:
+ * "e.g. Chidinma Okafor", "0803 000 0000", "e.g. Port Harcourt, Rivers State",
+ * a Nigerian city in the contact block and "Nationwide delivery across Nigeria"
+ * in the trust strip. Every store inherited them, so a Kenyan storefront asked
+ * its customers to type a Nigerian phone number. They are now derived from the
+ * store's own locale (falling back to its currency), once, at serve time, for
+ * every store on this template.
+ */
+interface StarterLocaleProfile {
+  /** Neutral name example: a name from one country is wrong in the next one. */
+  nameExample: string;
+  /** Dialling example in the store's own country format. */
+  phoneExample: string;
+  cityExample: string;
+  country: string;
+  countryWide: string;
+}
+
+function starterLocaleProfile(store: Store): StarterLocaleProfile {
+  const locale = String(((store as unknown as { locale?: string }).locale) || '').trim().toLowerCase();
+  const currency = String(store.currency || '').toUpperCase();
+  const key = locale || ({ KES: 'en-ke', GHS: 'en-gh', NGN: 'en-ng', ZAR: 'en-za', GBP: 'en-gb', USD: 'en-us' } as Record<string, string>)[currency] || '';
+  const profiles: Record<string, StarterLocaleProfile> = {
+    'en-ke': { nameExample: 'e.g. your full name', phoneExample: '+254 712 345 678', cityExample: 'e.g. Nairobi, Nairobi County', country: 'Kenya', countryWide: 'Kenya-wide' },
+    'en-gh': { nameExample: 'e.g. your full name', phoneExample: '+233 24 123 4567', cityExample: 'e.g. Accra, Greater Accra', country: 'Ghana', countryWide: 'Ghana-wide' },
+    'en-ng': { nameExample: 'e.g. your full name', phoneExample: '+234 803 123 4567', cityExample: 'e.g. Lagos, Lagos State', country: 'Nigeria', countryWide: 'Nigeria-wide' },
+    'en-za': { nameExample: 'e.g. your full name', phoneExample: '+27 82 123 4567', cityExample: 'e.g. Cape Town, Western Cape', country: 'South Africa', countryWide: 'South Africa-wide' },
+    'en-gb': { nameExample: 'e.g. your full name', phoneExample: '+44 7700 900123', cityExample: 'e.g. London, Greater London', country: 'United Kingdom', countryWide: 'UK-wide' },
+    'en-us': { nameExample: 'e.g. your full name', phoneExample: '+1 555 000 0000', cityExample: 'e.g. Austin, Texas', country: 'United States', countryWide: 'Nationwide' },
+  };
+  return profiles[key] || { nameExample: 'e.g. your full name', phoneExample: 'your phone number', cityExample: 'e.g. city, region', country: '', countryWide: 'Nationwide' };
+}
+
+export function applyStarterLocaleStrings(text: string, store: Store): string {
+  const profile = starterLocaleProfile(store);
+  const out = text
+    .replace(/placeholder:"e\.g\. Chidinma Okafor"/g, `placeholder:${JSON.stringify(profile.nameExample)}`)
+    .replace(/placeholder:"0803 000 0000"/g, `placeholder:${JSON.stringify(profile.phoneExample)}`)
+    .replace(/placeholder:"e\.g\. Port Harcourt, Rivers State"/g, `placeholder:${JSON.stringify(profile.cityExample)}`);
+  if (!profile.country) return out;
+  return out
+    .replace(/line2:"Port Harcourt, Rivers State",country:"Nigeria"/g, `line2:"",country:${JSON.stringify(profile.country)}`)
+    .replace(/"Nationwide delivery across Nigeria"/g, JSON.stringify(`Delivery across ${profile.country}`))
+    .replace(/Nigeria-wide delivery is available/g, `${profile.countryWide} delivery is available`);
+}
+
 export function applyStarterCartPersistence(text: string): string {
   const start = text.indexOf('function Rm(){');
   if (start < 0) return text;
@@ -441,6 +488,9 @@ async function readStarterAsset(
     // Prices are painted by the bundle's own money(), which shipped with the
     // template's naira symbol hardcoded. Give it this store's currency instead.
     text = applyStarterCurrency(text);
+    // The checkout placeholders came from the Nigerian sample store; they
+    // now follow this store's own locale (or currency) instead.
+    text = applyStarterLocaleStrings(text, store);
     // A reload must not empty the bag: the template's cart reader drops every
     // stored line while its catalogue is still empty, then saves [] back.
     text = applyStarterCartPersistence(text);
@@ -786,6 +836,92 @@ export async function wigStarterPageResponse(
  * wishlist script. Everything is served from this runtime's own mount, so the
  * page keeps working under /s/<slug> with no absolute path to the template.
  */
+/**
+ * /s/<slug>/wishlist is a real page.
+ *
+ * The starter's compiled router has no wishlist route, so the path fell through
+ * to the template's own NotFound ("404 This page has moved on") even though the
+ * tenant layer already keeps a wishlist in localStorage and paints it in a
+ * panel. This serves the same template head (fonts, stylesheet, palette layer,
+ * wishlist stylesheet) with the SPA bundle left out, and lists the saved pieces
+ * from the layer's own storage key, so the saved items, their KSh prices and
+ * their removal all work without the router.
+ */
+export async function wigStarterWishlistResponse(
+  env: WigEnv,
+  store: Store,
+  origin: string,
+  preview: boolean
+): Promise<Response> {
+  const mount = starterMountFor(store.slug);
+  const assetMount = preview ? `${mount}/p` : mount;
+  const res = await env.ASSETS.fetch(
+    new Request(new URL(`/${STARTER_TREE}/index.html`, origin).toString(), { method: 'GET' })
+  );
+  if (!res.ok) {
+    return new Response('The wig starter template is not in this build.', {
+      status: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+  let html = rewriteTreeRefs(await res.text(), assetMount);
+  html = html.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  html = storeTitle(html, 'Wishlist · ' + (store.name || 'Store'));
+  // The template's router owns every path in the SPA and has no wishlist route,
+  // so this page ships without it: the saved pieces come from storage instead.
+  html = html.replace(/<script[^>]*src="[^"]*assets\/index-[^"]*\.js"[^>]*><\/script>\s*/i, '');
+  html = html.replace(
+    '<div id="root"></div>',
+    '<div id="root"><main class="section container wl-page">' +
+      '<p class="eyebrow">Saved for later</p>' +
+      '<h1 class="section__title">Your wishlist</h1>' +
+      '<p class="wl-page__count" id="wl-count"></p>' +
+      '<p class="wl-page__empty" id="wl-empty" hidden>Nothing saved yet. Tap the heart on any piece to keep it here.</p>' +
+      '<div class="wl-page__grid" id="wl-items"></div>' +
+      '</main></div>'
+  );
+  const script =
+    '<script>(function(){' +
+    'var cfg=window.__STORE_CONFIG__||{};' +
+    'var BASE=String(cfg.base||("/s/"+cfg.slug)).replace(/\\/+$/,"");' +
+    'var KEY=cfg.wishlistKey||((cfg.slug||"")+".wishlist.v1");' +
+    'var prev=new URLSearchParams(location.search).get("preview")==="1";' +
+    'var q=prev?"?preview=1":"";' +
+    'var list=[];try{list=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){list=[];}' +
+    'if(!Array.isArray(list))list=[];' +
+    'var wrap=document.getElementById("wl-items");' +
+    'var empty=document.getElementById("wl-empty");' +
+    'var count=document.getElementById("wl-count");' +
+    'function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c];});}' +
+    'if(!wrap)return;' +
+    'if(!list.length){if(empty)empty.hidden=false;if(count)count.textContent="";return;}' +
+    'if(empty)empty.hidden=true;' +
+    'if(count)count.textContent=list.length+(list.length===1?" piece saved":" pieces saved");' +
+    'wrap.innerHTML=list.map(function(it,i){' +
+    'var href=BASE+"/product/"+encodeURIComponent(it.slug||"")+q;' +
+    'return \'<article class="wl-item">\'+' +
+    '(it.image?\'<a class="wl-item__media" href="\'+href+\'"><img src="\'+esc(it.image)+\'" alt="\'+esc(it.name)+\'" loading="lazy" /></a>\':"")+' +
+    '\'<div class="wl-item__body"><h2 class="wl-item__name"><a href="\'+href+\'">\'+esc(it.name||it.slug)+\'</a></h2>\'+\'<p class="wl-item__price">\'+esc(it.priceText||"")+\'</p>\'+\'<div class="wl-item__actions"><a class="link-underline" href="\'+href+\'">View piece</a>\'+\'<button type="button" class="wl-item__remove" data-i="\'+i+\'">Remove</button></div></div></article>\';' +
+    '}).join("");' +
+    'wrap.addEventListener("click",function(ev){var b=ev.target.closest("[data-i]");if(!b)return;' +
+    'list.splice(Number(b.getAttribute("data-i")),1);' +
+    'try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}location.reload();});' +
+    '})();</script>';
+  html = html.replace('</body>', script + '</body>');
+  const page = applyStoreChrome(injectStarterLayers(html, assetMount, store), store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
+    wideHero: true,
+  });
+  return new Response(page, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-anaxx-render': 'wig-starter-wishlist',
+      'x-anaxx-store': store.slug,
+    },
+  });
+}
+
 export function injectStarterLayers(html: string, mount: string, store: Store): string {
   const palette = paletteLayerCss(store.theme);
   const links = [
