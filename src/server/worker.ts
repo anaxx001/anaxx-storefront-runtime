@@ -36,6 +36,7 @@ import {
   isWigStarterTenant,
   wigStarterPageResponse,
   wigStarterWishlistResponse,
+  wigStarterCartResponse,
   wigStarterRoute,
 } from '../wig/starter';
 import { isSkinGrowthTenant, skinGrowthPageResponse, skinGrowthRoute } from '../wig/skin';
@@ -291,6 +292,12 @@ async function renderStore(
     // served as its own page so a saved piece has a real URL to live at.
     if (/\/wishlist\/?$/.test(url.pathname)) {
       return await wigStarterWishlistResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
+    }
+    // …and no cart route either: the bag is a drawer, so /cart used to fall
+    // through to the template's NotFound ("404 This page has moved on") with
+    // the header badge still counting. Same own-page treatment.
+    if (/\/cart\/?$/.test(url.pathname)) {
+      return await wigStarterCartResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
     }
     return await wigStarterPageResponse(env, store, url.origin, url.searchParams.get(QUERY_PREVIEW) === '1');
   }

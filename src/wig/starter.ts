@@ -949,6 +949,142 @@ export async function wigStarterWishlistResponse(
   });
 }
 
+/**
+ * /s/<slug>/cart is a real page.
+ *
+ * The bag is a drawer in this template's compiled bundle and its router has no
+ * /cart route, so the path fell through to the template's own NotFound: the
+ * header badge said "2" while the page body said "404 This page has moved on".
+ * Same treatment as the wishlist: the template head with the SPA bundle left
+ * out, and the lines read straight out of the layer's own cart key, so the bag
+ * has a real URL with real line items, quantities, a subtotal and a remove.
+ * Quantity and removal write back to the same key the drawer uses, so the
+ * drawer and the page never disagree.
+ */
+export async function wigStarterCartResponse(
+  env: WigEnv,
+  store: Store,
+  origin: string,
+  preview: boolean
+): Promise<Response> {
+  const mount = starterMountFor(store.slug);
+  const assetMount = preview ? `${mount}/p` : mount;
+  const res = await env.ASSETS.fetch(
+    new Request(new URL(`/${STARTER_TREE}/index.html`, origin).toString(), { method: 'GET' })
+  );
+  if (!res.ok) {
+    return new Response('The wig starter template is not in this build.', {
+      status: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+  let html = rewriteTreeRefs(await res.text(), assetMount);
+  html = html.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
+  html = storeTitle(html, 'Your bag · ' + (store.name || 'Store'));
+  html = html.replace(/<script[^>]*src="[^"]*assets\/index-[^"]*\.js"[^>]*><\/script>\s*/i, '');
+  html = html.replace(
+    '<div id="root"></div>',
+    '<div id="root"><main class="section container bag-page">' +
+      '<p class="eyebrow">Ready when you are</p>' +
+      '<h1 class="section__title">Your bag</h1>' +
+      '<p class="bag-page__count" id="bag-count"></p>' +
+      '<p class="bag-page__empty" id="bag-empty" hidden>Your bag is empty. Add a piece and it will show up here.</p>' +
+      '<div class="bag-page__lines" id="bag-lines"></div>' +
+      '<div class="bag-page__foot" id="bag-foot" hidden>' +
+      '<p class="bag-page__subtotal" id="bag-subtotal"></p>' +
+      '<a class="btn btn--primary" id="bag-checkout" href="#">Checkout</a>' +
+      '</div>' +
+      '</main></div>'
+  );
+  const script = `<script>(function(){
+var cfg=window.__STORE_CONFIG__||{};
+var BASE=String(cfg.base||("/s/"+cfg.slug)).replace(/\\/+$/,"");
+var KEY=cfg.cartKey||((cfg.slug||"")+".cart.v1");
+var prev=new URLSearchParams(location.search).get("preview")==="1";
+var q=prev?"?preview=1":"";
+function read(){var l=[];try{l=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){l=[];}
+if(!Array.isArray(l))l=[];return l.filter(function(x){return x&&x.slug;});}
+function write(l){try{localStorage.setItem(KEY,JSON.stringify(l));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){var v=Number(n)||0;
+return (cfg.currencySymbol||"₦")+new Intl.NumberFormat(cfg.locale||"en-NG",{maximumFractionDigits:0}).format(v);}
+var wrap=document.getElementById("bag-lines");
+if(!wrap)return;
+function paint(){
+ var list=read();
+ var empty=document.getElementById("bag-empty");
+ var count=document.getElementById("bag-count");
+ var foot=document.getElementById("bag-foot");
+ if(!list.length){wrap.innerHTML="";if(empty)empty.hidden=false;if(count)count.textContent="";
+  if(foot)foot.hidden=true;return;}
+ if(empty)empty.hidden=true;
+ var units=list.reduce(function(s,i){return s+(Number(i.quantity)||1);},0);
+ if(count)count.textContent=units+(units===1?" piece in your bag":" pieces in your bag");
+ var subtotal=0;
+ wrap.innerHTML=list.map(function(it,i){
+  var qty=Number(it.quantity)||1;var unit=Number(it.unitPrice)||0;subtotal+=unit*qty;
+  var href=BASE+"/product/"+encodeURIComponent(it.slug||"")+q;
+  return '<article class="bag-line" data-i="'+i+'">'+
+   (it.image?'<a class="bag-line__media" href="'+href+'"><img src="'+esc(it.image)+'" alt="'+esc(it.name)+'" loading="lazy" /></a>':"")+
+   '<div class="bag-line__body"><h2 class="bag-line__name"><a href="'+href+'">'+esc(it.name||it.slug)+'</a></h2>'+
+   '<p class="bag-line__unit">'+money(unit)+'</p>'+
+   '<div class="bag-line__qty"><button type="button" class="bag-qty" data-act="dec" aria-label="Fewer">-</button>'+
+   '<span class="bag-line__count" data-qty>'+qty+'</span>'+
+   '<button type="button" class="bag-qty" data-act="inc" aria-label="More">+</button></div></div>'+
+   '<div class="bag-line__end"><p class="bag-line__total">'+money(unit*qty)+'</p>'+
+   '<button type="button" class="bag-line__remove" data-act="rm">Remove</button></div></article>';
+ }).join("");
+ var sub=document.getElementById("bag-subtotal");
+ if(sub)sub.textContent="Subtotal "+money(subtotal);
+ if(foot)foot.hidden=false;
+ var co=document.getElementById("bag-checkout");
+ if(co)co.setAttribute("href",BASE+"/checkout"+q);
+}
+wrap.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ var row=b.closest(".bag-line");if(!row)return;
+ var i=Number(row.getAttribute("data-i"));var list=read();var line=list[i];if(!line)return;
+ var act=b.getAttribute("data-act");
+ if(act==="rm"){list.splice(i,1);}
+ else{var max=Number(line.maxQuantity)||99;var qty=Number(line.quantity)||1;
+  qty=act==="inc"?Math.min(max,qty+1):Math.max(1,qty-1);line.quantity=qty;list[i]=line;}
+ write(list);paint();
+ var c=document.querySelector(".cart-count, [class*=cart-count]");
+ if(c)c.textContent=String(read().reduce(function(s,i){return s+(Number(i.quantity)||1);},0));
+});
+paint();
+})();</script>`;
+  const style =
+    '<style>.bag-page{max-width:900px;margin:0 auto;padding:clamp(2rem,6vw,4rem) 1.25rem}' +
+    '.bag-page__count,.bag-page__empty{color:var(--ink-soft,#6b6257);margin:.35rem 0 1.5rem}' +
+    '.bag-line{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem 0;border-top:1px solid rgba(0,0,0,.1)}' +
+    '.bag-line__media img{width:88px;height:110px;object-fit:cover;border-radius:12px}' +
+    '.bag-line__name{font-size:1.05rem;margin:0 0 .25rem}' +
+    '.bag-line__unit{font-size:.9rem;opacity:.7;margin:0 0 .4rem}' +
+    '.bag-line__qty{display:inline-flex;align-items:center;gap:.55rem}' +
+    '.bag-qty{width:2rem;height:2rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:transparent;cursor:pointer;font-size:1rem;line-height:1}' +
+    '.bag-line__count{min-width:1.2rem;text-align:center}' +
+    '.bag-line__end{text-align:right;display:grid;gap:.4rem;justify-items:end}' +
+    '.bag-line__total{font-weight:600;margin:0}' +
+    '.bag-line__remove{background:none;border:0;text-decoration:underline;cursor:pointer;font-size:.85rem;color:inherit;opacity:.75}' +
+    '.bag-page__foot{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid rgba(0,0,0,.1);margin-top:1rem;padding-top:1.25rem}' +
+    '.bag-page__subtotal{font-size:1.15rem;font-weight:600;margin:0}</style>';
+  html = html.replace('</head>', style + '</head>');
+  html = html.replace('</body>', script + '</body>');
+  const page = applyStoreChrome(injectStarterLayers(html, assetMount, store), store, `${assetMount}/favicon.svg`, `${assetMount}/__layer/new.json`, {
+    wideHero: true,
+  });
+  return new Response(page, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-anaxx-render': 'wig-starter-cart',
+      'x-anaxx-store': store.slug,
+    },
+  });
+}
+
 export function injectStarterLayers(html: string, mount: string, store: Store): string {
   const palette = paletteLayerCss(store.theme);
   const links = [

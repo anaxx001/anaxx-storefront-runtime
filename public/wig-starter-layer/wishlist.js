@@ -206,11 +206,19 @@
     var nameEl = card.querySelector('.p-card__name');
     var priceEl = card.querySelector('.p-card__price') || card.querySelector('.p-card__meta');
     var img = card.querySelector('.p-card__media img');
+    /* The card's price block is <p class="p-card__price"><span>now</span><s>was</s></p>.
+       Reading its textContent swallowed both numbers into the saved snapshot, so a
+       saved piece rendered "KSh 22,500KSh 26,500". Take the current price on its own
+       and keep the compare price in a field of its own. */
+    var nowEl =
+      (priceEl && (priceEl.querySelector('span:not(.p-card__from)') || priceEl.querySelector('span'))) || null;
+    var wasEl = (priceEl && priceEl.querySelector('s')) || null;
     return {
       slug: slug,
       id: '',
       name: nameEl ? nameEl.textContent.trim() : slug,
-      priceText: priceEl ? priceEl.textContent.trim() : '',
+      priceText: nowEl ? nowEl.textContent.trim() : priceEl ? priceEl.textContent.trim() : '',
+      priceWasText: wasEl ? wasEl.textContent.trim() : '',
       image: img ? img.getAttribute('src') : '',
     };
   }
@@ -331,6 +339,7 @@
         '</p>' +
         '<p class="wl-item__price">' +
         escapeHtml(item.priceText || '') +
+        (item.priceWasText ? ' <s class="wl-item__was">' + escapeHtml(item.priceWasText) + '</s>' : '') +
         '</p>' +
         '</div>' +
         '<div class="wl-item__actions">' +
