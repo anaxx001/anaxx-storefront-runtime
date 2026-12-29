@@ -41,6 +41,21 @@ export interface Store {
 
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock' | string;
 
+export interface ProductVariantOption {
+  label: string;
+  /** Positive or zero price adjustment in the store's configured price unit. */
+  priceDelta: number;
+  /** False disables this option without removing the product. */
+  available?: boolean;
+}
+
+export interface ProductVariantGroup {
+  id: string;
+  name: string;
+  required?: boolean;
+  options: ProductVariantOption[];
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -59,6 +74,8 @@ export interface Product {
   /** Upload time (timestamptz, UTC). Drives NEW badges and recent additions. */
   created_at?: string | null;
   sort_order: number | null;
+  /** Selectable product options shared by Starter and Growth. */
+  variants?: ProductVariantGroup[] | null;
 }
 
 export interface StoreData {

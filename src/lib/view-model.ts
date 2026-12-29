@@ -2,6 +2,7 @@ import { featuresForTier, resolveTier, buildTheme, type Features, type StoreThem
 import { formatMoney, discountPercent } from './format';
 import { resolvePriceUnit, type PriceUnit } from '../config/price-units';
 import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store, type StoreCategory } from './types';
+import type { ProductVariantGroup, ProductVariantOption } from './types';
 import type { Resolution, StorePage, Tier } from './resolve';
 import { categoryLabel } from './resolve';
 import {
@@ -97,6 +98,56 @@ export interface ProductView {
   href: string;
   /** One honest word on stock, read from the row's stock_status. */
   stockLabel: string;
+  /**
+   * Selectable options for this product, normalised from the row's variants
+   * jsonb. Empty for every product that has none, which is what keeps the
+   * pre-variation markup byte-identical.
+   */
+  variants: ProductVariantGroup[];
+}
+
+/**
+ * Canonical variant structure, shared by admin, vendor and both storefronts:
+ *
+ *   [{ id: 'length', name: 'Length', required: true,
+ *      options: [{ label: '24 inch', priceDelta: 50000, available: true }] }]
+ *
+ * priceDelta is in the same minor units as store_products.price. Anything that
+ * does not satisfy this shape is dropped here rather than reaching the markup,
+ * so a half-written row can never render a broken picker.
+ */
+export function normaliseVariants(raw: unknown): ProductVariantGroup[] {
+  if (!Array.isArray(raw)) return [];
+  const groups: ProductVariantGroup[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const g = row as Record<string, unknown>;
+    const name = typeof g.name === 'string' ? g.name.trim() : '';
+    if (!name) continue;
+    const options = Array.isArray(g.options) ? g.options : [];
+    const clean: ProductVariantOption[] = [];
+    for (const opt of options) {
+      if (!opt || typeof opt !== 'object') continue;
+      const o = opt as Record<string, unknown>;
+      const label = typeof o.label === 'string' ? o.label.trim() : '';
+      if (!label) continue;
+      if (clean.some((c) => c.label === label)) continue;
+      const delta = Number(o.priceDelta);
+      clean.push({
+        label,
+        priceDelta: Number.isFinite(delta) ? Math.trunc(delta) : 0,
+        available: o.available !== false,
+      });
+    }
+    if (!clean.length) continue;
+    const id =
+      typeof g.id === 'string' && g.id.trim()
+        ? g.id.trim()
+        : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `group-${groups.length + 1}`;
+    if (groups.some((x) => x.id === id)) continue;
+    groups.push({ id, name, required: g.required !== false, options: clean });
+  }
+  return groups;
 }
 
 export interface CategoryView {
@@ -324,6 +375,7 @@ export function buildViewModel(
       alt: p.name,
       href: productHref(store.slug, p.id, opts.resolution.preview),
       stockLabel: isOutOfStock(p) ? 'Out of stock' : isLowStock(p) ? 'Low stock' : 'In stock',
+      variants: normaliseVariants(p.variants),
     };
   });
 

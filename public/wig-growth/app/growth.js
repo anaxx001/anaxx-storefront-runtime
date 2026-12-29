@@ -79,17 +79,29 @@ function CartProvider({ children: e }) {
   const x = v.useCallback((_) => {
       (h(_),
         window.clearTimeout(p.current),
-        (p.current = window.setTimeout(() => h(null), 2600)));
+        (p.current = window.setTimeout(() => h(null), 3200)));
+    }, []),
+    /* Dismiss on demand: the toast carries a button now, so it needs a way to
+       go away without waiting out the timer. */
+    Yt = v.useCallback(() => {
+      (h(null), window.clearTimeout(p.current));
     }, []),
     y = v.useCallback(
       (_) => {
+        /* Same product and same options already in the bag means this tap
+           raised a quantity, not a new line: say which one happened. */
+        const O = t.find((R) => R.key === _.key),
+          M = O ? O.quantity + _.quantity : _.quantity,
+          At = (_.selections || [])
+            .map((R) => `${R.variantName}: ${R.option}`)
+            .join(" \u00b7 ");
         (n({ type: "add", item: _ }),
           u(_.key),
           window.clearTimeout(g.current),
           (g.current = window.setTimeout(() => u(null), 1800)),
-          x(`${_.name} added to your bag`));
+          x({ name: _.name, increased: !!O, quantity: M, options: At }));
       },
-      [x],
+      [x, t],
     ),
     w = v.useCallback((_) => n({ type: "remove", key: _ }), []),
     k = v.useCallback((_, P) => n({ type: "setQty", key: _, quantity: P }), []),
@@ -121,6 +133,7 @@ function CartProvider({ children: e }) {
     lastAdded: a,
     toast: c,
     showToast: x,
+    dismissToast: Yt,
   };
   return s.jsx(CartContext.Provider, { value: L, children: e });
 }
@@ -1617,7 +1630,7 @@ function Scroll() {
   );
 }
 function Feedback() {
-  const { toast: e, isOpen: t } = useCart();
+  const { toast: e, isOpen: t, openCart: oc, dismissToast: dx } = useCart();
   return s.jsxs(s.Fragment, {
     children: [
       store.whatsapp &&
@@ -1633,7 +1646,38 @@ function Feedback() {
         className: `toast ${e && !t ? "is-visible" : ""}`,
         role: "status",
         "aria-live": "polite",
-        children: e,
+        "aria-atomic": "true",
+        children: e
+          ? s.jsxs(s.Fragment, {
+              children: [
+                s.jsxs("span", {
+                  className: "toast__text",
+                  children: [
+                    s.jsx("strong", {
+                      className: "toast__name",
+                      children:
+                        typeof e === "string"
+                          ? e
+                          : e.increased
+                            ? `${e.name} \u00b7 quantity ${e.quantity}`
+                            : `${e.name} added to your bag`,
+                    }),
+                    typeof e === "object" && e.options
+                      ? s.jsx("span", { className: "toast__opt", children: e.options })
+                      : null,
+                  ],
+                }),
+                s.jsx("button", {
+                  type: "button",
+                  className: "toast__action",
+                  onClick: () => {
+                    (dx(), oc());
+                  },
+                  children: "View bag",
+                }),
+              ],
+            })
+          : null,
       }),
     ],
   });

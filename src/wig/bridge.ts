@@ -351,9 +351,9 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       description: String(p.description ?? '').trim(),
       images,
       stock: stockFor(p.stock_status),
-      // No variant groups exist upstream, so nothing is required at add-to-bag.
+      // Preserve the vendor's selectable option groups for the Growth template.
       specs: {} as Record<string, string>,
-      variants: [] as unknown[],
+      variants: Array.isArray(p.variants) ? p.variants : [],
     });
   }
 

@@ -899,6 +899,10 @@ export function clientData(vm: ViewModel): string {
     image: p.image,
     order: p.orderUrl,
     outOfStock: p.outOfStock,
+    // A product whose required options are unanswered cannot be added from
+    // quick view: it has no picker there, so the card sends the buyer to the
+    // product page instead of adding a line with no selections.
+    needsPick: p.variants.some((g) => g.required),
   }));
   return jsonIsland(rows);
 }
@@ -1005,9 +1009,52 @@ export function cartSection(vm: ViewModel, standalone = false): string {
 
 /* ── product detail ───────────────────────────────────────────────────── */
 
+/**
+ * Option picker for a product that has variation groups.
+ *
+ * Rendered only when normaliseVariants() returned at least one group, so a
+ * product without variations emits not one byte of new markup. The prices are
+ * written by the client (it already holds the store's currency and price unit);
+ * the server ships the deltas as data attributes and the labels as text, so the
+ * picker is readable and usable even before that script runs.
+ */
+function variantPicker(p: ProductView, vm: ViewModel): string {
+  if (!p.variants.length) return '';
+  const groups = p.variants
+    .map((g) => {
+      const opts = g.options
+        .map((o) => {
+          const off = o.available === false;
+          return `<li><button class="pd__opt${off ? ' is-off' : ''}" type="button" data-vopt data-label="${esc(
+            o.label
+          )}" data-delta="${o.priceDelta}" aria-pressed="false"${
+            off ? ' disabled aria-disabled="true"' : ''
+          }>${esc(o.label)}${off ? '<span class="pd__opt-note">Unavailable</span>' : ''}</button></li>`;
+        })
+        .join('');
+      return `<fieldset class="pd__opts-group" data-vgroup data-gid="${esc(
+        g.id
+      )}" data-gname="${esc(g.name)}" data-required="${g.required ? '1' : '0'}">
+          <legend class="pd__opts-legend">${esc(g.name)}${
+            g.required ? '' : '<span class="pd__opts-flag">Optional</span>'
+          }</legend>
+          <ul class="pd__opts-list">${opts}</ul>
+        </fieldset>`;
+    })
+    .join('');
+  const needsPick = p.variants.some((g) => g.required);
+  return `<div class="pd__opts" data-variants data-pid="${esc(p.id)}" data-currency="${esc(
+    vm.currency
+  )}" data-unit="${esc(vm.priceUnit)}" data-base-price="${p.priced ? p.price : ''}" data-priced="${
+    p.priced ? '1' : '0'
+  }" data-base-label="${esc(p.priceLabel)}"${
+    needsPick ? ' data-needs-pick="1"' : ''
+  }>${groups}</div>`;
+}
+
 function detailPrice(p: ProductView, vm: ViewModel): string {
   if (p.priced) {
-    return `<p class="pd__price"><span class="pd__now">${esc(p.priceLabel)}</span>${
+    return `<p class="pd__price"><span class="pd__now" data-pd-price>${esc(p.priceLabel)}</span>${
       p.priceWasLabel ? `<s class="pd__was">${esc(p.priceWasLabel)}</s>` : ''
     }${p.discount ? `<span class="badge">−${p.discount}%</span>` : ''}</p>`;
   }
@@ -1100,6 +1147,7 @@ export function productBody(vm: ViewModel, p: ProductView): string {
                 vm.name
               )} on WhatsApp if you want details, sizes or measurements.</p>`
         }
+        ${variantPicker(p, vm)}
         <div class="pd__actions">
           ${
             vm.features.cart && !p.outOfStock
@@ -1107,7 +1155,11 @@ export function productBody(vm: ViewModel, p: ProductView): string {
                   p.id
                 )}" data-name="${esc(p.name)}" data-price="${p.priced ? p.price : ''}" data-priced="${
                   p.priced ? '1' : '0'
-                }" data-price-label="${esc(p.priceLabel)}">Add to cart</button>`
+                }" data-price-label="${esc(p.priceLabel)}"${
+                  p.variants.some((g) => g.required)
+                    ? ' disabled aria-disabled="true" data-needs-pick'
+                    : ''
+                }>${p.variants.some((g) => g.required) ? 'Choose options' : 'Add to cart'}</button>`
               : ''
           }
           ${
@@ -1133,12 +1185,14 @@ ${
   vm.features.cart && !p.outOfStock
     ? `<div class="pdbuy" id="pdbuy" data-pdbuy hidden>
   <div class="pdbuy__in">
-    <p class="pdbuy__price">${esc(p.priceLabel)}</p>
+    <p class="pdbuy__price" data-pd-price>${esc(p.priceLabel)}</p>
     <button class="btn btn--solid pdbuy__add" type="button" data-add="${esc(p.id)}" data-name="${esc(
         p.name
       )}" data-price="${p.priced ? p.price : ''}" data-priced="${p.priced ? '1' : '0'}" data-price-label="${esc(
         p.priceLabel
-      )}" data-pdbuy-add>Add to cart</button>
+      )}"${
+        p.variants.some((g) => g.required) ? ' disabled aria-disabled="true" data-needs-pick' : ''
+      } data-pdbuy-add>${p.variants.some((g) => g.required) ? 'Choose options' : 'Add to cart'}</button>
   </div>
 </div>`
     : ''

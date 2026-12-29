@@ -82,6 +82,21 @@ describe('cart quantity math and totals', () => {
     expect(removeLine(lines, tomato.id)).toEqual([]);
   });
 
+  it('keeps different variation selections as separate cart lines and preserves them in checkout', () => {
+    const short = { ...tomato, selections: [{ group: 'Length', option: '18 inch' }] };
+    const long = { ...tomato, price: 1_050_000, priceLabel: '₦10,500', selections: [{ group: 'Length', option: '22 inch' }] };
+    const lines = addLine(addLine([], short), long);
+    expect(lines).toHaveLength(2);
+    expect(lines[0].selections).toEqual([{ group: 'Length', option: '18 inch' }]);
+    const storage = memoryStorage();
+    writeCart(storage, PRISCO, lines);
+    expect(readCart(storage, PRISCO)[1].selections).toEqual([{ group: 'Length', option: '22 inch' }]);
+    const message = buildCartMessage({ storeName: 'PriscoFresh', lines });
+    expect(message).toContain('Length: 18 inch');
+    expect(message).toContain('Length: 22 inch');
+    expect(message).toContain('Total: ₦19,000');
+  });
+
   it('merges a repeat add instead of duplicating the line', () => {
     const lines = addLine(addLine([], tomato, 2), tomato, 3);
     expect(lines).toHaveLength(1);

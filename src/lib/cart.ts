@@ -28,6 +28,8 @@ export interface CartLine {
   /** How the price was shown on the product page, e.g. ₦61,000. */
   priceLabel: string;
   qty: number;
+  /** Selected product options, retained through storage and WhatsApp checkout. */
+  selections: Array<{ group: string; option: string }>;
 }
 
 export interface CartTotals {
@@ -72,6 +74,7 @@ export interface CartLineInput {
   /** What the number means for this store; see src/config/price-units.ts. */
   priceUnit?: PriceUnit;
   currency?: string;
+  selections?: Array<{ group: string; option: string }>;
 }
 
 /**
@@ -92,6 +95,10 @@ export function toLine(input: CartLineInput): CartLine {
         ? ''
         : String(input.priceLabel || formatMoney(price, input.currency || 'NGN', input.priceUnit || 'minor')),
     qty: clampQty(input.qty ?? 1),
+    selections: Array.isArray(input.selections) ? input.selections
+      .filter((s) => s && typeof s.group === 'string' && typeof s.option === 'string')
+      .map((s) => ({ group: s.group.trim(), option: s.option.trim() }))
+      .filter((s) => s.group && s.option) : [],
   };
 }
 
@@ -99,30 +106,49 @@ export function toLine(input: CartLineInput): CartLine {
 export function addLine(lines: CartLine[], input: CartLineInput, qty = 1): CartLine[] {
   const next = toLine(input);
   const add = clampQty(qty);
-  const at = lines.findIndex((l) => l.id === next.id);
+  const selectionKey = JSON.stringify(next.selections);
+  const at = lines.findIndex((l) => l.id === next.id && JSON.stringify(l.selections ?? []) === selectionKey);
   if (at === -1) return [...lines, { ...next, qty: add }];
   const merged = lines.slice();
   merged[at] = { ...lines[at], qty: clampQty(lines[at].qty + add) };
   return merged;
 }
 
+/**
+ * Identity of ONE cart line: the product plus its exact selections.
+ *
+ * Two lines of the same product with different options must be independent, so
+ * every line-level operation (qty change, remove) targets a key, never a bare
+ * product id. A line with no selections keeps the plain product id as its key,
+ * which is what every older cart payload and wishlist line already stores.
+ */
+export function lineKey(line: { id: string; selections?: Array<{ group: string; option: string }> }): string {
+  const selections = Array.isArray(line.selections) ? line.selections : [];
+  if (!selections.length) return String(line.id);
+  return `${line.id}|${JSON.stringify(selections)}`;
+}
+
+function matches(line: CartLine, target: string): boolean {
+  return lineKey(line) === target;
+}
+
 /** Set an exact quantity. 0 or less removes the line. */
-export function setQty(lines: CartLine[], id: string, qty: number): CartLine[] {
+export function setQty(lines: CartLine[], target: string, qty: number): CartLine[] {
   const n = Math.trunc(qty);
-  if (!Number.isFinite(n) || n <= 0) return removeLine(lines, id);
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(n) } : l));
+  if (!Number.isFinite(n) || n <= 0) return removeLine(lines, target);
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(n) } : l));
 }
 
-export function increment(lines: CartLine[], id: string, by = 1): CartLine[] {
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(l.qty + by) } : l));
+export function increment(lines: CartLine[], target: string, by = 1): CartLine[] {
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(l.qty + by) } : l));
 }
 
-export function decrement(lines: CartLine[], id: string, by = 1): CartLine[] {
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(l.qty - by) } : l));
+export function decrement(lines: CartLine[], target: string, by = 1): CartLine[] {
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(l.qty - by) } : l));
 }
 
-export function removeLine(lines: CartLine[], id: string): CartLine[] {
-  return lines.filter((l) => l.id !== id);
+export function removeLine(lines: CartLine[], target: string): CartLine[] {
+  return lines.filter((l) => !matches(l, target));
 }
 
 /** Unpriced lines sort after priced ones so the quote reads top-down. */
@@ -185,6 +211,7 @@ function parseLines(raw: string | null): CartLine[] {
         price: typeof r.price === 'number' ? r.price : null,
         priceLabel: typeof r.priceLabel === 'string' ? r.priceLabel : '',
         qty: typeof r.qty === 'number' ? r.qty : 1,
+        selections: Array.isArray(r.selections) ? r.selections as Array<{group:string;option:string}> : [],
       })
     );
   }
@@ -210,7 +237,7 @@ export function writeCart(storage: CartStorage, slug: string, lines: CartLine[])
     storage.setItem(
       key,
       JSON.stringify(
-        lines.map((l) => ({ id: l.id, name: l.name, price: l.price, priceLabel: l.priceLabel, qty: l.qty }))
+        lines.map((l) => ({ id: l.id, name: l.name, price: l.price, priceLabel: l.priceLabel, qty: l.qty, selections: l.selections ?? [] }))
       )
     );
   } catch {
@@ -233,7 +260,8 @@ export function cartLineText(line: CartLine, currency = 'NGN', priceUnit: PriceU
   const qty = clampQty(line.qty);
   const total = lineTotal(line);
   const money = total == null ? 'price to confirm' : formatMoney(total, currency, priceUnit);
-  return `${line.name.trim() || 'Item'} x${qty} - ${money}`;
+  const selected = (line.selections ?? []).map((s) => `${s.group}: ${s.option}`).join(', ');
+  return `${line.name.trim() || 'Item'}${selected ? ` (${selected})` : ''} x${qty} - ${money}`;
 }
 
 /**

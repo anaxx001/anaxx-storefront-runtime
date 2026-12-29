@@ -2252,6 +2252,144 @@ html:not(.js) .toolbar__search {
   }
 }
 
+/* ── product options (product detail) ─────────────────────────────────────
+   Rendered only for a product that has variation groups, so a product
+   without variations keeps the exact layout it had before. Each option is a
+   real 44px target: this picker is the main thing a buyer taps on a phone.
+   ───────────────────────────────────────────────────────────────────────────── */
+.pd__opts {
+  margin: 18px 0 4px;
+}
+.pd__opts-group {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pd__opts-legend {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink, #111);
+}
+.pd__opts-flag {
+  font-weight: 400;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+.pd__opts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink, #111) 18%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink, #111);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 140ms linear, background-color 140ms linear, color 140ms linear;
+}
+[data-family='neria'] .pd__opt {
+  border-radius: 3px;
+}
+.pd__opt:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink, #111) 45%, transparent);
+}
+.pd__opt:focus-visible {
+  outline: 2px solid var(--accent, var(--ink, #111));
+  outline-offset: 2px;
+}
+.pd__opt.is-on {
+  background: var(--ink, #111);
+  border-color: var(--ink, #111);
+  color: var(--bg, #fff);
+}
+.pd__opt.is-off,
+.pd__opt:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  border-style: dashed;
+}
+.pd__opt-delta {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.pd__opt.is-on .pd__opt-delta {
+  opacity: 0.85;
+}
+.pd__opt-note {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+/* ── cart line options ──────────────────────────────────────────────────────────────────────────── */
+.cart__opts {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0.7;
+}
+
+/* ── toast action + content ───────────────────────────────────────────────────────────────────── */
+.toast__text {
+  min-width: 0;
+}
+.toast__name {
+  display: block;
+  font-weight: 600;
+}
+.toast__opt {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  opacity: 0.75;
+}
+.toast__action {
+  flex: none;
+  padding: 7px 14px;
+  min-height: 34px;
+  border: 1px solid color-mix(in srgb, var(--bg, #fff) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-family='neria'] .toast__action {
+  border-radius: 3px;
+}
+.toast__action:hover {
+  background: color-mix(in srgb, var(--bg, #fff) 14%, transparent);
+}
+.toast__action:focus-visible {
+  outline: 2px solid var(--bg, #fff);
+  outline-offset: 2px;
+}
+
 /* ── toast ────────────────────────────────────────────────────────────────
    Fixed, centred, never in flow. Sits above the sticky bar when that is on
    screen (body.has-pdbuy) so the two never overlap.
@@ -2273,8 +2411,12 @@ html:not(.js) .toolbar__search {
   box-shadow: 0 12px 32px color-mix(in srgb, var(--ink, #111) 26%, transparent);
   opacity: 0;
   transform: translate(-50%, 10px);
+  /* a pill with a View bag button has to be tappable while it is showing */
   pointer-events: none;
   transition: opacity 180ms linear, transform 200ms var(--ease-out, ease);
+}
+.toast.is-on {
+  pointer-events: auto;
 }
 [data-family='neria'] .toast {
   border-radius: 3px;
