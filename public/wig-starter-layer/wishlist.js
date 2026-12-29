@@ -28,8 +28,9 @@
   var BASE = String(cfg.base || '/s/' + cfg.slug).replace(/\/+$/, '');
   var WL_KEY = cfg.wishlistKey || cfg.slug + '.wishlist.v1';
   var CART_KEY = cfg.cartKey || cfg.slug + '.cart.v1';
-  var SYMBOL = cfg.currencySymbol || '\u20a6';
-  var LOCALE = cfg.locale || 'en-NG';
+  var CODE = String(cfg.currency || 'NGN').toUpperCase();
+  var SYMBOL = cfg.currencySymbol || (CODE === 'NGN' ? '₦' : CODE === 'KES' ? 'KSh ' : CODE + ' ');
+  var LOCALE = cfg.locale || (CODE === 'NGN' ? 'en-NG' : CODE === 'KES' ? 'en-KE' : 'en');
 
   /* ------------------------------------------------------------- storage */
 
