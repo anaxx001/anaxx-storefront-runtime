@@ -123,7 +123,12 @@ describe('toast feedback', () => {
     const client = read('src/client/app.js');
     expect(client).toContain('function toast(');
     expect(client).toContain('getElementById(\'toast\')');
-    expect(client).toContain('toast(`Added ${line.name} to cart');
+    // The add path now goes through toastAdd(), which names the product,
+    // says whether a quantity grew, and shows the chosen options.
+    expect(client).toContain('function toastAdd(');
+    expect(client).toContain('name: line.name');
+    expect(client).toContain('merged: existed');
+    expect(client).toContain('qty,');
   });
 
   it('the toast is fixed and out of flow, so it can never shift layout', () => {

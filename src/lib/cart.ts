@@ -114,23 +114,41 @@ export function addLine(lines: CartLine[], input: CartLineInput, qty = 1): CartL
   return merged;
 }
 
+/**
+ * Identity of ONE cart line: the product plus its exact selections.
+ *
+ * Two lines of the same product with different options must be independent, so
+ * every line-level operation (qty change, remove) targets a key, never a bare
+ * product id. A line with no selections keeps the plain product id as its key,
+ * which is what every older cart payload and wishlist line already stores.
+ */
+export function lineKey(line: { id: string; selections?: Array<{ group: string; option: string }> }): string {
+  const selections = Array.isArray(line.selections) ? line.selections : [];
+  if (!selections.length) return String(line.id);
+  return `${line.id}|${JSON.stringify(selections)}`;
+}
+
+function matches(line: CartLine, target: string): boolean {
+  return lineKey(line) === target;
+}
+
 /** Set an exact quantity. 0 or less removes the line. */
-export function setQty(lines: CartLine[], id: string, qty: number): CartLine[] {
+export function setQty(lines: CartLine[], target: string, qty: number): CartLine[] {
   const n = Math.trunc(qty);
-  if (!Number.isFinite(n) || n <= 0) return removeLine(lines, id);
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(n) } : l));
+  if (!Number.isFinite(n) || n <= 0) return removeLine(lines, target);
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(n) } : l));
 }
 
-export function increment(lines: CartLine[], id: string, by = 1): CartLine[] {
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(l.qty + by) } : l));
+export function increment(lines: CartLine[], target: string, by = 1): CartLine[] {
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(l.qty + by) } : l));
 }
 
-export function decrement(lines: CartLine[], id: string, by = 1): CartLine[] {
-  return lines.map((l) => (l.id === id ? { ...l, qty: clampQty(l.qty - by) } : l));
+export function decrement(lines: CartLine[], target: string, by = 1): CartLine[] {
+  return lines.map((l) => (matches(l, target) ? { ...l, qty: clampQty(l.qty - by) } : l));
 }
 
-export function removeLine(lines: CartLine[], id: string): CartLine[] {
-  return lines.filter((l) => l.id !== id);
+export function removeLine(lines: CartLine[], target: string): CartLine[] {
+  return lines.filter((l) => !matches(l, target));
 }
 
 /** Unpriced lines sort after priced ones so the quote reads top-down. */

@@ -10,6 +10,7 @@ import {
   toLine,
   tryCartUrl,
   writeCart,
+  lineKey,
 } from '../lib/cart';
 import { formatMoney } from '../lib/format';
 
@@ -57,6 +58,8 @@ const watchImages = () => doc.querySelectorAll('img[loading], img[decoding], img
  */
 let toastHide = 0;
 let toastFade = 0;
+let toastOpenCart = null;
+
 function toast(message) {
   const el = doc.getElementById('toast');
   if (!el) return;
@@ -75,6 +78,60 @@ function toast(message) {
       el.textContent = '';
     }, 240);
   }, 2600);
+}
+
+/**
+ * Add-to-cart feedback that says what actually happened: the product name, the
+ * option summary when there is one, whether this created a line or raised the
+ * quantity of the identical line, plus a View bag action that really opens the
+ * cart. Timers are cleared on every call, so rapid adds restart the same pill
+ * instead of stacking stale text.
+ */
+function toastAdd({ name, options, merged, qty }) {
+  const el = doc.getElementById('toast');
+  if (!el) return;
+  window.clearTimeout(toastHide);
+  window.clearTimeout(toastFade);
+  el.textContent = '';
+
+  const text = doc.createElement('span');
+  text.className = 'toast__text';
+  const head = doc.createElement('strong');
+  head.className = 'toast__name';
+  head.textContent = merged ? `${name} · quantity ${qty}` : `${name} added to your bag`;
+  text.appendChild(head);
+  if (options) {
+    const sub = doc.createElement('span');
+    sub.className = 'toast__opt';
+    sub.textContent = options;
+    text.appendChild(sub);
+  }
+  el.appendChild(text);
+
+  if (typeof toastOpenCart === 'function') {
+    const view = doc.createElement('button');
+    view.type = 'button';
+    view.className = 'toast__action';
+    view.textContent = 'View bag';
+    view.addEventListener('click', () => {
+      el.hidden = true;
+      el.classList.remove('is-on');
+      toastOpenCart();
+    });
+    el.appendChild(view);
+  }
+
+  el.hidden = false;
+  el.classList.remove('is-on');
+  void el.offsetWidth;
+  el.classList.add('is-on');
+  toastHide = window.setTimeout(() => {
+    el.classList.remove('is-on');
+    toastFade = window.setTimeout(() => {
+      el.hidden = true;
+      el.textContent = '';
+    }, 240);
+  }, 3200);
 }
 
 function growth() {
@@ -315,11 +372,19 @@ function cart() {
 
     const qty = doc.createElement('div');
     qty.className = 'cart__qty';
+    const key = lineKey(line);
+    const optText = (line.selections || []).map((s) => `${s.group}: ${s.option}`).join(' · ');
+    if (optText) {
+      const opts = doc.createElement('p');
+      opts.className = 'cart__opts';
+      opts.textContent = optText;
+      li.appendChild(opts);
+    }
     const minus = doc.createElement('button');
     minus.type = 'button';
     minus.className = 'cart__step';
-    minus.dataset.cartDec = line.id;
-    minus.setAttribute('aria-label', `Reduce ${line.name}`);
+    minus.dataset.cartDec = key;
+    minus.setAttribute('aria-label', `Reduce ${line.name}${optText ? ` (${optText})` : ''}`);
     minus.textContent = '−';
     const count = doc.createElement('span');
     count.className = 'cart__n';
@@ -327,8 +392,8 @@ function cart() {
     const plus = doc.createElement('button');
     plus.type = 'button';
     plus.className = 'cart__step';
-    plus.dataset.cartInc = line.id;
-    plus.setAttribute('aria-label', `Add another ${line.name}`);
+    plus.dataset.cartInc = key;
+    plus.setAttribute('aria-label', `Add another ${line.name}${optText ? ` (${optText})` : ''}`);
     plus.textContent = '+';
     qty.append(minus, count, plus);
 
@@ -339,8 +404,8 @@ function cart() {
     const remove = doc.createElement('button');
     remove.type = 'button';
     remove.className = 'cart__remove';
-    remove.dataset.cartRemove = line.id;
-    remove.setAttribute('aria-label', `Remove ${line.name}`);
+    remove.dataset.cartRemove = key;
+    remove.setAttribute('aria-label', `Remove ${line.name}${optText ? ` (${optText})` : ''}`);
     remove.textContent = 'Remove';
 
     li.append(name, unit, qty, lineTotal, remove);
@@ -413,18 +478,37 @@ function cart() {
     event.preventDefault();
     const priced = add.dataset.priced === '1';
     const price = priced ? Number(add.dataset.price) : null;
+    // Selections are written onto the button by the variant picker (see
+    // variants() below), so a card, a PDP and a sticky bar all carry them.
+    let selections = [];
+    if (add.dataset.selections) {
+      try {
+        const parsed = JSON.parse(add.dataset.selections);
+        if (Array.isArray(parsed)) selections = parsed;
+      } catch {
+        selections = [];
+      }
+    }
     const line = toLine({
       id: add.dataset.add,
       name: add.dataset.name || 'Item',
       price: Number.isFinite(price) ? price : null,
       priceLabel: add.dataset.priceLabel || '',
+      selections,
     });
     const wanted = Math.max(1, Math.min(99, Number(add.dataset.qty) || 1));
+    const key = lineKey(line);
+    const existed = lines.some((l) => lineKey(l) === key);
     const next = addLine(lines, { ...line, qty: wanted });
     update(next);
-    const stored = Array.isArray(next) ? next.find((l) => l && l.id === line.id) : null;
-    const qty = stored && Number.isFinite(Number(stored.qty)) ? Number(stored.qty) : 1;
-    toast(`Added ${line.name} to cart \u00b7 ${qty} in cart`);
+    const stored = Array.isArray(next) ? next.find((l) => l && lineKey(l) === key) : null;
+    const qty = stored && Number.isFinite(Number(stored.qty)) ? Number(stored.qty) : wanted;
+    toastAdd({
+      name: line.name,
+      options: selections.map((s) => `${s.group}: ${s.option}`).join(' · '),
+      merged: existed,
+      qty,
+    });
     const original = add.textContent;
     add.textContent = 'Added';
     add.classList.add('is-added');
@@ -455,17 +539,23 @@ function cart() {
 
   for (const opener of openers) {
     // Growth stores point the trigger at /cart; let the browser navigate there
-    // instead of trying to open an overlay this document does not have.
     if (opener.tagName === 'A' && (opener.getAttribute('href') || '').indexOf('#') === -1) continue;
     opener.addEventListener('click', (event) => {
       event.preventDefault();
-      root.hidden = false;
-      render();
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const first = root.querySelector('[data-cart-inc], [data-cart-checkout]');
-      if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
+      openPanel();
     });
   }
+
+  function openPanel() {
+    root.hidden = false;
+    render();
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const first = root.querySelector('[data-cart-inc], [data-cart-checkout]');
+    if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
+  }
+
+  // "View bag" in the toast opens the cart the same way the header bag does.
+  toastOpenCart = openPanel;
 
   /* another tab of the same store changed the cart */
   window.addEventListener('storage', (event) => {
@@ -475,6 +565,106 @@ function cart() {
   });
 
   render();
+}
+
+/* ── 3a. product options (product detail) ────────────────────────────────
+ * One picker per product page, rendered by the server only when the product
+ * carries variation groups. This wires three things that must stay in step:
+ * the pressed state of each option, the price the buyer sees, and the
+ * selections carried by every add-to-cart button for that product (inline,
+ * mobile sticky bar, anything else the page grows later).
+ *
+ * Required groups must be answered before any add button is live, and an
+ * unavailable option is never pressable, so a rejected add cannot produce a
+ * success toast.
+ */
+function variants() {
+  const roots = Array.from(doc.querySelectorAll('[data-variants]'));
+  if (!roots.length) return;
+
+  for (const root of roots) {
+    const pid = root.dataset.pid || '';
+    if (!pid) continue;
+    const priced = root.dataset.priced === '1';
+    const base = priced ? Number(root.dataset.basePrice) : null;
+    const currency = root.dataset.currency || null;
+    const unit = root.dataset.unit || 'minor';
+    const money = (value) => formatMoney(value, currency, unit);
+    const adds = Array.from(doc.querySelectorAll('[data-add]')).filter(
+      (el) => el.dataset.add === pid
+    );
+    const prices = Array.from(doc.querySelectorAll('[data-pd-price]'));
+    const groups = Array.from(root.querySelectorAll('[data-vgroup]'));
+
+    // Write the price adjustment onto each option once, from the delta the
+    // server shipped. Text only: no store data is parsed as markup.
+    for (const opt of root.querySelectorAll('[data-vopt]')) {
+      const delta = Number(opt.dataset.delta) || 0;
+      opt.textContent = opt.dataset.label || '';
+      if (delta !== 0) {
+        const tag = doc.createElement('span');
+        tag.className = 'pd__opt-delta';
+        tag.textContent = `${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}`;
+        opt.appendChild(tag);
+      }
+      if (opt.disabled) {
+        const note = doc.createElement('span');
+        note.className = 'pd__opt-note';
+        note.textContent = 'Unavailable';
+        opt.appendChild(note);
+      }
+    }
+
+    const sync = () => {
+      const chosen = [];
+      let delta = 0;
+      let complete = true;
+      for (const group of groups) {
+        const on = group.querySelector('[data-vopt][aria-pressed="true"]');
+        if (on) {
+          chosen.push({ group: group.dataset.gname || '', option: on.dataset.label || '' });
+          delta += Number(on.dataset.delta) || 0;
+        } else if (group.dataset.required === '1') {
+          complete = false;
+        }
+      }
+      const total = base == null ? null : base + delta;
+      const label = total == null ? root.dataset.baseLabel || '' : money(total);
+      for (const el of prices) el.textContent = label;
+      const selections = JSON.stringify(chosen);
+      for (const add of adds) {
+        add.dataset.selections = selections;
+        if (total != null) {
+          add.dataset.price = String(total);
+          add.dataset.priceLabel = label;
+        }
+        add.disabled = !complete;
+        if (complete) delete add.dataset.needsPick;
+        else add.dataset.needsPick = '1';
+        // Never stomp the transient "Added" label the click handler writes.
+        if (!add.classList.contains('is-added')) {
+          add.textContent = complete ? 'Add to cart' : 'Choose options';
+        }
+      }
+    };
+
+    root.addEventListener('click', (event) => {
+      const opt = event.target.closest('[data-vopt]');
+      if (!opt || opt.disabled || !root.contains(opt)) return;
+      event.preventDefault();
+      const group = opt.closest('[data-vgroup]');
+      if (group) {
+        for (const other of group.querySelectorAll('[data-vopt]')) {
+          const mine = other === opt && opt.getAttribute('aria-pressed') !== 'true';
+          other.setAttribute('aria-pressed', mine ? 'true' : 'false');
+          other.classList.toggle('is-on', mine);
+        }
+      }
+      sync();
+    });
+
+    sync();
+  }
 }
 
 /* ── 3b. mobile sticky buy bar (product detail) ──────────────────────────
@@ -560,6 +750,7 @@ function retry() {
       watchImages();
       growth();
       cart();
+      variants();
       pdbuy();
       doc.getElementById('shop')?.scrollIntoView({ block: 'start' });
     } catch {
@@ -849,6 +1040,7 @@ function boot() {
   watchImages();
   growth();
   cart();
+  variants();
   pdbuy();
   menu();
   quickView();
@@ -937,7 +1129,11 @@ function quickView() {
       if (count) count.textContent = '1';
       const add = $('qv-add');
       if (add) {
-        const buyable = !product.outOfStock && product.price !== null && product.price !== undefined;
+        const buyable =
+          !product.outOfStock &&
+          !product.needsPick &&
+          product.price !== null &&
+          product.price !== undefined;
         add.hidden = !buyable;
         add.disabled = !buyable;
         if (buyable) {
@@ -951,12 +1147,14 @@ function quickView() {
       }
       const cta = $('qv-cta');
       const oos = $('qv-oos');
-      if (product.outOfStock || !product.order) {
+      if (product.outOfStock || product.needsPick || !product.order) {
         cta.hidden = true;
         oos.hidden = false;
         oos.textContent = product.outOfStock
           ? 'Out of stock right now'
-          : 'This store has no WhatsApp number on file';
+          : product.needsPick
+            ? 'Choose length and options on the product page'
+            : 'This store has no WhatsApp number on file';
       } else {
         cta.hidden = false;
         oos.hidden = true;
