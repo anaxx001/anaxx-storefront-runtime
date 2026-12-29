@@ -36,6 +36,7 @@ import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome'
 import type { Product, Store, StoreCategory } from '../lib/types';
 import { buildWigBridge, placeholderImage, type WigBridgeOutput } from './bridge';
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS, FIXTURE_STORE, isFixtureSlug } from './fixture';
+import { isNoImageAsset, noImageResponse, placeholderSrc } from './no-image';
 
 /** Directory inside dist/ holding the copied template. */
 export const WIG_TREE = 'wig-growth';
@@ -104,6 +105,44 @@ export function applyMenuGroups(text: string): string {
     'children: r.head\n                          ? r.label\n                          : s.jsx(M, {\n                        to: r.to,\n                        onClick: t,'
   );
   return head + body + text.slice(end);
+}
+
+/**
+ * Growth layer image guards.
+ *
+ * The approved bundle assumes every product carries at least one photograph:
+ * app/model.js validates `images.length` (a product with none throws and takes
+ * the whole catalogue, and therefore the whole page, down), and three render
+ * sites read `images[0].src` without checking. The bridge now always supplies a
+ * neutral tile, and these guards make the bundle itself tolerate an empty
+ * gallery too, so one unfinished product can never blank a storefront again.
+ *
+ * In memory, on the way out; the files on disk stay byte-identical.
+ */
+export function applyGrowthImageGuards(text: string, mount: string): string {
+  const ph = JSON.stringify(placeholderSrc(mount));
+  let out = text;
+  // model.js: a product with no images is allowed, not a fatal validation error.
+  out = out.replace(
+    'images.length && images.every((i) => safeUrl(i.src)),',
+    '(!images.length || images.every((i) => safeUrl(i.src))),'
+  );
+  // model.js: cart line image.
+  out = out.replace(
+    'image: p.images[0].src,',
+    `image: (p.images && p.images[0] ? p.images[0].src : ${ph}),`
+  );
+  // pages.js: collections tile image.
+  out = out.replace(
+    'image: products.find((p) => p.collections.includes(name)).images[0].src,',
+    `image: ((((products.find((p) => p.collections.includes(name)) || {}).images) || [])[0] || {}).src || ${ph},`
+  );
+  // growth.js: shop grid card image.
+  out = out.replace(
+    'src: a.images[0].src,',
+    `src: (a.images && a.images[0] ? a.images[0].src : ${ph}),`
+  );
+  return out;
 }
 
 export function publicPathFor(slug: string): string {
@@ -240,6 +279,10 @@ async function readTreeAsset(
   previewFlag?: boolean
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
+  // The runtime's own neutral "no photograph" tile answers here even though the
+  // approved tree carries no such file, so a product with no image has
+  // something honest to paint and nothing is added to the tree on disk.
+  if (isNoImageAsset(rest)) return noImageResponse();
   const upstream = new Request(new URL(`/${WIG_TREE}/${rest}`, origin).toString(), { method: 'GET' });
   const res = await env.ASSETS.fetch(upstream);
   if (!res.ok) return null;
@@ -264,6 +307,8 @@ async function readTreeAsset(
     text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
+  if (rest === 'app/model.js' || rest === 'app/pages.js' || rest === 'app/growth.js')
+    text = applyGrowthImageGuards(text, mount);
   if (TEXT_EXT.has(extOf(rest))) headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
 }
@@ -478,7 +523,12 @@ export async function wigPageResponse(
     store,
     `${mount}/assets/strand.svg`,
     `${mount}/__layer/new.json`,
-    { wideHero: true }
+    // The growth tree carries its own WhatsApp control in the bottom nav dock.
+    // Injecting the runtime's floating bubble on top of it gave every growth
+    // store two WhatsApp buttons; the floating one is the duplicate and is off
+    // for this template at the root, so it is gone for every growth store. The
+    // dock is the template's own markup and is not touched here.
+    { wideHero: true, whatsappFloat: false }
   );
   return new Response(
     chrome,

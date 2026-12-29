@@ -222,7 +222,10 @@ function copyFor(themeRaw: unknown, key: string, fallback: string): string {
  * The additive stylesheet every tenant gets: uploaded wordmark, the floating
  * WhatsApp button, NEW badges, and a single-line mobile trust row.
  */
-export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean; hasWhatsApp?: boolean } = {}): string {
+export function chromeCss(
+  themeRaw: unknown,
+  opts: { trustedMobileRow?: boolean; hasWhatsApp?: boolean; whatsappFloat?: boolean } = {}
+): string {
   const rules: string[] = [];
 
   // Uploaded wordmark replaces the sample word: the text stays in the DOM for
@@ -238,24 +241,31 @@ export function chromeCss(themeRaw: unknown, opts: { trustedMobileRow?: boolean;
 
   // One floating entry point per storefront. Only the templates' own floating
   // button is removed; order, product and checkout links must stay usable.
+  //
+  // A template that already carries its own WhatsApp control in its page
+  // furniture (the wig growth bottom nav dock) asks for whatsappFloat: false:
+  // then no floating bubble is injected at all, both the runtime's .ax-wa and
+  // the template's own .wa-float stay off, and the dock remains the single
+  // entry point. Everything else, including the dock, is untouched.
+  const floatOff = opts.whatsappFloat === false;
   rules.push(
-    (opts.hasWhatsApp === false
-      ? 'a[href*="wa.me"]{display:none!important}\n'
-      : '') +
+    (opts.hasWhatsApp === false ? 'a[href*="wa.me"]{display:none!important}\n' : '') +
       '.wa-float{display:none!important}\n' +
-      '.ax-wa{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));' +
-      'z-index:80;display:inline-flex;align-items:center;gap:.55rem;padding:.72rem 1rem;border-radius:999px;' +
-      'background:#25d366;color:#fff;text-decoration:none;box-shadow:0 12px 30px rgba(9,26,18,.26);' +
-      'font:600 .95rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
-      'transition:transform .18s ease,box-shadow .18s ease}\n' +
-      '.ax-wa:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(9,26,18,.3)}\n' +
-      '.ax-wa:focus-visible{outline:2px solid #0b1f16;outline-offset:3px}\n' +
-      '.ax-wa svg{width:22px;height:22px;flex:none;fill:currentColor}\n' +
-      '.ax-wa__label{white-space:nowrap}\n' +
-      '@media (max-width:899px){.ax-wa{inset-inline-end:14px;' +
-      'bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:.62rem;gap:0;' +
-      'box-shadow:0 10px 24px rgba(9,26,18,.3)}.ax-wa__label{display:none}}\n' +
-      '[data-ax-inner="1"] .ax-wa{bottom:calc(20px + env(safe-area-inset-bottom,0px))}'
+      (floatOff
+        ? '.ax-wa{display:none!important}'
+        : '.ax-wa{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));' +
+          'z-index:80;display:inline-flex;align-items:center;gap:.55rem;padding:.72rem 1rem;border-radius:999px;' +
+          'background:#25d366;color:#fff;text-decoration:none;box-shadow:0 12px 30px rgba(9,26,18,.26);' +
+          'font:600 .95rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
+          'transition:transform .18s ease,box-shadow .18s ease}\n' +
+          '.ax-wa:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(9,26,18,.3)}\n' +
+          '.ax-wa:focus-visible{outline:2px solid #0b1f16;outline-offset:3px}\n' +
+          '.ax-wa svg{width:22px;height:22px;flex:none;fill:currentColor}\n' +
+          '.ax-wa__label{white-space:nowrap}\n' +
+          '@media (max-width:899px){.ax-wa{inset-inline-end:14px;' +
+          'bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:.62rem;gap:0;' +
+          'box-shadow:0 10px 24px rgba(9,26,18,.3)}.ax-wa__label{display:none}}\n' +
+          '[data-ax-inner="1"] .ax-wa{bottom:calc(20px + env(safe-area-inset-bottom,0px))}')
   );
 
   // Automatic NEW badge: server-computed 72h window, painted into the card.
@@ -508,7 +518,7 @@ addEventListener('resize',function(){paintHero()},{passive:true});
 export function storeChromeHead(
   store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   fallbackFavicon: string,
-  opts: { trustedMobileRow?: boolean } = {}
+  opts: { trustedMobileRow?: boolean; whatsappFloat?: boolean } = {}
 ): string {
   return (
     faviconTags(store.theme, fallbackFavicon) +
@@ -521,10 +531,10 @@ export function storeChromeHead(
 export function storeChromeBody(
   store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   newnessUrl: string,
-  opts: { wideHero?: boolean; whatsappLabel?: string } = {}
+  opts: { wideHero?: boolean; whatsappLabel?: string; whatsappFloat?: boolean } = {}
 ): string {
   const label = opts.whatsappLabel || copyFor(store.theme, 'whatsapp_cta', 'Chat with us');
-  const button = whatsappFloatFor(store, label);
+  const button = opts.whatsappFloat === false ? '' : whatsappFloatFor(store, label);
   const script = chromeScript(store, {
     newnessUrl,
     wideHero: opts.wideHero,
@@ -538,7 +548,12 @@ export function applyStoreChrome(
   store: { id?: string; slug: string; name?: string; theme?: unknown; whatsapp_number?: string | null },
   fallbackFavicon: string,
   newnessUrl: string,
-  opts: { trustedMobileRow?: boolean; wideHero?: boolean; whatsappLabel?: string } = {}
+  opts: {
+    trustedMobileRow?: boolean;
+    wideHero?: boolean;
+    whatsappLabel?: string;
+    whatsappFloat?: boolean;
+  } = {}
 ): string {
   let out = html;
   if (faviconUrlFor(store.theme)) {

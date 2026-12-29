@@ -40,6 +40,7 @@ import { applyHeroImage } from './hero-image';
 import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows, isNewWithin } from './store-chrome';
 import { applyStarterLean } from './starter-lean';
 import { paletteLayerCss } from './palette';
+import { isNoImageAsset, noImageResponse, placeholderSrc } from './no-image';
 
 /** Directory inside dist/ holding the copied starter template. */
 export const STARTER_TREE = 'wig-starter';
@@ -417,6 +418,58 @@ function isBundle(rest: string): boolean {
   return /^assets\/index-[A-Za-z0-9_-]+\.js$/.test(rest);
 }
 
+/**
+ * Starter layer image guards.
+ *
+ * The compiled starter assumes every product has a photograph. Its shop/home
+ * card destructures `const [l, i] = e.images` and then paints `l.src`, so a
+ * product with no image throws "Cannot read properties of undefined (reading
+ * 'src')" during render and React unmounts the whole tree: empty body, no
+ * header, no cards. The quick-search row and both add-to-cart paths read
+ * `images[0].src` the same way. Each read now falls back to the runtime's own
+ * neutral tile, mounted under this store, so the page always paints.
+ *
+ * In memory, on the way out; the file on disk stays byte-identical.
+ */
+export function applyStarterImageGuard(text: string, slug: string): string {
+  const ph = JSON.stringify(placeholderSrc(mountForSlug(slug)));
+  let out = text;
+  // Product card: destructured gallery with no fallback.
+  out = out.replace(
+    '[l,i]=e.images,',
+    `[l,i]=(e.images&&e.images.length?e.images:[{src:${ph},alt:e.name||""}]),`
+  );
+  // Quick search result row.
+  out = out.replace(
+    'src:u.images[0].src,',
+    `src:(u.images&&u.images[0]&&u.images[0].src)||${ph},`
+  );
+  // Product page: add to bag.
+  out = out.replace(
+    'image:i.images[0].src,',
+    `image:(i.images&&i.images[0]&&i.images[0].src)||${ph},`
+  );
+  // Product page: main gallery frame and its thumbnails.
+  out = out.replace(
+    'src:i.images[p].src,',
+    `src:(i.images[p]&&i.images[p].src)||${ph},`
+  );
+  out = out.replace(
+    'src:i.images[p].src,',
+    `src:(i.images[p]&&i.images[p].src)||${ph},`
+  );
+  out = out.replace(
+    'alt:i.images[p].alt,',
+    'alt:(i.images[p]&&i.images[p].alt)||"",'
+  );
+  return out;
+}
+
+/** The public mount for a slug, without importing the whole serve module graph. */
+function mountForSlug(slug: string): string {
+  return `/tpl/${slug}`;
+}
+
 /** The layer files this template reuses, from public/wig-layer/ in the build. */
 const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
@@ -462,6 +515,10 @@ async function readStarterAsset(
   categories: StoreCategory[]
 ): Promise<Response | null> {
   if (!rest || rest.includes('..') || rest.startsWith('/')) return null;
+
+  // The runtime's own neutral "no photograph" tile, for a product published
+  // before it has a picture. Not part of the approved tree on disk.
+  if (isNoImageAsset(rest)) return noImageResponse();
 
   const upstream = new Request(new URL(`/${STARTER_TREE}/${rest}`, origin).toString(), { method: 'GET' });
   const res = await env.ASSETS.fetch(upstream);
@@ -510,6 +567,10 @@ async function readStarterAsset(
     // stored line while its catalogue is still empty, then saves [] back.
     text = applyStarterCartPersistence(text);
     text = applyStarterToast(text);
+    // A product published before it has a photograph must not blank the page:
+    // the template's card and its two add-to-cart paths read images[0].src with
+    // no check. Neutral tile, this tenant's own, nothing borrowed.
+    text = applyStarterImageGuard(text, store.slug);
     // Replace the source hero path before rewriteTreeRefs changes it to the
     // tenant mount. This is shared by every store using Wig Starter.
     text = applyHeroImage(text, 'wig-starter', store.theme);

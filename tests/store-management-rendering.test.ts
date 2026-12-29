@@ -135,7 +135,12 @@ describe('store-specific storefront presentation', () => {
     expect(store.email).toBe('hello@naya.example');
     expect(store.hours).toBe('Mon–Sat, 9–5');
     expect(result.catalogue.categories[0].image).toBe('/tpl/naya-hair/assets/strand.svg');
-    expect(result.catalogue.products[0].images).toEqual([]);
+    // A product with no photograph gets the runtime's own neutral tile: never a
+    // borrowed, stock or other-store picture, and never an empty gallery (the
+    // growth bundle treats an empty gallery as fatal and blanks the page).
+    expect(result.catalogue.products[0].images).toEqual([
+      { src: '/tpl/naya-hair/assets/no-image.svg', alt: 'Body Wave Wig' },
+    ]);
     expect(store.hero.image).toBe('');
     expect(store.about.image).toBe('');
   });

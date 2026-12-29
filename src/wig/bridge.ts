@@ -41,6 +41,7 @@ import {
 import { isNewWithin } from './store-chrome';
 import { normaliseWhatsAppNumber } from '../lib/whatsapp';
 import { gallery, type Product, type Store, type StoreCategory } from '../lib/types';
+import { placeholderSrc } from './no-image';
 
 /**
  * Neutral UI labels, not brand copy. The template asks for four benefit tiles,
@@ -324,6 +325,10 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
       .filter((u): u is string => Boolean(u))
       .slice(0, 5)
       .map((src) => ({ src, alt: productName }));
+    // A product published before it has a photograph still has to render. One
+    // neutral runtime-owned tile keeps the template's contract (at least one
+    // safe image URL, no empty gallery) without borrowing anyone's picture.
+    if (!images.length) images.push({ src: placeholderSrc(mount), alt: productName });
 
     const categoryName =
       names.find((label) => label.toLowerCase() === String(p.category ?? '').trim().toLowerCase()) ??
