@@ -179,6 +179,24 @@ function prettyNumber(raw: string): string {
   return raw ? `+${raw}` : '';
 }
 
+/** Currency presentation used by the starter template and its cart layers. */
+export function currencyPresentation(currency: string | null | undefined): { symbol: string; locale: string } {
+  const code = String(currency || 'NGN').trim().toUpperCase();
+  const known: Record<string, { symbol: string; locale: string }> = {
+    NGN: { symbol: '₦', locale: 'en-NG' },
+    KES: { symbol: 'KSh ', locale: 'en-KE' },
+    USD: { symbol: '$', locale: 'en-US' },
+    GBP: { symbol: '£', locale: 'en-GB' },
+    EUR: { symbol: '€', locale: 'en-IE' },
+    GHS: { symbol: 'GH₵', locale: 'en-GH' },
+    ZAR: { symbol: 'R', locale: 'en-ZA' },
+    CAD: { symbol: 'CA$', locale: 'en-CA' },
+    AED: { symbol: 'AED ', locale: 'en-AE' },
+  };
+  return known[code] || { symbol: `${code} `, locale: 'en' };
+}
+
+
 /** The store's own palette tokens, when its theme is explicit hex values. */
 function paletteTokens(theme: unknown): Record<string, string> {
   const p = parsePalette(theme);
@@ -212,6 +230,7 @@ export function generateStoreConfig(
   // (`/__db?preview=1/rest/v1/stores`). It is a path segment instead.
   const bridgeUrl = `${origin}${mount}/__db${preview ? '/preview' : ''}`;
   const currency = (store.currency || 'NGN').trim() || 'NGN';
+  const money = currencyPresentation(currency);
   return `/*
  * ANAXX store config, generated per request by src/wig/starter.ts.
  * Same shape as the template's own public/assets/js/store-config.js.
@@ -228,8 +247,8 @@ window.__STORE_CONFIG__ = {
   whatsappIntro: ${jsStr(`Hello ${store.name || 'there'}, I would like to order:`)},
 
   currency: ${jsStr(currency)},
-  currencySymbol: ${jsStr(currency === 'NGN' ? '\u20a6' : '')},
-  locale: ${jsStr(currency === 'NGN' ? 'en-NG' : 'en')},
+  currencySymbol: ${jsStr(money.symbol)},
+  locale: ${jsStr(money.locale)},
 
   /* The runtime's own catalogue bridge, not a database endpoint. */
   supabaseUrl: ${jsStr(bridgeUrl)},
