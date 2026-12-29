@@ -495,10 +495,12 @@ export function applyDecorativeImages(
   const mount = '/tpl-[a-z0-9-]+\\/[a-z0-9-]+(?:\\/p)?';
   for (const { key, file } of slots) {
     const url = overrides[key];
-    if (!url) continue;
-    const safe = url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-    const literal = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`(?:${mount}\\/images\\/)?${literal}`, 'g');
+    const literal = file.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+    // The template ships sample photographs in these slots. Keep an image only
+    // when this store has an explicit decorative_images override; otherwise
+    // clear the complete URL so the renderer can collapse its media wrapper.
+    const pattern = new RegExp(`(?:${mount})?\\\\/images\\\\/${literal}`, 'g');
+    const safe = url ? url.replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"') : '';
     out = out.replace(pattern, safe);
   }
   return out;
