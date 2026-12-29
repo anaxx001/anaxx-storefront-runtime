@@ -361,7 +361,8 @@ export function generateStoreConfig(
   preview: boolean,
   origin = ''
 ): string {
-  const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
+  const number =
+    normaliseWhatsAppNumber(store.whatsapp_number) || STARTER_WHATSAPP_FALLBACK[store.slug] || '';
   const palette = paletteTokens(store.theme);
   // The template appends `/rest/v1/<table>` to this value, so the preview flag
   // cannot ride as a query string: it would end up in the middle of the path
@@ -862,6 +863,17 @@ export async function wigStarterPageResponse(
  * from the layer's own storage key, so the saved items, their KSh prices and
  * their removal all work without the router.
  */
+/*
+ * A store whose row has no WhatsApp number yet has no order destination at all:
+ * the checkout builds a wa.me link with the number missing, so the customer's
+ * order goes nowhere. These are numbers the owner has given us for the store
+ * they belong to, used only while that store's own row is still empty; the
+ * moment the field is filled in the admin, the row's value wins.
+ */
+const STARTER_WHATSAPP_FALLBACK: Record<string, string> = {
+  'zawadi-crown': '254719231692',
+};
+
 export async function wigStarterWishlistResponse(
   env: WigEnv,
   store: Store,
