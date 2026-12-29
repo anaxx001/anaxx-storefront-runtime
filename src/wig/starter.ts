@@ -183,7 +183,7 @@ function prettyNumber(raw: string): string {
 export function currencyPresentation(currency: string | null | undefined): { symbol: string; locale: string } {
   const code = String(currency || 'NGN').trim().toUpperCase();
   const known: Record<string, { symbol: string; locale: string }> = {
-    NGN: { symbol: '\\u20a6', locale: 'en-NG' },
+    NGN: { symbol: '₦', locale: 'en-NG' },
     KES: { symbol: 'KSh ', locale: 'en-KE' },
     USD: { symbol: '
 /** The store's own palette tokens, when its theme is explicit hex values. */
@@ -725,9 +725,9 @@ function logoMark(logoUrl: string | null | undefined): string {
 </style>`;
 }
 , locale: 'en-US' },
-    GBP: { symbol: '\\u00a3', locale: 'en-GB' },
-    EUR: { symbol: '\\u20ac', locale: 'en-IE' },
-    GHS: { symbol: 'GH\\u20b5', locale: 'en-GH' },
+    GBP: { symbol: '£', locale: 'en-GB' },
+    EUR: { symbol: '€', locale: 'en-IE' },
+    GHS: { symbol: 'GH₵', locale: 'en-GH' },
     ZAR: { symbol: 'R', locale: 'en-ZA' },
     CAD: { symbol: 'CA
 /** The store's own palette tokens, when its theme is explicit hex values. */
