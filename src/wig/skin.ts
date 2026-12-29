@@ -33,6 +33,7 @@ import { applyDecorativeImages, applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUT
 import { applyStoreChrome, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
+import { SKIN_EDITORIAL_CSS } from './skin-editorial';
 
 /** Directory inside dist/ holding the copied template build. */
 export const SKIN_TREE = 'skin-growth';
@@ -457,7 +458,7 @@ export function repairSkinCss(text: string, themeRaw?: unknown): string {
   let out = text;
   if (!/--text-hero\s*:/.test(out)) out += `\n${SKIN_TOKEN_CSS}`;
   if (themeRaw !== undefined) out += skinPaletteCss(themeRaw);
-  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}\n${SKIN_HERO_CARD_CSS}\n${heroDesktopCssFor(themeRaw)}`;
+  out += `\n${SKIN_REVEAL_CSS}\n${SKIN_HERO_CUTOUT_CSS}\n${SKIN_HERO_CARD_CSS}\n${SKIN_EDITORIAL_CSS}\n${heroDesktopCssFor(themeRaw)}`;
   return out;
 }
 

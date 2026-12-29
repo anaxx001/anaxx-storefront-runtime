@@ -25,6 +25,7 @@ import { rewriteTreeRefs, storeTitle, type WigEnv } from './serve';
 import { applySkinCartKey } from './skin';
 import { skinCopyReplacements, SKIN_STARTER_SAMPLES, suppliedCopyFor, isBlankCopyTheme } from './skin-copy';
 import { applyDecorativeImages, applyHeroImage, heroDesktopCssFor, SKIN_HERO_CUTOUT_CSS, SKIN_HERO_CARD_CSS } from './hero-image';
+import { SKIN_EDITORIAL_CSS } from './skin-editorial';
 import { skinPalette, skinPaletteCss } from './skin-palette';
 import { applyStoreChrome, isNewWithin, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 
@@ -441,7 +442,7 @@ async function readStarterAsset(
 
   let text = rewriteTreeRefs(await res.text(), assetMount);
   text = text.replace(/(["'(])\/favicon\.svg/g, `$1${assetMount}/favicon.svg`);
-  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + SKIN_HERO_CARD_CSS + heroDesktopCssFor(store.theme);
+  if (extOf(rest) === '.css') text += skinPaletteCss(store.theme) + SKIN_STARTER_HEADER_CSS + SKIN_HERO_CUTOUT_CSS + SKIN_HERO_CARD_CSS + SKIN_EDITORIAL_CSS + heroDesktopCssFor(store.theme);
   if (isBundle(rest)) text = applySkinStarterBundle(text, store, origin, products, assetMount, categoryRows);
   headers.set('cache-control', 'no-store');
   return new Response(text, { status: 200, headers });
