@@ -114,6 +114,20 @@ export function isWigStarterTenant(store: Store): boolean {
  * currencySymbol and locale for every store on every tier, so a new store with
  * KES set serves KSh with no per-store edit. Nothing on disk changes.
  */
+
+/**
+ * The cart toast was gated on the cart drawer being closed: `toast ${open ?
+ * '' : 'is-visible'}`. Every add opens the drawer, so on a product page the
+ * toast sat in the DOM at opacity 0 for its whole life and the add was never
+ * announced. It now shows whenever it has a message; the drawer still opens.
+ */
+export function applyStarterToast(text: string): string {
+  return text.replace(
+    'className:`toast ${e&&!t?"is-visible":""}`',
+    'className:`toast ${e?"is-visible":""}`'
+  );
+}
+
 export function applyStarterCurrency(text: string): string {
   return text.replace(
     /\u20a6\$\{new Intl\.NumberFormat\((["'])en-NG\1,\{maximumFractionDigits:0\}\)\.format\(/g,
@@ -494,6 +508,7 @@ async function readStarterAsset(
     // A reload must not empty the bag: the template's cart reader drops every
     // stored line while its catalogue is still empty, then saves [] back.
     text = applyStarterCartPersistence(text);
+    text = applyStarterToast(text);
     // Replace the source hero path before rewriteTreeRefs changes it to the
     // tenant mount. This is shared by every store using Wig Starter.
     text = applyHeroImage(text, 'wig-starter', store.theme);

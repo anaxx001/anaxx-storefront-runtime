@@ -119,13 +119,47 @@ export function isHex(v: unknown): v is string {
 }
 
 /** Accepts jsonb objects, JSON strings, a bare hex colour, or a preset name. */
+
+/**
+ * The admin's Storefront Design presets ("Plum + rose", "Charcoal + gold", ...)
+ * save the chosen palette under brand_* keys:
+ *
+ *   brand_primary  the ink,   brand_secondary  the accent,
+ *   brand_accent   the pale tint,   brand_bg  the page cream,
+ *   brand_surface  the card surface
+ *
+ * Nothing in this runtime read those keys. parsePalette() returned them as
+ * opaque extra strings, familyFor() found no token it understood, and the
+ * storefront painted the template's own baked palette: a merchant could pick
+ * plum, save it, see it saved, and still get a sand storefront. Aliasing them
+ * onto the tokens the rest of the file understands is what makes a stored
+ * design reach the served CSS at all.
+ */
+function aliasBrandTokens(palette: Record<string, string>): Record<string, string> {
+  const out = { ...palette };
+  const assign = (key: string, value: string | undefined) => {
+    if (value && HEX.test(value) && !isHex(out[key])) out[key] = value;
+  };
+  assign('ink', out.brand_primary);
+  assign('cream', out.brand_bg);
+  assign('bg', out.brand_bg);
+  assign('surface', out.brand_surface);
+  assign('accent', out.brand_secondary);
+  /* No sand token from the admin: tint the page cream toward the ink so cards
+     read as their own surface instead of inheriting the template's warm beige. */
+  if (isHex(out.brand_bg) && isHex(out.brand_primary) && !isHex(out.sand)) {
+    out.sand = mix(out.brand_bg, out.brand_primary, 0.06);
+  }
+  return out;
+}
+
 export function parsePalette(theme: unknown): Record<string, string> {
   if (theme && typeof theme === 'object' && !Array.isArray(theme)) {
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(theme as Record<string, unknown>)) {
       if (typeof v === 'string') out[k] = v.trim();
     }
-    return out;
+    return aliasBrandTokens(out);
   }
   if (typeof theme !== 'string') return {};
   const raw = theme.trim();
@@ -310,8 +344,15 @@ const PRESET_BY_ID: ReadonlyMap<string, DesignPreset> = new Map(
 
 /** Preset for a stored palette, when the palette names one we still ship. */
 export function presetFor(palette: Record<string, string>): DesignPreset | undefined {
-  const id = (palette.preset || '').trim().toLowerCase();
-  return id ? PRESET_BY_ID.get(id) : undefined;
+  const id = (palette.preset || palette.design || '').trim().toLowerCase();
+  if (!id) return undefined;
+  const direct = PRESET_BY_ID.get(id);
+  if (direct) return direct;
+  /* The admin's design ids are shorter than the preset ids they mean ("plum"
+     for "plum-rose", "charcoal" for "charcoal-gold"), so a saved design used
+     to resolve to nothing and the store kept the template palette. Accept the
+     prefix form rather than storing a second lookup table. */
+  return DESIGN_PRESETS.find((p) => p.id === id || p.id.startsWith(id + '-'));
 }
 
 /** Mix `b` into `a` by amount (0..1). Used to tint hero panels from tokens. */
