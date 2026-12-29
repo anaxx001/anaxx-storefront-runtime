@@ -169,7 +169,7 @@ describe('editable decorative images', () => {
       decorative_images: { promo: 'https://img.test/my-promo.jpg', story: 'javascript:alert(1)' },
     });
     expect(out).toContain('a="https://img.test/my-promo.jpg"');
-    expect(out).toContain('b="/tpl-skin/glow/images/story.jpg"');
+    expect(out).toContain('b=""');
     expect(out).toContain('c="/tpl-skin/glow/images/p-serum.jpg"');
   });
 });
