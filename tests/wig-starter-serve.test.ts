@@ -6,6 +6,7 @@ import {
   applyStarterBasename,
   applyStarterProductFlags,
   cartStorageKey,
+  currencyPresentation,
   generateStoreConfig,
   injectStarterLayers,
   STARTER_PRODUCT_CAP,
@@ -49,6 +50,20 @@ describe('the starter store config', () => {
     expect(config).toContain(`wishlistKey: "${wishlistStorageKey(store.slug, store.id)}"`);
     expect(starterPublicPathFor(store.slug)).toBe('/s/starter-qa-test');
     expect(starterMountFor(store.slug)).toBe('/tpl-starter/starter-qa-test');
+  });
+
+  it('uses Kenyan shillings and the Kenyan locale for KES stores', () => {
+    expect(currencyPresentation('KES')).toEqual({ symbol: 'KSh ', locale: 'en-KE' });
+    const kenyan = { ...store, currency: 'KES' } as Store;
+    const config = generateStoreConfig(kenyan, '/tpl-starter/zawadi-crown', true, 'https://preview.example');
+    expect(config).toContain('currency: "KES"');
+    expect(config).toContain('currencySymbol: "KSh "');
+    expect(config).toContain('locale: "en-KE"');
+    expect(config).not.toContain('₦');
+  });
+
+  it('keeps the naira presentation for NGN stores', () => {
+    expect(currencyPresentation('NGN')).toEqual({ symbol: '\\u20a6', locale: 'en-NG' });
   });
 
   it('never gives two stores the same bag or wishlist key', () => {
