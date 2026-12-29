@@ -87,6 +87,7 @@ export const PRODUCT_COLUMNS = [
   'is_featured',
   'is_new',
   'sort_order',
+  'variants',
 ] as const;
 
 /** Product cap for a single storefront render. Phase 1 has no pagination. */
