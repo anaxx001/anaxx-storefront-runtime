@@ -122,6 +122,52 @@ export function applyStarterCurrency(text: string): string {
   );
 }
 
+/**
+ * THE cart persistence fix.
+ *
+ * The starter hydrates its cart once, on mount, through a reader that filters
+ * every stored line against the product catalogue it has in memory: items whose
+ * productId is not found are dropped. On a cold load the catalogue is still
+ * empty (it arrives a fetch later), so every saved line is dropped, the cart
+ * state becomes [], and the persist effect writes [] straight back over the
+ * store's localStorage key. Reload therefore deletes the cart, and a reloaded
+ * checkout page lands on "Your bag is empty".
+ *
+ * Two changes, both in memory on the way out, nothing on disk:
+ *   1. the reader keeps stored lines while the catalogue is empty (using the
+ *      line's own saved name/slug/image), and filters only once the catalogue
+ *      is present;
+ *   2. a resync hook runs immediately after the catalogue loads, so lines whose
+ *      product has genuinely been deleted are pruned then, not on mount.
+ */
+export function applyStarterCartPersistence(text: string): string {
+  const start = text.indexOf('function Rm(){');
+  if (start < 0) return text;
+  const endMarker = 'catch{return[]}}';
+  const end = text.indexOf(endMarker, start);
+  if (end < 0) return text;
+  const reader =
+    'function Rm(){try{const e=window.localStorage.getItem(zd);if(!e)return[];const t=JSON.parse(e);' +
+    'return Array.isArray(t)?t.filter(function(n){if(!n||typeof n!="object")return!1;' +
+    'if(typeof n.key!="string"||!Number.isFinite(n.unitPrice)||!Number.isFinite(n.quantity)||n.quantity<=0)return!1;' +
+    'return Cr.length?!!Cr.find(function(l){return l.id===n.productId}):!0}).map(function(n){' +
+    'const r=Cr.length?Cr.find(function(i){return i.id===n.productId}):null;' +
+    'const l=r&&r.images&&r.images[0];const img=l==null?void 0:l.src;' +
+    'return{...n,slug:(r&&r.slug)||n.slug||"",name:(r&&r.name)||n.name||"",image:img!=null?img:n.image,' +
+    'quantity:Math.min(n.quantity,Math.max(1,n.maxQuantity||1))}}):[]}catch{return[]}}';
+  let out = text.slice(0, start) + reader + text.slice(end + endMarker.length);
+
+  // Keep the hydrate-on-mount call, and hang a resync off it that runs once the
+  // catalogue is in memory.
+  out = out.replace(
+    'n({type:"hydrate",items:Rm()}),o(!0)},[])',
+    'n({type:"hydrate",items:Rm()}),o(!0),window.__anaxxCartResync=function(){try{if(!Cr.length)return;n({type:"hydrate",items:Rm()})}catch(err){}}},[])'
+  );
+  // The catalogue fetch resolves here; a cart saved before it is re-read now.
+  out = out.replace('eu(j),', 'eu(j),window.__anaxxCartResync&&window.__anaxxCartResync(),');
+  return out;
+}
+
 /** Replace the starter's six baked-in category cards with this store's own rows. */
 export function applyStarterCategories(text: string, categories: StoreCategory[]): string {
   const pattern = /\[\{id:"lace-front-wigs"[\s\S]*?\}\]/;
@@ -148,6 +194,12 @@ export function applyStarterCategories(text: string, categories: StoreCategory[]
     ...rows.map((row) => ({ label: row.name, to: '/shop?category=' + row.id })),
   ];
   out = out.replace(/\$i=\{shop:\[.*?\],house:/, '$i={shop:' + JSON.stringify(shopLinks) + ',house:');
+  // The hero's own call to action ships pointing at the sample store's
+  // category id. Give every store a hero button that filters on a category
+  // the store actually has.
+  if (rows.length) {
+    out = out.replace(/(to:)"\/shop\?category=[a-z0-9-]*"/, '$1"/shop?category=' + rows[0].id + '"');
+  }
   return out;
 }
 
@@ -389,6 +441,9 @@ async function readStarterAsset(
     // Prices are painted by the bundle's own money(), which shipped with the
     // template's naira symbol hardcoded. Give it this store's currency instead.
     text = applyStarterCurrency(text);
+    // A reload must not empty the bag: the template's cart reader drops every
+    // stored line while its catalogue is still empty, then saves [] back.
+    text = applyStarterCartPersistence(text);
     // Replace the source hero path before rewriteTreeRefs changes it to the
     // tenant mount. This is shared by every store using Wig Starter.
     text = applyHeroImage(text, 'wig-starter', store.theme);
