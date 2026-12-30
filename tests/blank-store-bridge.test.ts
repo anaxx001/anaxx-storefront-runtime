@@ -31,4 +31,32 @@ describe('blank first-run wig growth stores', () => {
     expect(page.about.paragraphs).toEqual(['Client Store']);
     expect(page.delivery).toBe('Delivery details are confirmed on WhatsApp.');
   });
+  it('passes store-owned growth homepage labels through to the storefront data', () => {
+    const store = {
+      id: 'store-copy',
+      name: 'Client Store',
+      slug: 'client-store',
+      tagline: 'Everyday essentials',
+      logo_url: null,
+      theme: JSON.stringify({
+        template: 'wig',
+        copy_featuredLink: 'Browse everything',
+        copy_newArrivalsTitle: 'Fresh drops',
+        copy_newArrivalsLink: 'See what is new',
+        copy_promotionEyebrow: 'Editor picks',
+        copy_aboutLink: 'Meet the brand',
+      }),
+      currency: 'NGN',
+      whatsapp_number: '08031234567',
+      status: 'draft',
+      tier: 'growth',
+    } as unknown as Store;
+    const result = buildWigBridge({ store, products: [], categories: [], mount: '/tpl/client-store' });
+    const page = result.store as any;
+    expect(page.featuredLink).toBe('Browse everything');
+    expect(page.newArrivalsTitle).toBe('Fresh drops');
+    expect(page.newArrivalsLink).toBe('See what is new');
+    expect(page.aboutLink).toBe('Meet the brand');
+  });
+
 });

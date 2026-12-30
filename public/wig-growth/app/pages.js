@@ -290,7 +290,7 @@ function Home() {
       box(
         "section-head",
         h("h2", { id: "bestsellers-title" }, store.featuredTitle),
-        link("/shop", "View all"),
+        link("/shop", store.featuredLink || "View all"),
       ),
       spotlight.length ? h(Grid, { list: spotlight }) : h(Empty),
     ),
@@ -303,7 +303,7 @@ function Home() {
           image(promotion.image, promotion.alt),
           box(
             "copy",
-            h("p", { className: "eyebrow" }, "In focus"),
+            h("p", { className: "eyebrow" }, promotion.eyebrow || "In focus"),
             h("h2", null, promotion.title),
             h("p", null, promotion.body),
             link(
@@ -321,8 +321,8 @@ function Home() {
         "container picks",
         box(
           "section-head",
-          h("h2", null, "New arrivals"),
-          link("/shop?filter=new", "View new"),
+          h("h2", null, store.newArrivalsTitle || "New arrivals"),
+          link("/shop?filter=new", store.newArrivalsLink || "View new"),
         ),
         h(Grid, { list: recent }),
       ),
@@ -330,7 +330,7 @@ function Home() {
       "container home-note",
       h("h2", null, store.tagline),
       h("p", null, store.description),
-      link("/about", "Our story"),
+      link("/about", store.aboutLink || "Our story"),
     ),
   );
 }
