@@ -317,6 +317,20 @@ describe('palette comes from the store, not the sample', () => {
   });
 });
 
+describe('blank size label', () => {
+  it('never renders a bare "Size:" label on a product with no sizes', () => {
+    const source = readFileSync(path.join(DIST, 'skin-growth', 'assets', BUNDLE), 'utf8');
+    expect(source).toContain('children:["Size: "');
+    const rendered = applySkinBundle(source, STORE as any, 'https://x/tpl-skin/neria-skin/__db');
+    expect(rendered).not.toContain('children:["Size: "');
+    expect(rendered).toMatch(/\.Size\|\|\w+\.size\?`Size: /);
+    // the original push is still the tail of the guarded one, so match on the
+    // absence of an UNGUARDED push rather than the raw substring.
+    expect(rendered).not.toMatch(/(?<!&&)r\.push\(`   Size: /);
+    expect(rendered).toContain('a.size&&r.push(`   Size: ');
+  });
+});
+
 describe('skincare growth whatsapp checkout gate', () => {
   // Same contract as the starter: the bundle's guard decides whether the
   // checkout button appears, and the per-store rewrite must leave it able to

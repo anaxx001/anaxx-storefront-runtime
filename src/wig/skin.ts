@@ -36,6 +36,25 @@ import { SKIN_REVEAL_CSS, SKIN_TOKEN_CSS } from './skin-tokens';
 import { SKIN_EDITORIAL_CSS } from './skin-editorial';
 
 /** Directory inside dist/ holding the copied template build. */
+// Products with no sizes configured rendered a bare "Size: " with nothing
+// after it, on the product page and (growth) in the WhatsApp order message.
+// The label and its trailing separator are now emitted only when there is a
+// value, and the whole line is dropped when the product has neither a size nor
+// a product type. Identifiers are captured rather than assumed: the template is
+// minified, so they differ between packs.
+const SIZE_LINE =
+  /([A-Za-z_$][\w$]*)\.jsxs\("p",\{className:"product-info__size",children:\["Size: ",([A-Za-z_$][\w$]*)\.Size\|\|([A-Za-z_$][\w$]*)\.size,([A-Za-z_$][\w$]*)\.productType\?`  ·  \$\{\4\.productType\}`:""\]\}\)/g;
+function fixBlankSizeLine(bundle: string): string {
+  return bundle.replace(SIZE_LINE, (_m, h: string, sku: string, prod: string, type: string) => {
+    const size = `${sku}.Size||${prod}.size`;
+    return (
+      `(${size}||${type}.productType)&&${h}.jsxs("p",{className:"product-info__size",children:[` +
+      `${size}?\`Size: \${${size}}\`:"",` +
+      `${type}.productType?\`\${${size}?"  ·  ":""}\${${type}.productType}\`:""]})`
+    );
+  });
+}
+
 export const SKIN_TREE = 'skin-growth';
 
 /** The mount namespace. Distinct from /tpl/ (growth) and /tpl-starter/ (starter). */
@@ -250,6 +269,10 @@ export function applySkinBundle(
   // per-store rewrite below can never turn it into "this number is not itself".
   out = out.replace(/([=!]==)"2348000000000"/g, '$1""');
   out = out.split('"2348000000000"').join('""');
+
+  // 8. no blank "Size:" line on a product that has no sizes configured
+  out = fixBlankSizeLine(out);
+  out = out.replace('r.push(`   Size: ${a.size}`)', 'a.size&&r.push(`   Size: ${a.size}`)');
 
   // 8. the sample brand's own trade figures and curated edits
   if (facts) out = applySkinFacts(out, facts);

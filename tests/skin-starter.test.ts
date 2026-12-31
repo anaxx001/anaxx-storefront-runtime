@@ -226,3 +226,15 @@ describe('skincare starter hero photography', () => {
     expect(rendered).not.toContain('hero:"hero.jpg"');
   });
 });
+
+describe('blank size label', () => {
+  const renderStarter = (src: string) => applySkinStarterBundle(src, STORE as any, 'https://runtime.example');
+  it('never renders a bare "Size:" label on a product with no sizes', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    expect(source).toContain('children:["Size: "');
+    const rendered = renderStarter(source);
+    expect(rendered).not.toContain('children:["Size: "');
+    expect(rendered).toMatch(/\.Size\|\|\w+\.size\?`Size: /);
+
+  });
+});

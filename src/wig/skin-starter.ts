@@ -30,6 +30,25 @@ import { skinPalette, skinPaletteCss } from './skin-palette';
 import { applyStoreChrome, isNewWithin, NEW_WINDOW_HOURS, newnessRows } from './store-chrome';
 
 /** Directory inside dist/ holding the copied template build. */
+// Products with no sizes configured rendered a bare "Size: " with nothing
+// after it, on the product page and (growth) in the WhatsApp order message.
+// The label and its trailing separator are now emitted only when there is a
+// value, and the whole line is dropped when the product has neither a size nor
+// a product type. Identifiers are captured rather than assumed: the template is
+// minified, so they differ between packs.
+const SIZE_LINE =
+  /([A-Za-z_$][\w$]*)\.jsxs\("p",\{className:"product-info__size",children:\["Size: ",([A-Za-z_$][\w$]*)\.Size\|\|([A-Za-z_$][\w$]*)\.size,([A-Za-z_$][\w$]*)\.productType\?`  ·  \$\{\4\.productType\}`:""\]\}\)/g;
+function fixBlankSizeLine(bundle: string): string {
+  return bundle.replace(SIZE_LINE, (_m, h: string, sku: string, prod: string, type: string) => {
+    const size = `${sku}.Size||${prod}.size`;
+    return (
+      `(${size}||${type}.productType)&&${h}.jsxs("p",{className:"product-info__size",children:[` +
+      `${size}?\`Size: \${${size}}\`:"",` +
+      `${type}.productType?\`\${${size}?"  ·  ":""}\${${type}.productType}\`:""]})`
+    );
+  });
+}
+
 export const SKIN_STARTER_TREE = 'skin-starter';
 
 const SKIN_STARTER_HEADER_CSS = '\n.header-inner{min-width:0;gap:clamp(10px,2vw,20px)}.brand{align-items:center;min-width:0;max-width:min(58%,330px);white-space:nowrap}.brand__wordmark{min-width:0;overflow:visible;text-overflow:clip;white-space:nowrap;font-size:clamp(.95rem,4.1vw,1.35rem)}.brand__wordmark.ax-wm{max-width:none;flex:none}.brand__tag{flex:none;white-space:nowrap}.main-nav{min-width:0;flex:1 1 auto}.header-actions{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex:none;margin-left:auto}.hamburger{flex:none}@media(max-width:920px){.header-inner{height:64px;gap:10px}.brand{max-width:min(62%,260px)}.brand__tag{font-size:clamp(.78rem,3vw,1rem)}.header-actions{margin-left:auto}}\n';
@@ -398,6 +417,8 @@ export function applySkinStarterBundle(
   // store ends up holding), then sweep whatever sentinel literals remain.
   out = out.replace(/([=!]==)"2348000000000"/g, '$1""');
   out = out.split('2348000000000').join(number);
+  // no blank "Size:" line on a product that has no sizes configured
+  out = fixBlankSizeLine(out);
 
   return out;
 }
