@@ -317,6 +317,40 @@ describe('palette comes from the store, not the sample', () => {
   });
 });
 
+describe('skincare growth whatsapp checkout gate', () => {
+  // Same contract as the starter: the bundle's guard decides whether the
+  // checkout button appears, and the per-store rewrite must leave it able to
+  // answer "yes" for a real number.
+  function gateFor(bundle: string): (digits: string) => boolean {
+    const match = bundle.match(
+      /function [A-Za-z_$][\w$]*\(\)\{const \w+=[A-Za-z_$][\w$]*\.whatsappNumber\.replace\(\/\[\^0-9\]\/g,""\);return([^}]+)\}/,
+    );
+    if (!match) throw new Error('the bundle no longer carries the whatsapp configured gate');
+    return new Function('e', `return ${match[1]}`) as (digits: string) => boolean;
+  }
+
+  it('reports a real number as configured and an absent one as unconfigured', () => {
+    const source = readFileSync(path.join(DIST, 'skin-growth', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinBundle(source, STORE as any, 'https://x/tpl-skin/neria-skin/__db');
+    const gate = gateFor(rendered);
+    expect(gate('2347036637197')).toBe(true);
+    expect(gate('2348012345678')).toBe(true);
+    expect(gate('')).toBe(false);
+    expect(rendered).not.toContain('2348000000000');
+  });
+
+  it('keeps the gate honest when the store has no number at all', () => {
+    const source = readFileSync(path.join(DIST, 'skin-growth', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinBundle(
+      source,
+      { ...STORE, whatsapp_number: '' } as any,
+      'https://x/tpl-skin/neria-skin/__db',
+    );
+    expect(gateFor(rendered)('')).toBe(false);
+    expect(rendered).not.toContain('2348000000000');
+  });
+});
+
 describe('skincare growth hero photography', () => {
   it('keeps product photography separate from the independently configured hero', () => {
     const source = 'hero:"hero.jpg",products:[]';

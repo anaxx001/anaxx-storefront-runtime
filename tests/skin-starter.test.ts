@@ -173,6 +173,42 @@ describe('skincare starter catalogue and checkout identity', () => {
 });
 
 
+describe('skincare starter whatsapp checkout gate', () => {
+  // The bundle ships a guard that decides whether the vendor's number is real
+  // enough to show the checkout button. It is compiled against the demo
+  // sentinel; the per-store rewrite must never swap that comparison, or the
+  // gate ends up comparing the real number with itself and is always false.
+  function gateFor(bundle: string): (digits: string) => boolean {
+    const match = bundle.match(
+      /function [A-Za-z_$][\w$]*\(\)\{const \w+=[A-Za-z_$][\w$]*\.whatsappNumber\.replace\(\/\[\^0-9\]\/g,""\);return([^}]+)\}/,
+    );
+    if (!match) throw new Error('the bundle no longer carries the whatsapp configured gate');
+    return new Function('e', `return ${match[1]}`) as (digits: string) => boolean;
+  }
+
+  it('reports a real number as configured and an absent one as unconfigured', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(source, STORE as any, 'https://runtime.example', [PRODUCT as any]);
+    const gate = gateFor(rendered);
+    expect(gate('2348031234567')).toBe(true);
+    expect(gate('2348012345678')).toBe(true);
+    expect(gate('')).toBe(false);
+    expect(rendered).not.toContain('2348000000000');
+  });
+
+  it('keeps the gate honest when the store has no number at all', () => {
+    const source = readFileSync(path.join(PUBLIC_DIR, 'skin-starter', 'assets', BUNDLE), 'utf8');
+    const rendered = applySkinStarterBundle(
+      source,
+      { ...STORE, whatsapp_number: '' } as any,
+      'https://runtime.example',
+      [PRODUCT as any],
+    );
+    expect(gateFor(rendered)('')).toBe(false);
+    expect(rendered).not.toContain('2348000000000');
+  });
+});
+
 describe('skincare starter hero photography', () => {
   it('keeps the template hero independent when no owner hero is selected', () => {
     const source = 'hero:"hero.jpg",Bm=[],Wm={},Vm=[],Cd={}';

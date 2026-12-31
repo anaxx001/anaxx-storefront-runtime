@@ -390,7 +390,13 @@ export function applySkinStarterBundle(
   // 6. route table
   out = applySkinStarterBasename(out, skinStarterPublicPathFor(store.slug));
 
-  // 7. the sample demo number must not survive anywhere
+  // 7. the sample demo number must not survive anywhere.
+  // The checkout gate compares the configured number against that same demo
+  // sentinel, so a blanket swap would leave it asking "is this number not equal
+  // to itself" and hide the checkout button on every store with a real number.
+  // Retarget that comparison at the empty value first (what an unconfigured
+  // store ends up holding), then sweep whatever sentinel literals remain.
+  out = out.replace(/([=!]==)"2348000000000"/g, '$1""');
   out = out.split('2348000000000').join(number);
 
   return out;
