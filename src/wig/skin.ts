@@ -245,7 +245,10 @@ export function applySkinBundle(
   // 6. route table
   out = applySkinBasename(out, skinPublicPathFor(store.slug));
 
-  // 7. the WhatsApp guard the sample number was hardcoded into
+  // 7. the WhatsApp "is a number configured" guard, which the sample number is
+  // compiled into as a comparison. Neutralise the comparison first so the
+  // per-store rewrite below can never turn it into "this number is not itself".
+  out = out.replace(/([=!]==)"2348000000000"/g, '$1""');
   out = out.split('"2348000000000"').join('""');
 
   // 8. the sample brand's own trade figures and curated edits
