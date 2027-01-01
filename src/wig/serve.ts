@@ -624,8 +624,8 @@ export async function wigPageResponse(
   );
   const reviewAssets = `<link rel="stylesheet" href="${mount}/__layer/reviews.css${preview ? '?preview=1' : ''}"><script defer src="${mount}/__layer/reviews.js${preview ? '?preview=1' : ''}"></script>`;
   const page = chrome
-    .replace(/<html\\b/i, `<html data-anaxx-store="${store.slug}"`)
-    .replace(/<\\/head>/i, `${reviewAssets}\\n  </head>`);
+    .replace(/<html\b/i, `<html data-anaxx-store="${store.slug}"`)
+    .replace(/<\/head>/i, `${reviewAssets}\\n  </head>`);
 
   return new Response(
     page,
