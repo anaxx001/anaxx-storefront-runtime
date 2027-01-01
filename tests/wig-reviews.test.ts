@@ -5,11 +5,11 @@ import { resolve } from 'node:path';
 const script = readFileSync(resolve(process.cwd(), 'public/wig-layer/reviews.js'), 'utf8');
 const styles = readFileSync(resolve(process.cwd(), 'public/wig-layer/reviews.css'), 'utf8');
 
-describe('Wig Growth customer review layer', () => {
+describe('Shared customer review layer', () => {
   it('ships valid standalone JavaScript and mounts only on the home page', () => {
     expect(() => new Function(script)).not.toThrow();
     expect(script).toContain('#root .home-note');
-    expect(script).toContain('/__layer/reviews.json');
+    expect(script).toContain('/__anaxx/reviews/');
   });
 
   it('uses accessible SVG stars with gold rated states and transparent unrated states', () => {
