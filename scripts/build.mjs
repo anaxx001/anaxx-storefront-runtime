@@ -212,6 +212,20 @@ try {
   });
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   const rows = await res.json();
+  // A second exact live-row lookup protects the known Growth demo from being
+  // omitted if the bulk public listing is temporarily incomplete.
+  if (!rows.some((row) => row.slug === 'zawadi-crown')) {
+    const exact = await fetch(
+      `${SUPABASE_URL}/rest/v1/stores?select=slug,updated_at&slug=eq.zawadi-crown&status=eq.live&limit=1`,
+      { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } }
+    );
+    if (exact.ok) {
+      const matches = await exact.json();
+      for (const row of matches) {
+        if (row.slug === 'zawadi-crown' && !rows.some((item) => item.slug === row.slug)) rows.push(row);
+      }
+    }
+  }
   for (const row of rows) {
     const lastmod = row.updated_at ? `<lastmod>${String(row.updated_at).slice(0, 10)}</lastmod>` : '';
     sitemap += `  <url><loc>${BASE}/s/${row.slug}</loc>${lastmod}<changefreq>weekly</changefreq></url>\n`;
