@@ -25,10 +25,10 @@ describe('Wig Growth social metadata', () => {
     const output = applySocialMetadata(html, store, 'https://anaxx-storefront-preview.pages.dev');
 
     expect(output).toContain('<meta property="og:title" content="Zawadi Crown | Discover Your Signature Look" />');
-    expect(output).toContain('<meta property="og:description" content="Discover Zawadi Crown's hair collection." />');
+    expect(output).toContain(`<meta property="og:description" content="Discover Zawadi Crown's hair collection." />`);
     expect(output).toContain('<meta property="og:image" content="https://cdn.example.test/zawadi-social.jpg" />');
     expect(output).toContain('<meta name="twitter:title" content="Zawadi Crown | Discover Your Signature Look" />');
-    expect(output).toContain('<meta name="twitter:description" content="Discover Zawadi Crown's hair collection." />');
+    expect(output).toContain(`<meta name="twitter:description" content="Discover Zawadi Crown's hair collection." />`);
     expect(output).toContain('<meta name="twitter:image" content="https://cdn.example.test/zawadi-social.jpg" />');
     expect((output.match(/property="og:title"/g) || []).length).toBe(1);
     expect((output.match(/name="twitter:title"/g) || []).length).toBe(1);
