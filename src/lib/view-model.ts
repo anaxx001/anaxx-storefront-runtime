@@ -1,7 +1,7 @@
 import { featuresForTier, resolveTier, buildTheme, type Features, type StoreTheme } from './theme';
 import { formatMoney, discountPercent } from './format';
 import { resolvePriceUnit, type PriceUnit } from '../config/price-units';
-import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store, type StoreCategory } from './types';
+import { groupByCategory, gallery, isLowStock, isOutOfStock, primaryImage, type Product, type Store, type StoreCategory, type StoreReview } from './types';
 import type { ProductVariantGroup, ProductVariantOption } from './types';
 import type { Resolution, StorePage, Tier } from './resolve';
 import { categoryLabel } from './resolve';
@@ -324,7 +324,7 @@ export function buildCategoryList(products: Product[], rows: StoreCategory[]): C
 export function buildViewModel(
   store: Store,
   products: Product[],
-  opts: { resolution: Resolution; tierOverride?: Tier | null; categories?: StoreCategory[] }
+  opts: { resolution: Resolution; tierOverride?: Tier | null; categories?: StoreCategory[]; reviews?: StoreReview[] }
 ): ViewModel {
   const theme = buildTheme(store.theme);
   const { tier, source } = resolveTier({
