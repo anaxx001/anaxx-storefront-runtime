@@ -256,12 +256,15 @@ function categoryNames(store: Store, products: Product[], rows: StoreCategory[],
 }
 
 export function buildWigBridge({ store, products, categories: rows, mount }: WigBridgeInput): WigBridgeOutput {
-  const name = String(store.name || '').trim() || store.slug;
   let themeObject: Record<string, unknown> = {};
   if (store.theme && typeof store.theme === 'object') themeObject = store.theme as Record<string, unknown>;
   else if (typeof store.theme === 'string' && store.theme.trim().startsWith('{')) {
     try { themeObject = JSON.parse(store.theme) as Record<string, unknown>; } catch (e) { themeObject = {}; }
   }
+  // The business name remains on the store row for metadata and administration.
+  // Only the storefront-facing bridge uses the optional shorter display name.
+  const configuredDisplayName = typeof themeObject.display_name === 'string' ? themeObject.display_name.trim().slice(0, 60) : '';
+  const name = configuredDisplayName || String(store.name || '').trim() || store.slug;
   const blankCopy = themeObject.blankCopy === true;
   const tagline = String(store.tagline ?? '').trim();
   const whatsapp = wigWhatsapp(store.whatsapp_number);
