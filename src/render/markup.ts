@@ -157,9 +157,9 @@ export function header(vm: ViewModel): string {
   const contact = vm.whatsapp.contactUrl;
   return `<header class="head">
   <div class="wrap head__inner">
-    <a class="brand${vm.logoUrl ? ' brand--image' : ''}" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(vm.name)} — top of page">
+    <a class="brand${vm.logoUrl ? ' brand--image' : ''}" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(vm.displayName)} — top of page">
       ${logoMark(vm)}
-      ${vm.logoUrl ? '' : `<span class="brand__word" data-long="${vm.name.length > 14 ? '1' : '0'}" title="${esc(vm.name)}">${esc(vm.name)}</span>`}
+      ${vm.logoUrl ? '' : `<span class="brand__word" data-long="${vm.displayName.length > 14 ? '1' : '0'}" title="${esc(vm.displayName)}">${esc(vm.displayName)}</span>`}
     </a>
     <nav class="head__nav" aria-label="Primary">
       <a href="${esc(vm.nav.shop)}">Shop</a>
@@ -189,7 +189,7 @@ ${
      display:none until 860px and app.js only adds the behaviour. */
   `<div class="navpanel" id="navpanel" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="navpanel__head">
-    <span class="navpanel__brand" title="${esc(vm.name)}">${esc(vm.name)}</span>
+    <span class="navpanel__brand" title="${esc(vm.displayName)}">${esc(vm.displayName)}</span>
     <button class="navpanel__close" type="button" data-nav-close aria-label="Close menu">
       <span aria-hidden="true">&#10005;</span>
     </button>
