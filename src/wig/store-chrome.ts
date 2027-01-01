@@ -202,9 +202,13 @@ export function heroCardFor(
  * The navigation takes its own row, which is what guarantees no overlap.
  */
 export function wordmarkPositionCss(themeRaw: unknown): string {
-  const position = wordmarkPositionFor(themeRaw);
-  // No saved choice keeps the template's own placement (some centre on phones).
-  if (!text(themeOf(themeRaw).wordmark_position)) return '';
+  const savedPosition = text(themeOf(themeRaw).wordmark_position);
+  // Text-only wordmarks default to a centred, wrapping layout. Uploaded artwork
+  // keeps the template placement unless the owner explicitly chooses a position.
+  const position = savedPosition
+    ? wordmarkPositionFor(themeRaw)
+    : wordmarkImageFor(themeRaw) ? wordmarkPositionFor(themeRaw) : 'center';
+  if (!savedPosition && wordmarkImageFor(themeRaw)) return '';
   const row = ':is(.header-inner,.site-header__inner)';
   const columns =
     position === 'center' ? 'minmax(0,1fr) auto minmax(0,1fr)' : position === 'right' ? 'auto minmax(0,1fr) auto auto' : 'auto auto minmax(0,1fr)';
@@ -213,7 +217,7 @@ export function wordmarkPositionCss(themeRaw: unknown): string {
   return (
     `${row}{display:grid!important;grid-template-columns:${columns}!important;align-items:center;column-gap:10px;height:auto!important;min-height:64px}\n` +
     `${row}>:is(.hamburger,.site-header__menu){grid-column:1;grid-row:1;justify-self:start}\n` +
-    `${row}>:is(#ax,.brand,.wordmark){grid-column:${brandCol};grid-row:1;justify-self:${justify}!important;min-width:0;max-width:46vw!important;margin:0!important;position:static!important;transform:none!important}\n` +
+    `${row}>:is(#ax,.brand,.wordmark){grid-column:${brandCol};grid-row:1;justify-self:${justify}!important;min-width:0;max-width:${position === 'center' ? 'min(72vw,520px)' : '46vw'}!important;margin:0!important;position:static!important;transform:none!important}\n` +
     `${row}>:is(#ax,.brand,.wordmark) img{max-width:100%!important}\n` +
     `${row}>:is(.header-actions,.site-header__actions){grid-column:3;grid-row:1;justify-self:end;margin:0!important}\n` +
     `${row}>:is(.main-nav,.site-nav){grid-column:1/-1;grid-row:2;justify-self:${position === 'center' ? 'center' : 'start'};padding-bottom:6px}`
@@ -232,6 +236,29 @@ function copyFor(themeRaw: unknown, key: string, fallback: string): string {
   return fallback;
 }
 
+/** Typography for text-only wordmarks; presets use local/system font stacks. */
+export function wordmarkTypographyCss(themeRaw: unknown): string {
+  const preset = text(themeOf(themeRaw).wordmark_font_preset);
+  const pairs: Record<string, { display: string; support: string; weight: number; tracking: string }> = {
+    editorial: { display: '"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif', support: '"Avenir Next",Avenir,"Segoe UI",sans-serif', weight: 600, tracking: '.015em' },
+    'modern-luxury': { display: 'Didot,"Bodoni 72","Times New Roman",serif', support: '"Century Gothic","Avenir Next",Arial,sans-serif', weight: 600, tracking: '.025em' },
+    minimal: { display: '"Helvetica Neue",Helvetica,Arial,sans-serif', support: '"Segoe UI",Arial,sans-serif', weight: 650, tracking: '.005em' },
+    boutique: { display: '"Palatino Linotype","Book Antiqua",Georgia,serif', support: '"Trebuchet MS","Segoe UI",sans-serif', weight: 600, tracking: '.01em' },
+    'bold-modern': { display: '"Arial",Helvetica,sans-serif', support: '"Arial",Helvetica,sans-serif', weight: 750, tracking: '-.025em' },
+    classic: { display: 'Georgia,"Times New Roman",serif', support: 'Arial,Helvetica,sans-serif', weight: 600, tracking: '.02em' },
+  };
+  const pair = pairs[preset] || pairs.editorial;
+  return (
+    '.brand__wordmark:not(.ax-wm),.wordmark__text:not(.ax-wm){' +
+    'display:block!important;width:100%;max-width:100%;white-space:normal!important;' +
+    'overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;' +
+    'text-align:center!important;text-wrap:balance;line-height:1.08!important;' +
+    'font-family:' + pair.display + '!important;font-weight:' + pair.weight + '!important;' +
+    'letter-spacing:' + pair.tracking + '!important;margin-inline:auto!important}' +
+    '.brand__tagline,.wordmark__tagline{font-family:' + pair.support + '!important;text-align:center!important}'
+  );
+}
+
 /**
  * The additive stylesheet every tenant gets: uploaded wordmark, the floating
  * WhatsApp button, NEW badges, and a single-line mobile trust row.
@@ -241,6 +268,8 @@ export function chromeCss(
   opts: { trustedMobileRow?: boolean; hasWhatsApp?: boolean; whatsappFloat?: boolean } = {}
 ): string {
   const rules: string[] = [];
+  rules.push(wordmarkTypographyCss(themeRaw));
+  rules.push(wordmarkPositionCss(themeRaw));
 
   // Uploaded wordmark replaces the sample word: the text stays in the DOM for
   // screen readers and search, the artwork paints over it at its own ratio.
