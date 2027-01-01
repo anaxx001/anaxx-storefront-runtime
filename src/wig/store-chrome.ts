@@ -607,14 +607,14 @@ export function applyStoreChrome(
   }
   const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(store.slug) ? store.slug : '';
   if (safeSlug) {
-    out = out.replace(/<html\\b/i, `<html data-anaxx-store="${safeSlug}" data-anaxx-reviews-url="/__anaxx/reviews/${safeSlug}.json"`);
+    out = out.replace(/<html\b/i, `<html data-anaxx-store="${safeSlug}" data-anaxx-reviews-url="/__anaxx/reviews/${safeSlug}.json"`);
   }
   const head = storeChromeHead(store, fallbackFavicon, opts);
   const reviewAssets = safeSlug
     ? '<link rel="stylesheet" href="/wig-layer/reviews.css"><script defer src="/wig-layer/reviews.js"></script>'
     : '';
 
-  if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `    ${head}\n  </head>`);
+  if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `    ${head}\n    ${reviewAssets}\n  </head>`);
   const body = storeChromeBody(store, newnessUrl, opts);
   if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${body}</body>`);
   else out += body;
