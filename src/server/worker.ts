@@ -171,16 +171,32 @@ function tierOf(store: Store): { tier: Tier; source: string } {
 
 /* ── SEO ──────────────────────────────────────────────────────────────── */
 
+function storeSocialSettings(store: Store): { title: string; description: string; image: string } {
+  let raw: unknown = store.theme;
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw); } catch { raw = {}; }
+  }
+  const theme = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return {
+    title: typeof theme.social_title === 'string' ? theme.social_title.trim().slice(0, 120) : '',
+    description: typeof theme.social_description === 'string' ? theme.social_description.trim().slice(0, 300) : '',
+    image: typeof theme.social_image_url === 'string' ? theme.social_image_url.trim() : '',
+  };
+}
+
 function seoFor(store: Store, vm: ReturnType<typeof buildViewModel>, base: string) {
+  const social = storeSocialSettings(store);
   const tagline = (store.tagline || '').trim();
-  const title = tagline ? `${store.name} · ${tagline}` : store.name;
+  const defaultTitle = tagline ? store.name + ' · ' + tagline : store.name;
+  const title = social.title || defaultTitle;
   const counts = `${vm.counts.products} ${vm.counts.products === 1 ? 'piece' : 'pieces'} across ${
     vm.counts.categories
   } ${vm.counts.categories === 1 ? 'category' : 'categories'}`;
-  const description = [tagline, counts, `Order on WhatsApp, priced in ${vm.currency}.`]
+  const defaultDescription = [tagline, counts, 'Order on WhatsApp, priced in ' + vm.currency + '.']
     .filter(Boolean)
     .join(' ')
     .slice(0, 300);
+  const description = social.description || defaultDescription;
   const canonical = vm.preview
     ? `${base}/s/${store.slug}?store=${store.slug}&preview=1`
     : `${base}/s/${store.slug}`;
@@ -188,7 +204,13 @@ function seoFor(store: Store, vm: ReturnType<typeof buildViewModel>, base: strin
     title: title.slice(0, 120),
     description,
     canonical,
-    image: vm.seo.ogImage ? absolute(vm.seo.ogImage, base, store.logo_url) : null,
+    image: social.image
+      ? absolute(social.image, base, store.logo_url)
+      : vm.seo.ogImage
+        ? absolute(vm.seo.ogImage, base, store.logo_url)
+        : store.logo_url
+          ? absolute(store.logo_url, base, store.logo_url)
+          : null,
     robots: vm.preview || vm.status !== 'live' ? 'noindex, nofollow' : 'index, follow',
   };
 }
@@ -216,9 +238,13 @@ function seoForProduct(
     canonical: vm.preview ? `${base}${path}?preview=1` : `${base}${path}`,
     image: p.image
       ? absolute(p.image, base, store.logo_url)
-      : vm.seo.ogImage
-        ? absolute(vm.seo.ogImage, base, store.logo_url)
-        : null,
+      : storeSocialSettings(store).image
+        ? absolute(storeSocialSettings(store).image, base, store.logo_url)
+        : vm.seo.ogImage
+          ? absolute(vm.seo.ogImage, base, store.logo_url)
+          : store.logo_url
+            ? absolute(store.logo_url, base, store.logo_url)
+            : null,
     robots: vm.preview || vm.status !== 'live' ? 'noindex, nofollow' : 'index, follow',
   };
 }
