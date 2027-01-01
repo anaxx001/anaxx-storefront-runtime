@@ -140,14 +140,13 @@ describe('editable text and hero card', () => {
 });
 
 describe('wordmark position and favicon', () => {
-  it('targets both header families and aligns background-position', () => {
+  it('keeps template-native wordmark positioning and emits no position override', () => {
     expect(wordmarkPositionCss({})).toBe('');
-    const css = wordmarkPositionCss({ wordmark_position: 'center' });
-    expect(css).toContain('.header-inner,.site-header__inner');
-    expect(css).toContain('.brand,.wordmark');
-    expect(chromeCss({ wordmark_position: 'center' })).toContain('background-position:center center');
-    expect(chromeCss({ wordmark_position: 'right' })).toContain('background-position:right center');
-    expect(chromeCss({ wordmark_position: 'left' })).toContain('background-position:left center');
+    expect(wordmarkPositionCss({ wordmark_position: 'center' })).toBe('');
+    expect(wordmarkPositionCss({ wordmark_position: 'left' })).toBe('');
+    expect(chromeCss({ wordmark_position: 'center' })).not.toContain('background-position:center center');
+    expect(chromeCss({ wordmark_position: 'right' })).not.toContain('background-position:right center');
+    expect(chromeCss({ wordmark_position: 'left' })).not.toContain('background-position:left center');
   });
   it('replaces existing template icon links when a custom favicon is saved', () => {
     const html = '<html><head><link rel="icon" href="/tpl/glow/favicon.svg" /></head><body></body></html>';
