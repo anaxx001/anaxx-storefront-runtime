@@ -19,7 +19,7 @@
  */
 
 import { BASE_DOMAINS, PATH_PREFIX, PRODUCT_LIMIT, QUERY_PREVIEW, QUERY_STORE } from '../config/runtime';
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, HttpError, restGet } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreReviews, HttpError, restGet } from '../lib/api';
 import { resolveTenant, type Resolution, type Tier } from '../lib/resolve';
 import {
   featuresForTier,
