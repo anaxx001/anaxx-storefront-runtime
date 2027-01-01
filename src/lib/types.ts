@@ -146,3 +146,14 @@ export function gallery(p: Product): string[] {
   add(p.image_url);
   return out.slice(0, 5);
 }
+
+
+/** A real customer review entered by the store owner after permission is confirmed. */
+export interface StoreReview {
+  id: string;
+  customer_name: string;
+  quote: string;
+  rating: number | null;
+  photo_url: string | null;
+  review_date: string | null;
+}
