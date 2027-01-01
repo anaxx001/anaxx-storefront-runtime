@@ -94,8 +94,8 @@
   }
 
   function place(rows) {
-    var route = window.location.pathname.replace(/\\/$/, "");
-    if (/\\/(shop|cart|collections|product|wishlist|about|contact|faq|faqs)(\\/|$)/i.test(route)) return false;
+    var route = window.location.pathname.replace(/\/$/, "");
+    if (/\/(shop|cart|collections|product|wishlist|about|contact|faq|faqs)(\/|$)/i.test(route)) return false;
     var anchor = document.querySelector("#root .home-note") ||
       document.querySelector("#root footer") ||
       document.querySelector("#root .site-footer");
