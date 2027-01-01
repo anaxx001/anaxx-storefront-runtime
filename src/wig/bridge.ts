@@ -406,6 +406,16 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
   const brandDescriptor = own.wordmarkAccent || own.tagline || tagline;
   const heroImage = firstRealImage(products);
   const heroImages = heroImagesFor(store.theme, ownHero ?? heroImage ?? '');
+  // The Growth template requires both primary hero and About images, even when
+  // a store has no products yet. A mobile-only or desktop-only hero upload is
+  // still valid primary artwork; otherwise use the runtime-owned neutral mark.
+  const primaryHeroImage =
+    heroImages.center ||
+    ownHero ||
+    heroImage ||
+    heroMobileImageFor(store.theme) ||
+    heroDesktopImageFor(store.theme) ||
+    placeholderImage(mount);
   const heroLines = own.heroTitle ? splitLines(own.heroTitle) : tagline ? splitLines(tagline) : [name];
   const description = own.heroSub || tagline || (blankCopy ? name : `${name} · order on WhatsApp.`);
   const contact =
@@ -481,7 +491,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       description,
       // Real store photography only; an empty image leaves the hero's designed
       // surface visible rather than displaying a generic placeholder mark.
-      image: heroImages.center || ownHero || heroImage || '',
+      image: primaryHeroImage,
       images: heroImages,
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       position: heroPositionFor(store.theme),
@@ -506,7 +516,7 @@ function storeCopy(themeRaw: unknown): Record<string, string> {
       : {}),
     about: {
       title: (own.aboutTitle || (blankCopy ? '' : `About ${name}`)).slice(0, 60),
-      image: ownHero ?? heroImage ?? '',
+      image: primaryHeroImage,
       alt: ownHero ? `${name} hero image` : heroImage ? `${name} piece` : `${name} collection`,
       paragraphs: aboutParagraphs,
     },

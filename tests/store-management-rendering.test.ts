@@ -141,7 +141,7 @@ describe('store-specific storefront presentation', () => {
     expect(result.catalogue.products[0].images).toEqual([
       { src: '/tpl/naya-hair/assets/no-image.svg', alt: 'Body Wave Wig' },
     ]);
-    expect(store.hero.image).toBe('');
-    expect(store.about.image).toBe('');
+    expect(store.hero.image).toBe('/tpl/naya-hair/assets/strand.svg');
+    expect(store.about.image).toBe('/tpl/naya-hair/assets/strand.svg');
   });
 });
