@@ -180,6 +180,7 @@ export interface ViewModel {
   theme: StoreTheme;
   whatsapp: { number: string | null; contactUrl: string | null };
   products: ProductView[];
+  reviews: StoreReview[];
   categories: CategoryView[];
   hero: {
     eyebrow: string;
@@ -456,6 +457,7 @@ export function buildViewModel(
       contactUrl: buildStoreContactUrl(store.whatsapp_number, store.name),
     },
     products: views,
+    reviews: (opts.reviews ?? []).slice(0, 12),
     categories,
     hero: {
       eyebrow: store.name,
