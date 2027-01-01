@@ -580,7 +580,9 @@ async function readStarterAsset(
     // first/remaining words caused the second half to be pushed into the mobile
     // menu and styled at a smaller size. The mobile footer also shipped a
     // hard-coded sample prefix; replace that with the complete store name.
-    const customWordmark = starterCopy['brand.wordmark'] || store.name || 'Store';
+    const rawStoreTheme = store.theme && typeof store.theme === 'object' ? store.theme as Record<string, unknown> : {};
+    const configuredDisplayName = typeof rawStoreTheme.display_name === 'string' ? rawStoreTheme.display_name.trim().slice(0, 60) : '';
+    const customWordmark = starterCopy['brand.wordmark'] || configuredDisplayName || store.name || 'Store';
     const customWordmarkAccent = starterCopy['brand.wordmarkAccent'] || '';
     const customWordmarkImage = starterCopy['brand.wordmarkImage'] || '';
     text = text.replace(
