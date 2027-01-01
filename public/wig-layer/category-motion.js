@@ -60,7 +60,32 @@
     viewport.addEventListener("focusin",function(){r.paused=true;});
     viewport.addEventListener("focusout",function(e){if(!viewport.contains(e.relatedTarget)){r.paused=false;pause(1200);}});
     viewport.addEventListener("wheel",function(){pause(5000);},{passive:true});
-    viewport.addEventListener("pointerdown",function(){pause(6000);},{passive:true});
+    var drag=null;
+    viewport.addEventListener("pointerdown",function(e){
+      pause(6000);
+      if(e.pointerType!=="mouse"||e.button!==0)return;
+      drag={x:e.clientX,left:viewport.scrollLeft,moved:false};
+      viewport.style.cursor="grabbing";
+    });
+    viewport.addEventListener("pointermove",function(e){
+      if(!drag)return;
+      var dx=e.clientX-drag.x;
+      if(Math.abs(dx)>5)drag.moved=true;
+      if(drag.moved){viewport.scrollLeft=drag.left-dx;e.preventDefault();}
+    });
+    function endDrag(){
+      if(!drag)return;
+      var moved=drag.moved;drag=null;viewport.style.cursor="";
+      if(moved){
+        var cancel=function(e){e.preventDefault();e.stopPropagation();viewport.removeEventListener("click",cancel,true);};
+        viewport.addEventListener("click",cancel,true);
+        window.setTimeout(function(){viewport.removeEventListener("click",cancel,true);},0);
+      }
+      pause(1800);
+    }
+    viewport.addEventListener("pointerup",endDrag);
+    viewport.addEventListener("pointercancel",endDrag);
+    viewport.addEventListener("pointerleave",endDrag);
     viewport.addEventListener("keydown",function(e){
       if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();
       viewport.scrollBy({left:(e.key==="ArrowRight"?1:-1)*220,behavior:reduced.matches?"auto":"smooth"});pause(6500);
