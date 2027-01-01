@@ -300,6 +300,8 @@ const LAYER: Record<string, string> = {
   '__layer/motion.js': 'motion.js',
   '__layer/pin.css': 'pin.css',
   '__layer/growth-desktop-hero.css': 'growth-desktop-hero.css',
+  '__layer/category-motion.css': 'category-motion.css',
+  '__layer/category-motion.js': 'category-motion.js',
 };
 
 const BODY_CLASS = 'anaxx-m';
@@ -324,8 +326,8 @@ export function injectLayer(html: string, mount: string, paletteHref: string | n
   const paletteLink = paletteHref
     ? `\n    <link rel="stylesheet" href="${paletteHref}" />`
     : '';
-  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}\n    <link rel="stylesheet" href="${mount}/__layer/growth-desktop-hero.css" />`;
-  const js = `<script defer src="${mount}/__layer/motion.js"></script>`;
+  const css = `<link rel="stylesheet" href="${mount}/__layer/motion.css" />\n    <link rel="stylesheet" href="${mount}/__layer/pin.css" />${paletteLink}\n    <link rel="stylesheet" href="${mount}/__layer/growth-desktop-hero.css" />\n    <link rel="stylesheet" href="${mount}/__layer/category-motion.css" />`;
+  const js = `<script defer src="${mount}/__layer/motion.js"></script>\n    <script defer src="${mount}/__layer/category-motion.js"></script>`;
   return withClass.replace(/<\/head>/i, `    ${css}\n    ${js}\n  </head>`);
 }
 
