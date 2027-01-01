@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { buildWigBridge } from '../src/wig/bridge';
 import { heroDesktopImageFor, heroDesktopPositionFor, heroPositionFor } from '../src/wig/hero-image';
+import { reviewsSection } from '../src/render/markup';
+
+describe('customer review presentation', () => {
+  it('renders a precise gold SVG star count and never invents a rating', () => {
+    const html = reviewsSection({
+      reviews: [
+        { id: 'r1', customer_name: 'Customer One', quote: 'The hair arrived exactly as described.', rating: 4, photo_url: null, review_date: null },
+        { id: 'r2', customer_name: 'Customer Two', quote: 'Very helpful service and a smooth order.', rating: null, photo_url: null, review_date: null },
+      ],
+    } as never);
+    expect((html.match(/review__star is-rated/g) || []).length).toBe(4);
+    expect((html.match(/class="review__star"/g) || []).length).toBe(1);
+    expect(html).toContain('4 out of 5 stars');
+    expect(html).toContain('Customer Two');
+    expect(html).not.toContain('No rating supplied');
+  });
+});
 
 describe('store-specific storefront presentation', () => {
   it('uses a safe centred hero crop unless the owner selected a supported focal point', () => {
