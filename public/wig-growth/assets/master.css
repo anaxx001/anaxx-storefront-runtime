@@ -826,7 +826,7 @@ img.fallback {
     padding-block: 1.4rem 1.8rem;
   }
   [aria-labelledby="categories-title"] .c-grid {
-    justify-content: center;
+    justify-content: flex-start;
     gap: clamp(0.65rem, 2.2vw, 1rem);
     overflow-x: auto;
     padding: 0.4rem 0.2rem;

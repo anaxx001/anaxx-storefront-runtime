@@ -475,6 +475,8 @@ const LAYER: Record<string, string> = {
   '__layer/motion.css': 'motion.css',
   '__layer/motion.js': 'motion.js',
   '__layer/pin.css': 'pin.css',
+  '__layer/category-motion.css': 'category-motion.css',
+  '__layer/category-motion.js': 'category-motion.js',
 };
 
 /**
@@ -1155,10 +1157,11 @@ export function injectStarterLayers(html: string, mount: string, store: Store): 
        header must stay pinned instead of fading on scroll-down. Served from
        public/wig-layer/pin.css through the mount, last so it wins. */
     `<link rel="stylesheet" href="${mount}/__layer/pin.css" />`,
+    `<link rel="stylesheet" href="${mount}/__layer/category-motion.css" />`,
   ]
     .filter(Boolean)
     .join('\n    ');
-  const js = `<script defer src="${mount}/__layer/wishlist.js"></script>`;
+  const js = `<script defer src="${mount}/__layer/wishlist.js"></script>\n    <script defer src="${mount}/__layer/category-motion.js"></script>`;
   return html.replace(/<\/head>/i, `    ${links}\n    ${js}\n    ${logoMark(store.logo_url)}\n  </head>`);
 }
 
