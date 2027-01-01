@@ -201,26 +201,10 @@ export function heroCardFor(
  * Header wordmark position as plain CSS, so it survives client-side navigation.
  * The navigation takes its own row, which is what guarantees no overlap.
  */
-export function wordmarkPositionCss(themeRaw: unknown): string {
-  const savedPosition = text(themeOf(themeRaw).wordmark_position);
-  const hasTextFont = !!text(themeOf(themeRaw).wordmark_font_preset);
-  // Only an explicitly configured text wordmark receives the centred default.
-  // Untouched themes and uploaded artwork retain their template placement.
-  if (!savedPosition && !hasTextFont) return '';
-  const position = savedPosition ? wordmarkPositionFor(themeRaw) : 'center';
-  const row = ':is(.header-inner,.site-header__inner)';
-  const columns =
-    position === 'center' ? 'minmax(0,1fr) auto minmax(0,1fr)' : position === 'right' ? 'auto minmax(0,1fr) auto auto' : 'auto auto minmax(0,1fr)';
-  const brandCol = position === 'center' ? '2' : position === 'right' ? '4' : '2';
-  const justify = position === 'center' ? 'center' : position === 'right' ? 'end' : 'start';
-  return (
-    `${row}{display:grid!important;grid-template-columns:${columns}!important;align-items:center;column-gap:10px;height:auto!important;min-height:64px}\n` +
-    `${row}>:is(.hamburger,.site-header__menu){grid-column:1;grid-row:1;justify-self:start}\n` +
-    `${row}>:is(#ax,.brand,.wordmark){grid-column:${brandCol};grid-row:1;justify-self:${justify}!important;min-width:0;max-width:${position === 'center' ? 'min(72vw,520px)' : '46vw'}!important;margin:0!important;position:static!important;transform:none!important}\n` +
-    `${row}>:is(#ax,.brand,.wordmark) img{max-width:100%!important}\n` +
-    `${row}>:is(.header-actions,.site-header__actions){grid-column:3;grid-row:1;justify-self:end;margin:0!important}\n` +
-    `${row}>:is(.main-nav,.site-nav){grid-column:1/-1;grid-row:2;justify-self:stretch;padding-bottom:6px}`
-  );
+export function wordmarkPositionCss(_themeRaw: unknown): string {
+  // Keep the template's native header layout. Position overrides previously
+  // forced a two-row grid and changed desktop navigation/header dimensions.
+  return '';
 }
 
 function copyFor(themeRaw: unknown, key: string, fallback: string): string {
@@ -290,12 +274,10 @@ export function chromeCss(
 
   // Uploaded wordmark replaces the sample word: the text stays in the DOM for
   // screen readers and search, the artwork paints over it at its own ratio.
-  const wmPos = wordmarkPositionFor(themeRaw);
-  const bgPos = wmPos === 'center' ? 'center center' : wmPos === 'right' ? 'right center' : 'left center';
   rules.push(
     '/* uploaded wordmark: artwork in place of the sample word */\n' +
       '.brand__wordmark.ax-wm,.ax-wm{font-size:0!important;line-height:0!important;color:transparent!important;' +
-      `display:inline-block!important;text-indent:-9999px;overflow:hidden;background-position:${bgPos};` +
+      `display:inline-block!important;text-indent:-9999px;overflow:hidden;` +
       'background-repeat:no-repeat;background-size:contain;vertical-align:middle;flex:none}'
   );
 
