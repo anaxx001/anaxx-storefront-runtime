@@ -213,6 +213,74 @@ export function storeTitle(html: string, name: string): string {
     .replace(TITLE_META, `$1${safe}$2`);
 }
 
+
+/** Emits store-owned Open Graph and Twitter metadata for the Growth template. */
+export function applySocialMetadata(html: string, store: Store, origin: string): string {
+  let theme: Record<string, unknown> = {};
+  if (store.theme && typeof store.theme === 'object') {
+    theme = store.theme as Record<string, unknown>;
+  } else if (typeof store.theme === 'string' && store.theme.trim().startsWith('{')) {
+    try { theme = JSON.parse(store.theme) as Record<string, unknown>; } catch { theme = {}; }
+  }
+
+  const textValue = (value: unknown): string =>
+    typeof value === 'string' ? value.trim() : '';
+  const title = textValue(theme.social_title) || store.name || store.slug;
+  const description =
+    textValue(theme.social_description) ||
+    textValue(store.tagline) ||
+    `Explore the collection from ${store.name || store.slug}.`;
+
+  const imageCandidates = [
+    theme.social_image_url,
+    store.logo_url,
+    theme.hero_desktop_image_url,
+    theme.hero_mobile_image_url,
+    theme.hero_image_url,
+  ];
+  let image = '';
+  for (const candidate of imageCandidates) {
+    const raw = textValue(candidate);
+    if (!raw) continue;
+    try {
+      const parsed = new URL(raw, origin);
+      if (parsed.protocol === 'https:') {
+        image = parsed.toString();
+        break;
+      }
+    } catch { /* Ignore malformed image URLs and try the next store-owned image. */ }
+  }
+
+  const escapeAttribute = (value: string): string =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+  const entries: Array<[string, string, string]> = [
+    ['property', 'og:title', title],
+    ['property', 'og:description', description],
+    ['property', 'og:image', image],
+    ['name', 'twitter:title', title],
+    ['name', 'twitter:description', description],
+    ['name', 'twitter:image', image],
+  ];
+
+  let output = html;
+  for (const [attribute, key] of entries) {
+    const existing = new RegExp(
+      `<meta\\b(?=[^>]*\\b${attribute}\\s*=\\s*["']${key}["'])[^>]*>\\s*`,
+      'gi'
+    );
+    output = output.replace(existing, '');
+  }
+  const tags = entries
+    .map(([attribute, key, value]) => `    <meta ${attribute}="${key}" content="${escapeAttribute(value)}" />`)
+    .join('\\n');
+  return output.replace(/<\\/head>/i, `${tags}\\n  </head>`);
+}
+
 /* ------------------------------------------------- touch-motion layer */
 
 /**
@@ -519,7 +587,7 @@ export async function wigPageResponse(
       ? null
       : `${mount}/__layer/palette.css${preview ? '?preview=1' : ''}`;
   const chrome = applyStoreChrome(
-    injectLayer(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), mount, paletteHref),
+    injectLayer(applySocialMetadata(storeTitle(rewriteTreeRefs(await res.text(), mount), store.name), store, origin), mount, paletteHref),
     store,
     `${mount}/assets/strand.svg`,
     `${mount}/__layer/new.json`,
