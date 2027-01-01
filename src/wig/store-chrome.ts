@@ -203,12 +203,11 @@ export function heroCardFor(
  */
 export function wordmarkPositionCss(themeRaw: unknown): string {
   const savedPosition = text(themeOf(themeRaw).wordmark_position);
-  // Text-only wordmarks default to a centred, wrapping layout. Uploaded artwork
-  // keeps the template placement unless the owner explicitly chooses a position.
-  const position = savedPosition
-    ? wordmarkPositionFor(themeRaw)
-    : wordmarkImageFor(themeRaw) ? wordmarkPositionFor(themeRaw) : 'center';
-  if (!savedPosition && wordmarkImageFor(themeRaw)) return '';
+  const hasTextFont = !!text(themeOf(themeRaw).wordmark_font_preset);
+  // Only an explicitly configured text wordmark receives the centred default.
+  // Untouched themes and uploaded artwork retain their template placement.
+  if (!savedPosition && !hasTextFont) return '';
+  const position = savedPosition ? wordmarkPositionFor(themeRaw) : 'center';
   const row = ':is(.header-inner,.site-header__inner)';
   const columns =
     position === 'center' ? 'minmax(0,1fr) auto minmax(0,1fr)' : position === 'right' ? 'auto minmax(0,1fr) auto auto' : 'auto auto minmax(0,1fr)';
