@@ -23,7 +23,20 @@
     var overflow=r.width>r.viewport.clientWidth+4;
     r.viewport.classList.toggle("anaxx-category-overflow",overflow);
     r.controls.hidden=!overflow;
-    if(!overflow)r.viewport.scrollLeft=0;
+    if(overflow){
+      if(!r.clone.isConnected)r.track.appendChild(r.clone);
+      r.track.style.width="max-content";
+      r.group.style.flex="none";
+      r.group.style.justifyContent="";
+      r.group.style.paddingRight="";
+    }else{
+      r.clone.remove();
+      r.track.style.width="100%";
+      r.group.style.flex="1 1 auto";
+      r.group.style.justifyContent="center";
+      r.group.style.paddingRight="0";
+      r.viewport.scrollLeft=0;
+    }
   }
   function setup(section){
     var viewport=section.querySelector(".c-grid");
@@ -39,10 +52,9 @@
     var clone=group.cloneNode(true);clone.setAttribute("aria-hidden","true");clone.setAttribute("inert","");
     clone.querySelectorAll("[id]").forEach(function(n){n.removeAttribute("id");});
     clone.querySelectorAll("a,button,[tabindex]").forEach(function(n){n.setAttribute("tabindex","-1");});
-    track.appendChild(clone);
     var controls=document.createElement("div");controls.className="anaxx-category-controls";
     controls.appendChild(button("Scroll categories left",-1,viewport));controls.appendChild(button("Scroll categories right",1,viewport));section.appendChild(controls);
-    var r={section:section,viewport:viewport,group:group,track:track,controls:controls,width:0,paused:false};records.push(r);
+    var r={section:section,viewport:viewport,group:group,clone:clone,track:track,controls:controls,width:0,paused:false};records.push(r);
     viewport.addEventListener("mouseenter",function(){r.paused=true;});
     viewport.addEventListener("mouseleave",function(){r.paused=false;pause(900);});
     viewport.addEventListener("focusin",function(){r.paused=true;});
