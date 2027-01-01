@@ -611,7 +611,7 @@ export function applyStoreChrome(
   }
   const head = storeChromeHead(store, fallbackFavicon, opts);
   const reviewAssets = safeSlug
-    ? '<link rel="stylesheet" href="/wig-layer/reviews.css"><script defer src="/wig-layer/reviews.js"></script>'
+    ? '<link rel="stylesheet" href="/wig-layer/reviews.css?v=store-reviews-20270101"><script defer src="/wig-layer/reviews.js?v=store-reviews-20270101"></script>'
     : '';
 
   if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `    ${head}\n    ${reviewAssets}\n  </head>`);
