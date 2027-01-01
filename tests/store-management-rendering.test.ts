@@ -2,6 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { buildWigBridge } from '../src/wig/bridge';
 import { heroDesktopImageFor, heroDesktopPositionFor, heroPositionFor } from '../src/wig/hero-image';
 import { reviewsSection } from '../src/render/markup';
+import { applyStoreChrome } from '../src/wig/store-chrome';
+
+describe('shared template review injection', () => {
+  it('adds the store-scoped review endpoint and assets to every chrome-managed template', () => {
+    const html = applyStoreChrome(
+      '<html><head></head><body><main></main></body></html>',
+      { slug: 'sample-store', name: 'Sample Store', theme: {} },
+      '/favicon.svg',
+      '/new.json',
+    );
+    expect(html).toContain('data-anaxx-store="sample-store"');
+    expect(html).toContain('data-anaxx-reviews-url="/__anaxx/reviews/sample-store.json"');
+    expect(html).toContain('/wig-layer/reviews.css');
+    expect(html).toContain('/wig-layer/reviews.js');
+  });
+});
 
 describe('customer review presentation', () => {
   it('renders a precise gold SVG star count and never invents a rating', () => {
