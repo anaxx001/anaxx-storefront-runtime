@@ -571,6 +571,22 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
 
+    const reviewMatch = /^\\/__anaxx\\/reviews\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\.json$/.exec(pathname);
+    if (reviewMatch) {
+      const slug = reviewMatch[1];
+      const preview = searchParams.get('preview') === '1';
+      const key = previewCredential(preview, env);
+      const store = await fetchStoreBySlug(slug, key ? { key } : undefined);
+      if (!store || !storeGate(store.status, preview).allow) {
+        return new Response('[]', { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+      const reviews = await fetchStoreReviews(store.id, key ? { key } : undefined);
+      return new Response(JSON.stringify(reviews), {
+        status: 200,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-anaxx-layer': 'customer-reviews', 'x-anaxx-store': slug },
+      });
+    }
+
     if (STATIC.some((re) => re.test(pathname))) {
       return env.ASSETS.fetch(request);
     }
