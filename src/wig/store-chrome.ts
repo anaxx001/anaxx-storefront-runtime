@@ -44,6 +44,20 @@ export function wordmarkPositionFor(themeRaw: unknown): WordmarkPosition {
   return raw === 'center' || raw === 'right' ? raw : 'left';
 }
 
+/** Responsive wordmark height in CSS pixels; width always follows the image ratio. */
+export function wordmarkHeightFor(themeRaw: unknown, viewport: 'mobile' | 'desktop'): number {
+  const theme = themeOf(themeRaw);
+  const mobile = viewport === 'mobile';
+  const key = mobile ? 'wordmark_height_mobile' : 'wordmark_height_desktop';
+  const fallback = mobile ? 40 : 48;
+  const min = mobile ? 24 : 28;
+  const max = mobile ? 72 : 96;
+  const value = Number(theme[key]);
+  return Number.isFinite(value) && Math.floor(value) === value && value >= min && value <= max
+    ? value
+    : fallback;
+}
+
 /** A per-store browser icon, validated; '' means keep the template default. */
 export function faviconUrlFor(themeRaw: unknown): string {
   const url = text(themeOf(themeRaw).favicon_url);
@@ -324,6 +338,8 @@ export function chromeScript(
   const config = {
     slug: store.slug,
     wordmark: wordmarkImageFor(theme),
+    wordmarkHeightMobile: wordmarkHeightFor(theme, 'mobile'),
+    wordmarkHeightDesktop: wordmarkHeightFor(theme, 'desktop'),
     text: textOverridesFor(theme, text(store.name)),
     hasText: Object.keys(textOverridesFor(theme, text(store.name))).length > 0,
     card: heroCardFor(theme, store),
@@ -353,7 +369,7 @@ function paintWordmark(){
   probe.onload=function(){
     if(!probe.naturalWidth||!probe.naturalHeight){el.removeAttribute('data-ax-wm-sized');return}
     var mobile=window.innerWidth<768;
-    var h=mobile?40:48;
+    var h=mobile?CFG.wordmarkHeightMobile:CFG.wordmarkHeightDesktop;
     var w=Math.round(h*(probe.naturalWidth/probe.naturalHeight))||h*4;
     var cap=Math.round(window.innerWidth*(mobile?0.42:0.22));
     if(w>cap){h=Math.round(h*cap/w);w=cap}
