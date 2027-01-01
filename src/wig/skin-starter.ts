@@ -301,11 +301,12 @@ export function applySkinStarterBundle(
   assetMount = skinStarterMountFor(store.slug),
   categoryRows: StoreCategory[] = [],
 ): string {
-  const name = (store.name || '').trim();
   const number = normaliseWhatsAppNumber(store.whatsapp_number) || '';
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
+  const configuredDisplayName = typeof copy.display_name === 'string' ? copy.display_name.trim().slice(0, 60) : '';
+  const name = configuredDisplayName || (store.name || '').trim();
   let nestedCopy: Record<string, unknown> = {};
   const nestedRaw = copy.copy;
   if (nestedRaw && typeof nestedRaw === 'object') nestedCopy = nestedRaw as Record<string, unknown>;
