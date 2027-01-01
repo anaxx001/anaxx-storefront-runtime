@@ -250,9 +250,9 @@ export function wordmarkTypographyCss(themeRaw: unknown): string {
   const pair = pairs[preset] || pairs.editorial;
   return (
     '.brand__wordmark:not(.ax-wm),.wordmark__text:not(.ax-wm){' +
-    'display:block!important;width:100%;max-width:100%;white-space:normal!important;' +
+    'display:block!important;width:min(100%,18ch);max-width:18ch;white-space:normal!important;' +
     'overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;' +
-    'text-align:center!important;text-wrap:balance;line-height:1.08!important;' +
+    'text-align:center!important;text-wrap:balance;line-height:1.08!important;min-height:0;' +
     'font-family:' + pair.display + '!important;font-weight:' + pair.weight + '!important;' +
     'letter-spacing:' + pair.tracking + '!important;margin-inline:auto!important}' +
     '.brand__tagline,.wordmark__tagline{font-family:' + pair.support + '!important;text-align:center!important}'
