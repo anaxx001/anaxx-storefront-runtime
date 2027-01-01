@@ -158,7 +158,10 @@ export interface CategoryView {
 
 export interface ViewModel {
   slug: string;
+  /** Full legal/business name, retained for SEO and order context. */
   name: string;
+  /** Optional shorter name used only for visible storefront branding. */
+  displayName: string;
   tagline: string | null;
   logoUrl: string | null;
   status: string;
@@ -429,10 +432,13 @@ export function buildViewModel(
   const themeSource = readThemeObject(store.theme);
   const aboutRaw = typeof themeSource.about === 'string' ? themeSource.about.trim() : '';
   const about = aboutRaw ? aboutRaw.slice(0, 4000) : null;
+  const displayNameRaw = typeof themeSource.display_name === 'string' ? themeSource.display_name.trim() : '';
+  const displayName = displayNameRaw.slice(0, 60) || store.name;
 
   return {
     slug: store.slug,
     name: store.name,
+    displayName,
     tagline: store.tagline,
     logoUrl: store.logo_url,
     status: store.status || 'live',
