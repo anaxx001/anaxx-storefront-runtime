@@ -278,7 +278,7 @@ export function applySocialMetadata(html: string, store: Store, origin: string):
   const tags = entries
     .map(([attribute, key, value]) => `    <meta ${attribute}="${key}" content="${escapeAttribute(value)}" />`)
     .join('\n');
-  return output.replace(/<\\/head>/i, `${tags}\\n  </head>`);
+  return output.replace(/<\/head>/i, `${tags}\n  </head>`);
 }
 
 /* ------------------------------------------------- touch-motion layer */
