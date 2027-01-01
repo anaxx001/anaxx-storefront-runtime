@@ -4,7 +4,9 @@
   var slug = root.getAttribute("data-anaxx-store") || "";
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return;
   var preview = new URLSearchParams(window.location.search).get("preview") === "1";
-  var endpoint = "/tpl/" + encodeURIComponent(slug) + "/__layer/reviews.json" + (preview ? "?preview=1" : "");
+  var endpoint = root.getAttribute("data-anaxx-reviews-url") || ("/__anaxx/reviews/" + encodeURIComponent(slug) + ".json");
+  endpoint += (endpoint.indexOf("?") === -1 ? "?" : "&") + (preview ? "preview=1" : "");
+  if (!preview) endpoint = endpoint.replace(/[?&]$/, "");
 
   function makeStar(rated) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
