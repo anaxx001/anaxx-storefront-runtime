@@ -5,7 +5,6 @@
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return;
   var preview = new URLSearchParams(window.location.search).get("preview") === "1";
   var endpoint = "/tpl/" + encodeURIComponent(slug) + "/__layer/reviews.json" + (preview ? "?preview=1" : "");
-  var inserted = false;
 
   function makeStar(rated) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -93,13 +92,12 @@
   }
 
   function place(rows) {
-    if (inserted) return true;
     var homeNote = document.querySelector("#root .home-note");
     if (!homeNote || !homeNote.parentNode) return false;
+    if (document.querySelector("#root .ax-reviews")) return true;
     var section = buildSection(rows);
     if (!section) return true;
     homeNote.parentNode.insertBefore(section, homeNote);
-    inserted = true;
     return true;
   }
 
@@ -107,12 +105,10 @@
     .then(function (response) { if (!response.ok) throw new Error("Reviews unavailable"); return response.json(); })
     .then(function (rows) {
       if (!Array.isArray(rows) || !rows.length) return;
-      if (place(rows)) return;
-      var observer = new MutationObserver(function () {
-        if (place(rows)) observer.disconnect();
-      });
-      observer.observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
-      window.setTimeout(function () { observer.disconnect(); }, 10000);
+      var target = document.getElementById("root") || document.body;
+      var observer = new MutationObserver(function () { place(rows); });
+      observer.observe(target, { childList: true, subtree: true });
+      place(rows);
     })
     .catch(function () { /* No reviews is a valid empty state; do not disrupt the storefront. */ });
 })();
