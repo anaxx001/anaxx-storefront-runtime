@@ -161,7 +161,7 @@ export interface ViewModel {
   /** Full legal/business name, retained for SEO and order context. */
   name: string;
   /** Optional shorter name used only for visible storefront branding. */
-  displayName: string;
+  displayName?: string;
   tagline: string | null;
   logoUrl: string | null;
   status: string;
