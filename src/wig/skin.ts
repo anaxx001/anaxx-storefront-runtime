@@ -175,11 +175,12 @@ export function applySkinBundle(
   bridgeUrl: string,
   facts?: SkinFacts
 ): string {
-  const name = (store.name || '').trim();
   const number = digits(store.whatsapp_number);
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
+  const configuredDisplayName = typeof copy.display_name === 'string' ? copy.display_name.trim().slice(0, 60) : '';
+  const name = configuredDisplayName || (store.name || '').trim();
   const blankCopy = isBlankCopyTheme(store.theme);
   const supplied = (k: string): string => {
     const v = copy[`copy_${k}`] ?? copy[k];
