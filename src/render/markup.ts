@@ -160,7 +160,7 @@ export function header(vm: ViewModel): string {
   <div class="wrap head__inner">
     <a class="brand${vm.logoUrl ? ' brand--image' : ''}" href="${esc(vm.nav.pages ? vm.nav.home : '#main')}" aria-label="${esc(displayName)} — top of page">
       ${logoMark(vm)}
-      ${vm.logoUrl ? '' : `<span class="brand__word" data-long="${vm.displayName.length > 14 ? '1' : '0'}" title="${esc(displayName)}">${esc(displayName)}</span>`}
+      ${vm.logoUrl ? '' : `<span class="brand__word" data-long="${displayName.length > 14 ? '1' : '0'}" title="${esc(displayName)}">${esc(displayName)}</span>`}
     </a>
     <nav class="head__nav" aria-label="Primary">
       <a href="${esc(vm.nav.shop)}">Shop</a>
