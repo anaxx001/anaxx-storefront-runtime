@@ -69,7 +69,7 @@ export interface Env {
   WIG_FIXTURE?: string;
 }
 
-const STATIC = [/^\/assets\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/favicon\.(svg|ico)$/, /^\/_headers$/];
+const STATIC = [/^\/assets\//, /^\/wig-layer\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/favicon\.(svg|ico)$/, /^\/_headers$/];
 
 /** Store row cache, per isolate. Short: an edit in the database shows up fast. */
 const STORE_TTL_MS = 30_000;
@@ -571,7 +571,7 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
 
-    const reviewMatch = /^\\/__anaxx\\/reviews\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\.json$/.exec(pathname);
+    const reviewMatch = /^\/__anaxx\/reviews\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(pathname);
     if (reviewMatch) {
       const slug = reviewMatch[1];
       const preview = searchParams.get('preview') === '1';
