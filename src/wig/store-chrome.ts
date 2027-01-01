@@ -236,18 +236,26 @@ function copyFor(themeRaw: unknown, key: string, fallback: string): string {
   return fallback;
 }
 
-/** Typography for text-only wordmarks; presets use local/system font stacks. */
-export function wordmarkTypographyCss(themeRaw: unknown): string {
+type WordmarkFontPair = { display: string; support: string; google: string; weight: number; tracking: string };
+
+/** Curated Google Fonts pairings are loaded explicitly so every device renders the same choice. */
+function wordmarkFontPair(themeRaw: unknown): WordmarkFontPair | null {
   const preset = text(themeOf(themeRaw).wordmark_font_preset);
-  const pairs: Record<string, { display: string; support: string; weight: number; tracking: string }> = {
-    editorial: { display: '"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif', support: '"Avenir Next",Avenir,"Segoe UI",sans-serif', weight: 600, tracking: '.015em' },
-    'modern-luxury': { display: 'Didot,"Bodoni 72","Times New Roman",serif', support: '"Century Gothic","Avenir Next",Arial,sans-serif', weight: 600, tracking: '.025em' },
-    minimal: { display: '"Helvetica Neue",Helvetica,Arial,sans-serif', support: '"Segoe UI",Arial,sans-serif', weight: 650, tracking: '.005em' },
-    boutique: { display: '"Palatino Linotype","Book Antiqua",Georgia,serif', support: '"Trebuchet MS","Segoe UI",sans-serif', weight: 600, tracking: '.01em' },
-    'bold-modern': { display: '"Arial",Helvetica,sans-serif', support: '"Arial",Helvetica,sans-serif', weight: 750, tracking: '-.025em' },
-    classic: { display: 'Georgia,"Times New Roman",serif', support: 'Arial,Helvetica,sans-serif', weight: 600, tracking: '.02em' },
+  const pairs: Record<string, WordmarkFontPair> = {
+    editorial: { display: '"Cormorant Garamond",serif', support: '"DM Sans",sans-serif', google: 'Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700', weight: 600, tracking: '.015em' },
+    'modern-luxury': { display: '"Playfair Display",serif', support: 'Manrope,sans-serif', google: 'Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700', weight: 600, tracking: '.015em' },
+    minimal: { display: 'Inter,sans-serif', support: 'Inter,sans-serif', google: 'Inter:wght@400;500;600;700', weight: 600, tracking: '-.01em' },
+    boutique: { display: 'Lora,serif', support: '"Nunito Sans",sans-serif', google: 'Lora:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700', weight: 600, tracking: '.005em' },
+    'bold-modern': { display: 'Sora,sans-serif', support: '"Roboto Condensed",sans-serif', google: 'Roboto+Condensed:wght@400;500;600;700&family=Sora:wght@500;600;700;800', weight: 700, tracking: '-.025em' },
+    classic: { display: '"Libre Baskerville",serif', support: '"Source Sans 3",sans-serif', google: 'Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700', weight: 700, tracking: '.005em' },
   };
-  const pair = pairs[preset] || pairs.editorial;
+  return pairs[preset] || null;
+}
+
+/** Typography for text-only wordmarks; empty selection leaves template typography untouched. */
+export function wordmarkTypographyCss(themeRaw: unknown): string {
+  const pair = wordmarkFontPair(themeRaw);
+  if (!pair) return '';
   return (
     '.brand__wordmark:not(.ax-wm),.wordmark__text:not(.ax-wm){' +
     'display:block!important;width:min(100%,18ch);max-width:18ch;white-space:normal!important;' +
@@ -257,6 +265,16 @@ export function wordmarkTypographyCss(themeRaw: unknown): string {
     'letter-spacing:' + pair.tracking + '!important;margin-inline:auto!important}' +
     '.brand__tagline,.wordmark__tagline{font-family:' + pair.support + '!important;text-align:center!important}'
   );
+}
+
+/** Font files are fetched only for the selected pairing; Google Fonts are free to use. */
+function wordmarkFontLinks(themeRaw: unknown): string {
+  const pair = wordmarkFontPair(themeRaw);
+  if (!pair) return '';
+  const href = 'https://fonts.googleapis.com/css2?family=' + pair.google + '&display=swap';
+  return '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="' + href + '">';
 }
 
 /**
@@ -567,6 +585,8 @@ export function storeChromeHead(
 ): string {
   return (
     faviconTags(store.theme, fallbackFavicon) +
+    '\n    ' +
+    wordmarkFontLinks(store.theme) +
     '\n    ' +
     chromeCss(store.theme, { ...opts, hasWhatsApp: !!whatsappNumberFor(store) }).trim()
   );
