@@ -28,7 +28,7 @@
  * a store's identity, and those are gated (see wigRoute).
  */
 
-import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts, fetchStoreReviews } from '../lib/api';
+import { fetchStoreBySlug, fetchStoreCategories, fetchStoreProducts } from '../lib/api';
 import { storeGate } from '../lib/gate';
 import { isWigMaster, resolveTier } from '../lib/theme';
 import { paletteLayerCss } from './palette';
@@ -302,8 +302,6 @@ const LAYER: Record<string, string> = {
   '__layer/growth-desktop-hero.css': 'growth-desktop-hero.css',
   '__layer/category-motion.css': 'category-motion.css',
   '__layer/category-motion.js': 'category-motion.js',
-  '__layer/reviews.css': 'reviews.css',
-  '__layer/reviews.js': 'reviews.js',
 };
 
 const BODY_CLASS = 'anaxx-m';
@@ -473,26 +471,6 @@ export async function wigRoute(request: Request, url: URL, env: WigEnv): Promise
     });
   }
 
-  /* Published, permission-confirmed customer reviews. Draft-store previews
-     may use the server-held credential; public requests never do. */
-  if (rest === '__layer/reviews.json') {
-    const preview = url.searchParams.get('preview') === '1';
-    const fixture = env.WIG_FIXTURE === 'true' && isFixtureSlug(slug) ? FIXTURE_STORE : null;
-    const store = fixture ?? (await lookupStore(env, slug, preview));
-    if (!store) return notFound('No such store.');
-    if (!storeGate(store.status, preview).allow) return notFound('Store is not published.');
-    if (!isWigGrowthTenant(store)) return notFound('Store is not on the wig growth template.');
-    const auth =
-      preview && typeof env.SUPABASE_SERVICE_KEY === 'string' && env.SUPABASE_SERVICE_KEY.trim()
-        ? { key: env.SUPABASE_SERVICE_KEY.trim() }
-        : undefined;
-    const reviews = fixture ? [] : await fetchStoreReviews(store.id, auth);
-    return json(reviews, {
-      'x-anaxx-layer': 'customer-reviews',
-      'x-anaxx-store': store.slug,
-    });
-  }
-
   /* Newness for this store only, decided from each product's own created_at.
      Same gate as the page: wig marker, growth tier, and status through the
      preview flag, so a draft store cannot read another store's product ages. */
@@ -622,13 +600,8 @@ export async function wigPageResponse(
     // dock is the template's own markup and is not touched here.
     { wideHero: true, whatsappFloat: false }
   );
-  const reviewAssets = `<link rel="stylesheet" href="${mount}/__layer/reviews.css${preview ? '?preview=1' : ''}"><script defer src="${mount}/__layer/reviews.js${preview ? '?preview=1' : ''}"></script>`;
-  const page = chrome
-    .replace(/<html\b/i, `<html data-anaxx-store="${store.slug}"`)
-    .replace(/<\/head>/i, `${reviewAssets}\n  </head>`);
-
   return new Response(
-    page,
+    chrome,
     {
       status: 200,
       headers: {
