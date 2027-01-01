@@ -219,7 +219,7 @@ export function wordmarkPositionCss(themeRaw: unknown): string {
     `${row}>:is(#ax,.brand,.wordmark){grid-column:${brandCol};grid-row:1;justify-self:${justify}!important;min-width:0;max-width:${position === 'center' ? 'min(72vw,520px)' : '46vw'}!important;margin:0!important;position:static!important;transform:none!important}\n` +
     `${row}>:is(#ax,.brand,.wordmark) img{max-width:100%!important}\n` +
     `${row}>:is(.header-actions,.site-header__actions){grid-column:3;grid-row:1;justify-self:end;margin:0!important}\n` +
-    `${row}>:is(.main-nav,.site-nav){grid-column:1/-1;grid-row:2;justify-self:${position === 'center' ? 'center' : 'start'};padding-bottom:6px}`
+    `${row}>:is(.main-nav,.site-nav){grid-column:1/-1;grid-row:2;justify-self:stretch;padding-bottom:6px}`
   );
 }
 
