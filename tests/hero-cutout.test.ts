@@ -156,7 +156,9 @@ describe('transparent hero cutout', () => {
     const css = read('public/wig-growth/assets/master.css');
     expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(css).toContain('.hero__frame--center');
-    expect(css).toContain('object-fit: contain');
+    const mobileHeroImageRule = css.slice(css.lastIndexOf('.hero__frame--center img'));
+    expect(mobileHeroImageRule).toContain('object-fit: cover');
+    expect(mobileHeroImageRule).toContain('object-position: center 32%');
     expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
     const pages = read('public/wig-growth/app/pages.js');
