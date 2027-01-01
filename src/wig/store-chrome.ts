@@ -44,14 +44,14 @@ export function wordmarkPositionFor(themeRaw: unknown): WordmarkPosition {
   return raw === 'center' || raw === 'right' ? raw : 'left';
 }
 
-/** Responsive wordmark height in CSS pixels; width always follows the image ratio. */
-export function wordmarkHeightFor(themeRaw: unknown, viewport: 'mobile' | 'desktop'): number {
+/** Responsive wordmark width in CSS pixels; height follows its natural ratio. */
+export function wordmarkWidthFor(themeRaw: unknown, viewport: 'mobile' | 'desktop'): number {
   const theme = themeOf(themeRaw);
   const mobile = viewport === 'mobile';
-  const key = mobile ? 'wordmark_height_mobile' : 'wordmark_height_desktop';
-  const fallback = mobile ? 40 : 48;
-  const min = mobile ? 24 : 28;
-  const max = mobile ? 72 : 96;
+  const key = mobile ? 'wordmark_width_mobile' : 'wordmark_width_desktop';
+  const fallback = mobile ? 180 : 260;
+  const min = mobile ? 100 : 120;
+  const max = mobile ? 360 : 480;
   const value = Number(theme[key]);
   return Number.isFinite(value) && Math.floor(value) === value && value >= min && value <= max
     ? value
@@ -338,8 +338,8 @@ export function chromeScript(
   const config = {
     slug: store.slug,
     wordmark: wordmarkImageFor(theme),
-    wordmarkHeightMobile: wordmarkHeightFor(theme, 'mobile'),
-    wordmarkHeightDesktop: wordmarkHeightFor(theme, 'desktop'),
+    wordmarkWidthMobile: wordmarkWidthFor(theme, 'mobile'),
+    wordmarkWidthDesktop: wordmarkWidthFor(theme, 'desktop'),
     text: textOverridesFor(theme, text(store.name)),
     hasText: Object.keys(textOverridesFor(theme, text(store.name))).length > 0,
     card: heroCardFor(theme, store),
@@ -369,10 +369,10 @@ function paintWordmark(){
   probe.onload=function(){
     if(!probe.naturalWidth||!probe.naturalHeight){el.removeAttribute('data-ax-wm-sized');return}
     var mobile=window.innerWidth<768;
-    var h=mobile?CFG.wordmarkHeightMobile:CFG.wordmarkHeightDesktop;
-    var w=Math.round(h*(probe.naturalWidth/probe.naturalHeight))||h*4;
-    var cap=Math.round(window.innerWidth*(mobile?0.42:0.22));
-    if(w>cap){h=Math.round(h*cap/w);w=cap}
+    var w=mobile?CFG.wordmarkWidthMobile:CFG.wordmarkWidthDesktop;
+    var h=Math.round(w*(probe.naturalHeight/probe.naturalWidth));
+    var safeMax=Math.max(1,Math.round(window.innerWidth*0.92));
+    if(w>safeMax){w=safeMax;h=Math.round(w*(probe.naturalHeight/probe.naturalWidth))}
     el.classList.add('ax-wm');
     el.style.backgroundImage='url("'+CFG.wordmark+'")';
     el.style.width=w+'px';el.style.height=h+'px';
