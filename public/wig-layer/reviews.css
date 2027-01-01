@@ -1,0 +1,42 @@
+/* Shared, additive customer-review section for Wig Growth stores. */
+.ax-reviews {
+  padding: clamp(2.6rem, 6vw, 5.2rem) 0;
+  background: color-mix(in srgb, var(--beige, #f2e9df) 42%, var(--paper, #fff));
+}
+.ax-reviews__head { margin: 0 0 1.5rem; }
+.ax-reviews__head h2 {
+  margin: .25rem 0 .45rem;
+  color: var(--ink, #30241f);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.8rem, 3.3vw, 2.8rem);
+  line-height: 1.08;
+}
+.ax-reviews__note { color: var(--ink-muted, #766b63); font-size: .88rem; }
+.ax-reviews__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.8rem, 1.8vw, 1.35rem);
+}
+.ax-review {
+  min-width: 0;
+  padding: clamp(1.15rem, 2.2vw, 1.7rem);
+  border: 1px solid var(--line, #ded4c9);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+  box-shadow: 0 12px 34px rgb(40 28 20 / .055);
+}
+.ax-review__identity { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+.ax-review__photo { width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover; }
+.ax-review__name { margin: 0; color: var(--ink, #30241f); font-size: .9rem; font-weight: 650; }
+.ax-review__date { display: block; margin-top: .2rem; color: var(--ink-muted, #766b63); font-size: .72rem; }
+.ax-review__stars { display: inline-flex; gap: 3px; margin: 0 0 .75rem; }
+.ax-review__star { width: 19px; height: 19px; fill: transparent; stroke: var(--ink-muted, #766b63); stroke-width: 1.35; opacity: .48; }
+.ax-review__star.is-rated { fill: var(--review-star, #D5A33D); stroke: var(--review-star, #D5A33D); opacity: 1; }
+.ax-review__quote { margin: 0; color: var(--ink, #30241f); font-size: .91rem; line-height: 1.75; }
+@media (max-width: 760px) {
+  .ax-reviews__grid { grid-template-columns: 1fr; }
+  .ax-review { padding: 1.25rem; }
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  .ax-reviews__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
