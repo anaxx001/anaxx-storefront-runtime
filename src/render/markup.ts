@@ -375,6 +375,38 @@ export function assurance(vm: ViewModel): string {
 </section>`;
 }
 
+/* ── customer reviews ─────────────────────────────────────────────────── */
+function reviewStars(rating: number | null): string {
+  const stars = Array.from({ length: 5 }, (_, i) => {
+    const rated = rating !== null && i < rating;
+    return `<svg class="review__star${rated ? ' is-rated' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.35 14.96 8.34 21.57 9.3 16.78 13.97 17.91 20.58 12 17.47 6.09 20.58 7.22 13.97 2.43 9.3 9.04 8.34 12 2.35Z"/></svg>`;
+  }).join('');
+  return `<span class="review__stars"${rating === null ? ' aria-label="No rating supplied"' : ` role="img" aria-label="${rating} out of 5 stars"`}> ${stars}</span>`;
+}
+
+export function reviewsSection(vm: ViewModel): string {
+  if (!vm.reviews.length) return '';
+  const cards = vm.reviews.map((r) => {
+    const photo = r.photo_url
+      ? `<img class="review__avatar" src="${attrUrl(r.photo_url)}" alt="" loading="lazy" decoding="async">`
+      : '';
+    const date = r.review_date
+      ? `<time class="review__date" datetime="${esc(r.review_date)}">${esc(new Date(r.review_date + 'T00:00:00').toLocaleDateString('en', { year: 'numeric', month: 'short' }))}</time>`
+      : '';
+    return `<article class="review">
+      <div class="review__top">${photo}<div class="review__identity"><h3 class="review__name">${esc(r.customer_name)}</h3>${date}</div></div>
+      ${r.rating === null ? '' : reviewStars(r.rating)}
+      <blockquote class="review__quote">${esc(r.quote)}</blockquote>
+    </article>`;
+  }).join('');
+  return `<section class="section reviews" id="customer-reviews" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <div class="sec-head"><div class="sec-head__main"><p class="eyebrow">Customer words</p><h2 class="sec-title" id="reviews-title">Loved by customers</h2><p class="sec-note">Shared with permission.</p></div></div>
+      <div class="reviews__grid">${cards}</div>
+    </div>
+  </section>`;
+}
+
 /* ── catalogue ────────────────────────────────────────────────────────── */
 export function productCard(p: ProductView, vm: ViewModel): string {
   const { features } = vm;
@@ -938,7 +970,7 @@ export function storeBody(vm: ViewModel): string {
         `${pageHead('Contact', 'Reach the store', vm.nav.home, `Back to ${vm.name}`, true)}${contactBand(vm)}${cartSection(vm)}`
       );
     // Landing: hero, a few highlights, and doors into the real pages.
-    return pageShell(vm, `${hero(vm)}${ticker(vm)}${assurance(vm)}${featuredSection(vm)}${contactBand(vm)}${cartSection(vm)}`);
+    return pageShell(vm, `${hero(vm)}${ticker(vm)}${assurance(vm)}${featuredSection(vm)}${reviewsSection(vm)}${contactBand(vm)}${cartSection(vm)}`);
   }
   // Starter still renders its single page by default, but its supporting
   // routes resolve too: a shared product link, /shop and /cart must not dead-end
@@ -951,7 +983,7 @@ export function storeBody(vm: ViewModel): string {
   if (vm.page === 'cart') return pageShell(vm, cartSection(vm, true));
   // Starter home: the compact single page. Story band and its "shop the
   // collection" close are gone; the collection is the page.
-  return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${cartSection(
+  return `${header(vm)}<main id="main">${hero(vm)}${ticker(vm)}${assurance(vm)}${categoriesSection(vm)}${collection(vm)}${reviewsSection(vm)}${cartSection(
     vm
   )}${contactBand(vm)}</main>${bands(vm)}${footer(vm)}${vm.features.quickView ? quickViewShell() : ''}${clientData(vm)}`;
 }
