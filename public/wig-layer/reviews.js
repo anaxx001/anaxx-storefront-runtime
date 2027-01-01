@@ -94,12 +94,16 @@
   }
 
   function place(rows) {
-    var homeNote = document.querySelector("#root .home-note");
-    if (!homeNote || !homeNote.parentNode) return false;
+    var route = window.location.pathname.replace(/\\/$/, "");
+    if (/\\/(shop|cart|collections|product|wishlist|about|contact|faq|faqs)(\\/|$)/i.test(route)) return false;
+    var anchor = document.querySelector("#root .home-note") ||
+      document.querySelector("#root footer") ||
+      document.querySelector("#root .site-footer");
+    if (!anchor || !anchor.parentNode) return false;
     if (document.querySelector("#root .ax-reviews")) return true;
     var section = buildSection(rows);
     if (!section) return true;
-    homeNote.parentNode.insertBefore(section, homeNote);
+    anchor.parentNode.insertBefore(section, anchor);
     return true;
   }
 
