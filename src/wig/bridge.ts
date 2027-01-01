@@ -269,7 +269,7 @@ export function buildWigBridge({ store, products, categories: rows, mount }: Wig
   const currency = String(store.currency || products.find((p) => p.currency)?.currency || 'NGN')
     .trim()
     .toUpperCase();
-  const locale = currency === 'NGN' ? 'en-NG' : 'en-US';
+  const locale = currency === 'NGN' ? 'en-NG' : currency === 'KES' ? 'en-KE' : 'en-US';
 
   /* ---- categories: use store photography where available; otherwise use the template's own mounted strand mark. ---- */
   const names = categoryNames(store, products, rows, blankCopy);
