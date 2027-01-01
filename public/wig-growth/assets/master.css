@@ -2092,8 +2092,8 @@ body:has(.hero) .mobile-dock [href="/"] {
   .hero__frame--center img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: center;
+    object-fit: cover;
+    object-position: center 32%;
   }
   .hero__content {
     grid-column: 1;
