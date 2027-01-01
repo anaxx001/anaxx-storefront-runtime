@@ -177,3 +177,38 @@ export async function fetchStoreCategories(
     return [];
   }
 }
+
+
+/** Published, permission-confirmed reviews for one store. Missing review
+ * infrastructure fails closed to an empty section, never to sample content. */
+export async function fetchStoreReviews(
+  storeId: string,
+  opts: ProductQueryOptions = {}
+): Promise<import('./types').StoreReview[]> {
+  const q =
+    `store_reviews?select=id,customer_name,quote,rating,photo_url,review_date` +
+    `&store_id=eq.${encodeURIComponent(storeId)}` +
+    `&status=eq.published&permission_confirmed=eq.true` +
+    `&order=sort_order.asc,created_at.desc&limit=12`;
+  try {
+    const { data } = await restGet<import('./types').StoreReview[]>(q, {
+      signal: opts.signal,
+      key: opts.key,
+    });
+    return data.filter((r) =>
+      r && typeof r.id === 'string' &&
+      typeof r.customer_name === 'string' && r.customer_name.trim() &&
+      typeof r.quote === 'string' && r.quote.trim() &&
+      (r.rating == null || (Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5))
+    ).map((r) => ({
+      id: r.id,
+      customer_name: r.customer_name.trim().slice(0, 120),
+      quote: r.quote.trim().slice(0, 1500),
+      rating: r.rating == null ? null : r.rating,
+      photo_url: typeof r.photo_url === 'string' && /^https?:\/\//i.test(r.photo_url) ? r.photo_url : null,
+      review_date: typeof r.review_date === 'string' ? r.review_date : null,
+    }));
+  } catch {
+    return [];
+  }
+}
