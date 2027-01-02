@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { injectSkinLayer } from '../src/wig/skin';
+import { injectSkinLayer, skinCurrencyLocale, skinCurrencySymbol } from '../src/wig/skin';
 
 describe('skincare Growth motion parity layer', () => {
   it('loads the additive motion stylesheet and deferred behaviour on the store page', () => {
@@ -21,5 +21,25 @@ describe('skincare Growth motion parity layer', () => {
     expect(js).toContain('IntersectionObserver');
     expect(js).toContain('MutationObserver');
     expect(js).toContain('prefers-reduced-motion: reduce');
+  });
+});
+
+describe('skincare Growth currency presentation', () => {
+  it('uses the correct symbols for supported storefront currencies', () => {
+    expect(skinCurrencySymbol('NGN')).toBe('₦');
+    expect(skinCurrencySymbol('KES')).toBe('KSh');
+    expect(skinCurrencySymbol('GHS')).toBe('GH₵');
+    expect(skinCurrencySymbol('ZAR')).toBe('R');
+    expect(skinCurrencySymbol('AED')).toBe('د.إ');
+    expect(skinCurrencySymbol('SAR')).toBe('ر.س');
+    expect(skinCurrencySymbol('EUR')).toBe('€');
+    expect(skinCurrencySymbol('USD')).toBe('$');
+  });
+
+  it('uses a matching locale for supported markets and does not default unknown currencies to dollars', () => {
+    expect(skinCurrencyLocale('KES')).toBe('en-KE');
+    expect(skinCurrencyLocale('ZAR')).toBe('en-ZA');
+    expect(skinCurrencyLocale('AED')).toBe('en-AE');
+    expect(skinCurrencySymbol('XXX')).toBe('XXX');
   });
 });
