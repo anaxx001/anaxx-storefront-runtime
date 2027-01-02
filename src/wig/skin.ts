@@ -1950,20 +1950,6 @@ export function logoCss(logoUrl: string | null | undefined): string {
     `.brand{align-items:center}.brand::before,.header-brand::before{content:"";display:block;align-self:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff url("${safe}") center/cover no-repeat;margin-right:.55rem}\n` +
     `@media (min-width:900px){.brand::before,.header-brand::before{width:40px;height:40px}}\n`;
 }
-, EUR: '€', GBP: '£',
-  };
-  return symbols[currency] || currency;
-}
-
-export function skinCurrencyLocale(currencyRaw: string): string {
-  const currency = (currencyRaw || 'NGN').trim().toUpperCase();
-  const locales: Record<string, string> = {
-    NGN: 'en-NG', KES: 'en-KE', GHS: 'en-GH', ZAR: 'en-ZA',
-    AED: 'en-AE', SAR: 'en-SA', USD: 'en-US', EUR: 'en-IE', GBP: 'en-GB',
-  };
-  return locales[currency] || 'en';
-}
-
 export function applySkinBundle(
   text: string,
   store: Store,
