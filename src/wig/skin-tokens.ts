@@ -52,5 +52,5 @@ export const SKIN_TOKEN_CSS = `:root{
  * so the gate is neutralised in memory. Same rule the template already ships
  * for prefers-reduced-motion.
  */
-export const SKIN_REVEAL_CSS = `.reveal,.reveal.is-visible{opacity:1 !important;transform:none !important}
+export const SKIN_REVEAL_CSS = `html:not(.ax-skin-motion) .reveal,html:not(.ax-skin-motion) .reveal.is-visible{opacity:1 !important;transform:none !important}
 `;

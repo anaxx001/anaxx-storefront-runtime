@@ -169,6 +169,25 @@ export interface SkinFacts {
   blankCopy?: boolean;
 }
 
+/** Store currency symbol and locale for the supported storefront markets. */
+export function skinCurrencySymbol(currencyRaw: string): string {
+  const currency = (currencyRaw || 'NGN').trim().toUpperCase();
+  const symbols: Record<string, string> = {
+    NGN: '₦', KES: 'KSh', GHS: 'GH₵', ZAR: 'R', AED: 'د.إ',
+    SAR: 'ر.س', USD: '\u0024', EUR: '€', GBP: '£',
+  };
+  return symbols[currency] || currency;
+}
+
+export function skinCurrencyLocale(currencyRaw: string): string {
+  const currency = (currencyRaw || 'NGN').trim().toUpperCase();
+  const locales: Record<string, string> = {
+    NGN: 'en-NG', KES: 'en-KE', GHS: 'en-GH', ZAR: 'en-ZA',
+    AED: 'en-AE', SAR: 'en-SA', USD: 'en-US', EUR: 'en-IE', GBP: 'en-GB',
+  };
+  return locales[currency] || 'en';
+}
+
 export function applySkinBundle(
   text: string,
   store: Store,
@@ -232,8 +251,8 @@ export function applySkinBundle(
   const note = supplied('whatsappNote');
   if (note) out = setConfigString(out, 'whatsappNote', note);
   out = setConfigString(out, 'currency', currency);
-  out = setConfigString(out, 'currencySymbol', currency === 'NGN' ? '\u20a6' : `$${''}`);
-  out = setConfigString(out, 'locale', currency === 'NGN' ? 'en-NG' : 'en');
+  out = setConfigString(out, 'currencySymbol', skinCurrencySymbol(currency));
+  out = setConfigString(out, 'locale', skinCurrencyLocale(currency));
   const email = supplied('email');
   // The sample address/email/hours are another business's details. A store that
   // supplies none of them ships an empty value, never the sample's.
@@ -469,6 +488,8 @@ function json(body: unknown, extra: Record<string, string> = {}): Response {
 /** public/skin-layer/ holds this template's one additive stylesheet. */
 const SKIN_LAYER: Record<string, string> = {
   '__layer/skin.css': 'skin.css',
+  '__layer/skin-motion.css': 'skin-motion.css',
+  '__layer/skin-motion.js': 'skin-motion.js',
 };
 
 /**
@@ -589,11 +610,13 @@ export async function skinGrowthRoute(
     const res = await env.ASSETS.fetch(upstream);
     if (!res.ok) return notFound('The skin layer is not in this build.');
     const layerStore = await lookup();
-    const withLogo = (await res.text()) + logoCss(layerStore?.logo_url);
-    return new Response(withLogo, {
+    const isCss = layerFile.endsWith('.css');
+    const body = await res.text();
+    const content = isCss ? body + logoCss(layerStore?.logo_url) : body;
+    return new Response(content, {
       status: 200,
       headers: {
-        'content-type': 'text/css; charset=utf-8',
+        'content-type': isCss ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8',
         'cache-control': 'no-store',
         'x-anaxx-layer': 'skin-growth',
       },
@@ -724,7 +747,7 @@ export async function skinGrowthPageResponse(
  * the dock shows. Nothing else is styled; the design stays the approved one.
  */
 export function injectSkinLayer(html: string, mount: string): string {
-  const link = `<link rel="stylesheet" href="${mount}/__layer/skin.css" />`;
+  const link = `<link rel="stylesheet" href="${mount}/__layer/skin.css" />\n    <link rel="stylesheet" href="${mount}/__layer/skin-motion.css" />\n    <script defer src="${mount}/__layer/skin-motion.js"></script>`;
   /* Interior reading pages carry no dock and no floating WhatsApp button, so the
      copy is not covered. The flag is set from the served URL on first paint and
      kept in step with client-side navigation, which is what the template's
