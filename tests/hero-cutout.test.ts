@@ -171,7 +171,9 @@ describe('transparent hero cutout', () => {
     expect(pages).toContain('heroImages.center');
     expect(pages).toContain('heroImages.right');
     expect(pages).not.toContain('hero__product-panel');
-    expect(pages.indexOf('"marquee hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
+    expect(pages).toContain('"hero-trust"');
+    expect(pages).not.toContain('"marquee hero-trust"');
+    expect(pages.indexOf('"hero-trust"')).toBeLessThan(pages.indexOf('h(CategoryRow)'));
   });
 
   it('ports the desktop hero with a fully contained portrait and ambient backdrop, without touching mobile', () => {
@@ -210,6 +212,9 @@ describe('transparent hero cutout', () => {
     expect(css).toContain('font-size:clamp(3.4rem,7vw,5.4rem)');
     expect(css).toContain('linear-gradient(90deg,#140d0cd9');
     expect(css).toContain('linear-gradient(180deg,#140d0c26');
+    expect(css).toContain('.growth-desktop-hero + .hero-trust{position:relative;inset:auto;');
+    expect(css).toContain('grid-template-columns:repeat(4,minmax(0,1fr))');
+    expect(css).toContain('min-height:84px;height:auto;');
     expect(css).toContain('@keyframes growth-desktop-hero-scroll-pulse');
     expect(css).not.toContain('!important');
     expect(css).not.toContain('@media (max-width:');
