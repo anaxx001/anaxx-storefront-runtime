@@ -17,8 +17,12 @@ describe('skincare Growth motion parity layer', () => {
     expect(css).toContain('.ax-skin-reveal');
     expect(css).toContain('prefers-reduced-motion: reduce');
     expect(css).toContain('ax-skin-shimmer');
+    expect(css).toContain('.ax-skin-hero.ax-skin-in');
+    expect(css).toContain('.ax-skin-hero-media.ax-skin-in');
     expect(js).toContain('pointerdown');
     expect(js).toContain('IntersectionObserver');
+    expect(js).toContain('prepareHero');
+    expect(js).toContain('transitionDelay');
     expect(js).toContain('MutationObserver');
     expect(js).toContain('prefers-reduced-motion: reduce');
   });
