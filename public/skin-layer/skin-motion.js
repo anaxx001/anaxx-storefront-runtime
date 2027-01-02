@@ -6,7 +6,7 @@
 
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
-  catch (_) { reduced = true; }
+  catch (_) { reduced = false; }
   if (reduced) return;
 
   var TAP = ".btn,.navbtn,.cart-trigger,.wa-float,.mobile-tabbar__item," +
@@ -37,8 +37,7 @@
   document.addEventListener("touchcancel", release, { passive: true });
 
   if (!("IntersectionObserver" in window)) {
-    var all = document.querySelectorAll(".reveal");
-    for (var i = 0; i < all.length; i++) all[i].classList.add("is-visible");
+    root.classList.remove("ax-skin-motion");
     return;
   }
 
