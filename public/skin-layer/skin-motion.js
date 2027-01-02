@@ -20,13 +20,16 @@
   function closestTap(target) {
     return target && target.closest ? target.closest(".ax-skin-tap") : null;
   }
+  var pressed = null;
   document.addEventListener("pointerdown", function (event) {
     var el = closestTap(event.target);
-    if (el && event.pointerType !== "mouse") el.classList.add("ax-skin-pressed");
+    if (pressed) pressed.classList.remove("ax-skin-pressed");
+    pressed = el && event.pointerType !== "mouse" ? el : null;
+    if (pressed) pressed.classList.add("ax-skin-pressed");
   }, { passive: true });
-  function release(event) {
-    var el = closestTap(event.target);
-    if (el) el.classList.remove("ax-skin-pressed");
+  function release() {
+    if (pressed) pressed.classList.remove("ax-skin-pressed");
+    pressed = null;
   }
   document.addEventListener("pointerup", release, { passive: true });
   document.addEventListener("pointercancel", release, { passive: true });
