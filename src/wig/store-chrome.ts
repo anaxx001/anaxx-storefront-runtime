@@ -610,6 +610,8 @@ export function applyStoreChrome(
     out = out.replace(/<html\b/i, `<html data-anaxx-store="${safeSlug}" data-anaxx-reviews-url="/__anaxx/reviews/${safeSlug}.json"`);
   }
   const head = storeChromeHead(store, fallbackFavicon, opts);
+  // One shared review layer is injected here for every template that uses store chrome.
+  // Future templates inherit the same tenant-scoped review feed by using this helper.
   const reviewAssets = safeSlug
     ? '<link rel="stylesheet" href="/wig-layer/reviews.css?v=store-reviews-20270101"><script defer src="/wig-layer/reviews.js?v=store-reviews-20270101"></script>'
     : '';
