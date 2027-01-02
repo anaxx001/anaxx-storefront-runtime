@@ -267,7 +267,7 @@ function Home() {
       : h(GrowthGalleryHero, { hero, heroFrames }),
     benefits?.length > 0 &&
       box(
-        "marquee hero-trust",
+        "hero-trust",
         box(
           "marquee__track",
           h(
