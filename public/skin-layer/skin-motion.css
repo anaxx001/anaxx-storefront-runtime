@@ -39,6 +39,18 @@ html.ax-skin-motion .value-card {
   transform: translateZ(0);
   transition: transform 240ms cubic-bezier(.16,1,.3,1), box-shadow 240ms ease, border-color 240ms ease;
 }
+html.ax-skin-motion .product-card.ax-skin-reveal,
+html.ax-skin-motion .category-card.ax-skin-reveal,
+html.ax-skin-motion .collection-card.ax-skin-reveal,
+html.ax-skin-motion .value-card.ax-skin-reveal {
+  transform: translate3d(0,12px,0);
+}
+html.ax-skin-motion .product-card.ax-skin-reveal.ax-skin-in,
+html.ax-skin-motion .category-card.ax-skin-reveal.ax-skin-in,
+html.ax-skin-motion .collection-card.ax-skin-reveal.ax-skin-in,
+html.ax-skin-motion .value-card.ax-skin-reveal.ax-skin-in {
+  transform: none;
+}
 html.ax-skin-motion .product-card:active,
 html.ax-skin-motion .category-card:active,
 html.ax-skin-motion .collection-card:active,
@@ -46,13 +58,13 @@ html.ax-skin-motion .value-card:active,
 html.ax-skin-motion .ax-skin-tap.ax-skin-pressed {
   transform: scale(.985);
 }
-html.ax-skin-motion .product-card__img,
+html.ax-skin-motion .product-card img,
 html.ax-skin-motion .category-card__img,
 html.ax-skin-motion .collection-card__img,
 html.ax-skin-motion .hero__media-img {
   transition: transform 520ms cubic-bezier(.16,1,.3,1), opacity 320ms ease;
 }
-html.ax-skin-motion .product-card:hover .product-card__img,
+html.ax-skin-motion .product-card:hover img,
 html.ax-skin-motion .category-card:hover .category-card__img,
 html.ax-skin-motion .collection-card:hover .collection-card__img {
   transform: scale(1.035);
