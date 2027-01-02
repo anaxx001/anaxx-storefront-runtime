@@ -25,11 +25,11 @@
     section.className = "ax-reviews";
     section.setAttribute("aria-labelledby", "ax-reviews-title");
     var container = document.createElement("div");
-    container.className = "container";
+    container.className = "ax-reviews__inner";
     var head = document.createElement("div");
     head.className = "ax-reviews__head";
     var eyebrow = document.createElement("p");
-    eyebrow.className = "eyebrow";
+    eyebrow.className = "ax-reviews__eyebrow";
     eyebrow.textContent = "Customer words";
     var title = document.createElement("h2");
     title.id = "ax-reviews-title";
@@ -96,14 +96,26 @@
   function place(rows) {
     var route = window.location.pathname.replace(/\/$/, "");
     if (/\/(shop|cart|collections|product|wishlist|about|contact|faq|faqs)(\/|$)/i.test(route)) return false;
-    var anchor = document.querySelector("#root .home-note") ||
-      document.querySelector("#root footer") ||
-      document.querySelector("#root .site-footer");
-    if (!anchor || !anchor.parentNode) return false;
-    if (document.querySelector("#root .ax-reviews")) return true;
+    var rootNode = document.getElementById("root");
+    if (!rootNode) return false;
+    if (rootNode.querySelector(".ax-reviews")) return true;
     var section = buildSection(rows);
     if (!section) return true;
-    anchor.parentNode.insertBefore(section, anchor);
+
+    // A template can declare an exact insertion point. Otherwise use its footer,
+    // then its main content, and finally the app root as a safe generic fallback.
+    var explicit = rootNode.querySelector("[data-anaxx-reviews-anchor]");
+    if (explicit && explicit.parentNode) {
+      explicit.parentNode.insertBefore(section, explicit.nextSibling);
+      return true;
+    }
+    var footer = rootNode.querySelector("footer,[role='contentinfo'],.site-footer,.footer,[class*='footer']");
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(section, footer);
+      return true;
+    }
+    var host = rootNode.querySelector("main") || rootNode;
+    host.appendChild(section);
     return true;
   }
 
