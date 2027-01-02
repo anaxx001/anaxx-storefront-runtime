@@ -2406,6 +2406,7 @@ html:not(.js) .toolbar__search {
 .toast {
   box-sizing: border-box;
   position: fixed;
+  pointer-events: none;
   left: 50%;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
@@ -2428,7 +2429,6 @@ html:not(.js) .toolbar__search {
     0 2px 8px color-mix(in srgb, var(--ink, #111) 18%, transparent);
   opacity: 0;
   transform: translate(-50%, 12px) scale(0.98);
-  pointer-events: none;
   transition: opacity 180ms ease, transform 220ms var(--ease-out, ease);
 }
 .toast.is-on {
