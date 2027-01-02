@@ -74,3 +74,13 @@
 @media (min-width:900px){.growth-desktop-hero{--header-h:78px;}}
 }
 @keyframes growth-desktop-hero-scroll-pulse{0%,to{transform:scaleX(.5);opacity:.5}50%{transform:scaleX(1);opacity:1}}
+
+/* Keep the Growth trust strip in normal document flow, completely separate from the hero. */
+@media (min-width:900px){
+  .growth-desktop-hero + .hero-trust{position:relative;inset:auto;z-index:1;display:block;clear:both;width:100%;height:auto;min-height:0;margin:0;padding:0 clamp(16px,3vw,40px);transform:none;overflow:visible;background:var(--ivory,#faf6f0);color:var(--espresso,#291c1b);}
+  .growth-desktop-hero + .hero-trust .marquee__track{position:static;display:block;width:100%;max-width:1320px;margin:0 auto;transform:none;animation:none;}
+  .growth-desktop-hero + .hero-trust ul{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;width:100%;height:auto;min-height:0;margin:0;padding:0;transform:none;}
+  .growth-desktop-hero + .hero-trust li{position:static;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:84px;height:auto;margin:0;padding:18px clamp(12px,1.4vw,22px);white-space:normal;overflow-wrap:anywhere;font-size:clamp(.75rem,.9vw,.9rem);line-height:1.5;text-align:left;color:var(--espresso,#291c1b);border-right:1px solid color-mix(in srgb,var(--espresso,#291c1b) 14%,transparent);}
+  .growth-desktop-hero + .hero-trust li:last-child{border-right:0;}
+  .growth-desktop-hero + .hero-trust li svg{flex:0 0 20px;width:20px;height:20px;color:var(--espresso,#291c1b);}
+}
