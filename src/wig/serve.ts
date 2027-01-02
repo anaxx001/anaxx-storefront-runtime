@@ -119,6 +119,32 @@ export function applyMenuGroups(text: string): string {
  *
  * In memory, on the way out; the files on disk stay byte-identical.
  */
+/**
+ * The fourth Growth trust benefit is personal help choosing a piece. Its
+ * original wallet/card glyph describes payment, not support. Swap only that
+ * fourth glyph in the served Growth bundle; keep the approved template tree
+ * byte-identical and leave every other trust icon unchanged.
+ */
+export function applyBenefitMessageIcon(text: string): string {
+  const cardIcon = `index === 3
+            ? s.jsxs("svg", {
+                ...Ie(e),
+                children: [
+                  s.jsx("rect", { x: "3", y: "5", width: "18", height: "14", rx: "2" }),
+                  s.jsx("path", { d: "M3 9h18M7 15h4" }),
+                ],
+              })`;
+  const messageIcon = `index === 3
+            ? s.jsxs("svg", {
+                ...Ie(e),
+                children: [
+                  s.jsx("path", { d: "M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z" }),
+                  s.jsx("path", { d: "M8 11h8M8 14h5" }),
+                ],
+              })`;
+  return text.includes(cardIcon) ? text.replace(cardIcon, messageIcon) : text;
+}
+
 export function applyGrowthImageGuards(text: string, mount: string): string {
   const ph = JSON.stringify(placeholderSrc(mount));
   let out = text;
@@ -377,6 +403,7 @@ async function readTreeAsset(
     text = text.replace(/load\("([^"]+\/data\/[a-z]+\.json)"\)/g, 'load("$1?preview=1")');
   if (rest === 'app/pages.js' && basename) text = applyBasename(text, basename);
   if (rest === 'app/growth.js') text = applyMenuGroups(text);
+  if (rest === 'app/growth.js') text = applyBenefitMessageIcon(text);
   if (rest === 'app/model.js' || rest === 'app/pages.js' || rest === 'app/growth.js')
     text = applyGrowthImageGuards(text, mount);
   if (TEXT_EXT.has(extOf(rest))) headers.set('cache-control', 'no-store');
