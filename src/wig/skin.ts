@@ -174,7 +174,27 @@ export function skinCurrencySymbol(currencyRaw: string): string {
   const currency = (currencyRaw || 'NGN').trim().toUpperCase();
   const symbols: Record<string, string> = {
     NGN: '₦', KES: 'KSh', GHS: 'GH₵', ZAR: 'R', AED: 'د.إ',
-    SAR: 'ر.س', USD: '
+    SAR: 'ر.س', USD: '\u0024', EUR: '€', GBP: '£',
+  };
+  return symbols[currency] || currency;
+}
+
+export function skinCurrencyLocale(currencyRaw: string): string {
+  const currency = (currencyRaw || 'NGN').trim().toUpperCase();
+  const locales: Record<string, string> = {
+    NGN: 'en-NG', KES: 'en-KE', GHS: 'en-GH', ZAR: 'en-ZA',
+    AED: 'en-AE', SAR: 'en-SA', USD: 'en-US', EUR: 'en-IE', GBP: 'en-GB',
+  };
+  return locales[currency] || 'en';
+}
+
+export function applySkinBundle(
+  text: string,
+  store: Store,
+  bridgeUrl: string,
+  facts?: SkinFacts
+): string {
+  const number = digits(store.whatsapp_number);
   const currency = (store.currency || 'NGN').trim() || 'NGN';
   const palette = skinPalette(store.theme);
   const copy = parsePalette(store.theme);
