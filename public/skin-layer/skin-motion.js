@@ -109,6 +109,32 @@
     }
   }
 
+
+  /* The skincare drawer must behave as a modal surface, not sit underneath
+     the fixed mobile dock or allow the page behind it to scroll. */
+  function syncMobileMenu() {
+    var menu = document.querySelector(".mobile-nav");
+    var overlay = document.querySelector(".nav-overlay");
+    if (!menu) return;
+    var open = menu.classList.contains("is-open");
+    root.classList.toggle("ax-skin-menu-open", open);
+    menu.setAttribute("role", "dialog");
+    menu.setAttribute("aria-modal", open ? "true" : "false");
+    if (overlay) overlay.setAttribute("aria-hidden", open ? "false" : "true");
+  }
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (target.closest(".hamburger,.nav-overlay,.mobile-nav a")) {
+      window.requestAnimationFrame(syncMobileMenu);
+    }
+  }, true);
+  var menuNode = document.querySelector(".mobile-nav");
+  if (menuNode && "MutationObserver" in window) {
+    new MutationObserver(syncMobileMenu).observe(menuNode, { attributes: true, attributeFilter: ["class"] });
+  }
+  syncMobileMenu();
+
   var header = null;
   function updateHeader() {
     if (!header || !header.isConnected) header = document.querySelector(".site-header,.head");
