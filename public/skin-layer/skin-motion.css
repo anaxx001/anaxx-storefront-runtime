@@ -1,0 +1,145 @@
+/* ANAXX skincare Growth motion layer.
+ * Additive only: preserves the template's own layout and palette. Motion is
+ * transform/opacity based, short, touch-aware, and fully disabled for reduced
+ * motion. The original template still paints normally if this layer fails.
+ */
+html.ax-skin-motion {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+html.ax-skin-motion .reveal {
+  will-change: opacity, transform;
+}
+html.ax-skin-motion .reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+html.ax-skin-motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 480ms cubic-bezier(.16,1,.3,1), transform 480ms cubic-bezier(.16,1,.3,1);
+}
+html.ax-skin-motion .ax-skin-reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 360ms cubic-bezier(.16,1,.3,1), transform 360ms cubic-bezier(.16,1,.3,1);
+}
+html.ax-skin-motion .ax-skin-reveal.ax-skin-in {
+  opacity: 1;
+  transform: none;
+}
+html.ax-skin-motion .hero-animate,
+html.ax-skin-motion .hero-media-animate {
+  will-change: opacity, transform;
+}
+html.ax-skin-motion .product-card,
+html.ax-skin-motion .category-card,
+html.ax-skin-motion .collection-card,
+html.ax-skin-motion .value-card {
+  transform: translateZ(0);
+  transition: transform 240ms cubic-bezier(.16,1,.3,1), box-shadow 240ms ease, border-color 240ms ease;
+}
+html.ax-skin-motion .product-card:active,
+html.ax-skin-motion .category-card:active,
+html.ax-skin-motion .collection-card:active,
+html.ax-skin-motion .value-card:active,
+html.ax-skin-motion .ax-skin-tap.ax-skin-pressed {
+  transform: scale(.985);
+}
+html.ax-skin-motion .product-card__img,
+html.ax-skin-motion .category-card__img,
+html.ax-skin-motion .collection-card__img,
+html.ax-skin-motion .hero__media-img {
+  transition: transform 520ms cubic-bezier(.16,1,.3,1), opacity 320ms ease;
+}
+html.ax-skin-motion .product-card:hover .product-card__img,
+html.ax-skin-motion .category-card:hover .category-card__img,
+html.ax-skin-motion .collection-card:hover .collection-card__img {
+  transform: scale(1.035);
+}
+html.ax-skin-motion .btn,
+html.ax-skin-motion .navbtn,
+html.ax-skin-motion .cart-trigger,
+html.ax-skin-motion .wa-float,
+html.ax-skin-motion .mobile-tabbar__item,
+html.ax-skin-motion .quickview__close {
+  transition: transform 160ms cubic-bezier(.16,1,.3,1), color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+html.ax-skin-motion .btn:active,
+html.ax-skin-motion .navbtn:active,
+html.ax-skin-motion .cart-trigger:active,
+html.ax-skin-motion .wa-float:active,
+html.ax-skin-motion .mobile-tabbar__item:active,
+html.ax-skin-motion .quickview__close:active {
+  transform: scale(.96);
+}
+html.ax-skin-motion .site-header,
+html.ax-skin-motion .head {
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+html.ax-skin-motion .site-header.ax-skin-scrolled,
+html.ax-skin-motion .head.ax-skin-scrolled {
+  box-shadow: 0 8px 28px rgba(39,23,16,.075);
+}
+html.ax-skin-motion .mobile-tabbar__item {
+  position: relative;
+}
+html.ax-skin-motion .mobile-tabbar__item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, 3px) scale(.6);
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(.16,1,.3,1);
+  pointer-events: none;
+}
+html.ax-skin-motion .mobile-tabbar__item.is-active::after {
+  opacity: .8;
+  transform: translate(-50%, 0) scale(1);
+}
+html.ax-skin-motion .skeleton-block,
+html.ax-skin-motion .skeleton-line {
+  background-size: 240% 100%;
+  animation: ax-skin-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes ax-skin-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+html.ax-skin-motion .quickview-overlay {
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+html.ax-skin-motion .quickview {
+  transition: transform 260ms cubic-bezier(.16,1,.3,1), box-shadow 260ms ease;
+}
+html.ax-skin-motion .toast {
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(.16,1,.3,1), visibility 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.ax-skin-motion .product-card:hover,
+  html.ax-skin-motion .category-card:hover,
+  html.ax-skin-motion .collection-card:hover,
+  html.ax-skin-motion .value-card:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ax-skin-motion *,
+  html.ax-skin-motion *::before,
+  html.ax-skin-motion *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html.ax-skin-motion .reveal,
+  html.ax-skin-motion .reveal:not(.is-visible),
+  html.ax-skin-motion .ax-skin-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
