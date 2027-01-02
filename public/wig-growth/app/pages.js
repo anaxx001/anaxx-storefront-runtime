@@ -108,7 +108,6 @@ function GrowthDesktopHero({ hero, benefits }) {
   const [portraitLoaded, setPortraitLoaded] = React.useState(!hero.image);
   const [bannerLoaded, setBannerLoaded] = React.useState(!hero.desktopImage);
   const loaded = banner ? bannerLoaded : portraitLoaded;
-  const marks = (benefits || []).slice(0, 3);
   return h(
     "section",
     { className: "growth-desktop-hero" + (banner ? " growth-desktop-hero--banner" : "") + (loaded ? " is-loaded" : "") },
@@ -198,11 +197,6 @@ function GrowthDesktopHero({ hero, benefits }) {
         { className: "growth-desktop-hero__scroll" },
         h("span", { className: "growth-desktop-hero__scroll-line", "aria-hidden": "true" }),
         "Scroll to explore",
-      ),
-      h(
-        "span",
-        { className: "growth-desktop-hero__marks" },
-        marks.map((text, i) => h("span", { key: i }, text)),
       ),
     ),
   );
